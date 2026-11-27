@@ -22,6 +22,7 @@ const tr: typeof he = {
   common: {
     switchLanguage: "Dil",
     loading: "Yükleniyor…",
+    skipToContent: "Ana içeriğe geç",
   },
 
   nav: {

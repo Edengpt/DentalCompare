@@ -18,6 +18,7 @@ const de: typeof he = {
   common: {
     switchLanguage: "Sprache",
     loading: "Wird geladen…",
+    skipToContent: "Zum Hauptinhalt springen",
   },
 
   nav: {

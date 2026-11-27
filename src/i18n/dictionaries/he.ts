@@ -22,6 +22,7 @@ const he = {
   common: {
     switchLanguage: "שפה",
     loading: "טוען…",
+    skipToContent: "דלג לתוכן הראשי",
   },
 
   nav: {

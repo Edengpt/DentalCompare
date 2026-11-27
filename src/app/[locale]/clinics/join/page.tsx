@@ -69,7 +69,7 @@ export default async function ClinicJoinPage({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <section className="border-border/60 bg-muted/30 border-b py-6 sm:py-12 lg:py-16">
           <div className="mx-auto max-w-3xl px-6 lg:px-10">
             <p className="eyebrow">{t.clinics.joinEyebrow}</p>

@@ -1,6 +1,5 @@
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
-import { format } from "@/i18n/format";
 import { EXAMPLE_QUOTES, formatExampleMoney } from "@/lib/example-quotes";
 
 /**
@@ -16,6 +15,8 @@ export function ExampleComparison({
   locale: Locale;
 }) {
   const [quoteA, quoteB, quoteC] = EXAMPLE_QUOTES;
+  // "Rated {rating} out of 5" → the words either side of the number.
+  const [ratingBefore = "", ratingAfter = ""] = t.ratingLabel.split("{rating}");
   const money = (q: (typeof EXAMPLE_QUOTES)[number]) =>
     formatExampleMoney(locale, q.amount, q.currency);
 
@@ -64,7 +65,12 @@ export function ExampleComparison({
         <h2 className="font-display text-foreground text-2xl font-bold sm:text-3xl">{t.title}</h2>
         <p className="text-muted-foreground mt-1 text-sm sm:text-base">{t.subtitle}</p>
 
-        <div className="border-border mt-6 overflow-x-auto rounded-lg border">
+        {/* Focusable so a keyboard user can scroll the table sideways on a
+            narrow screen (WCAG 2.1.1); nothing inside it takes focus. */}
+        <div
+          tabIndex={0}
+          className="border-border focus-visible:outline-teal mt-6 overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">{t.subtitle}</caption>
             <thead className="bg-sand">
@@ -86,11 +92,15 @@ export function ExampleComparison({
                           {t.newBadge}
                         </span>
                       ) : (
-                        <span
-                          className="bg-teal-deep text-cream rounded-sm px-2 py-1 text-xs font-bold"
-                          aria-label={format(t.ratingLabel, { rating: c.rating })}
-                        >
+                        // Screen readers hear the full "Rated 4.8 out of 5"; sighted
+                        // readers see just the number. Plain hidden text, because
+                        // aria-label is ignored on a span. `relative` keeps the
+                        // absolutely-placed sr-only text inside the scroller —
+                        // without it the page itself scrolls sideways on mobile.
+                        <span className="bg-teal-deep text-cream relative rounded-sm px-2 py-1 text-xs font-bold">
+                          <span className="sr-only">{ratingBefore}</span>
                           {c.rating}
+                          <span className="sr-only">{ratingAfter}</span>
                         </span>
                       )}
                     </div>

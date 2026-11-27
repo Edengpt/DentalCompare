@@ -20,6 +20,7 @@ const ru: typeof he = {
   common: {
     switchLanguage: "Язык",
     loading: "Загрузка…",
+    skipToContent: "Перейти к основному содержанию",
   },
 
   nav: {

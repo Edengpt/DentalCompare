@@ -118,7 +118,7 @@ export default async function ClinicRequestPage({
   ].filter((f) => !!f.url);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
+    <main id="main-content" className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
       <Link
         href="/clinics/dashboard"
         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium"

@@ -96,6 +96,16 @@ export default async function LocaleLayout({
       className={`${rubik.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground flex min-h-full flex-col">
+        {/* Skip link (WCAG 2.4.1): the first thing a keyboard user tabs to.
+            Hidden until focused; every page's <main> carries id="main-content". */}
+        <a
+          href="#main-content"
+          // Light chip so it stands out against the navy header; padding is
+          // set under focus: because not-sr-only resets it to 0.
+          className="bg-cream text-teal-deep focus-visible:outline-teal sr-only rounded-md text-sm font-semibold shadow-lg focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:px-4 focus:py-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {dictionary.common.skipToContent}
+        </a>
         <ClerkProvider
           localization={clerkLocalization(typedLocale)}
           appearance={{ theme: shadcn, options: clerkLegalPages(typedLocale) }}

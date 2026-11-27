@@ -114,7 +114,7 @@ export default async function BillingReturnPage({
   return (
     <>
       <Header />
-      <main className="mx-auto flex max-w-xl flex-1 flex-col items-center px-6 py-20 text-center">
+      <main id="main-content" className="mx-auto flex max-w-xl flex-1 flex-col items-center px-6 py-20 text-center">
         {success ? (
           <CheckCircle2 className="text-teal-deep h-14 w-14" />
         ) : (

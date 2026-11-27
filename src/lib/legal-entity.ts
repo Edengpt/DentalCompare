@@ -25,4 +25,7 @@ export const LEGAL_ENTITY = {
   /** Date the site's accessibility was last actually audited, e.g. "נובמבר 2026". */
   accessibilityAuditDateHe: null as string | null,
   accessibilityAuditDateEn: null as string | null,
+  /** Date the accessibility statement itself was last updated, e.g. "נובמבר 2026". */
+  accessibilityStatementUpdatedHe: null as string | null,
+  accessibilityStatementUpdatedEn: null as string | null,
 };

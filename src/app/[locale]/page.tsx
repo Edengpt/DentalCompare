@@ -51,7 +51,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <StartSearchProvider>
           <Hero t={t.hero} specialties={specialties} countries={countries} />
           <HowItWorks

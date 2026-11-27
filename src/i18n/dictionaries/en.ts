@@ -31,6 +31,7 @@ const en: typeof he = {
   common: {
     switchLanguage: "Language",
     loading: "Loading…",
+    skipToContent: "Skip to main content",
   },
 
   nav: {
