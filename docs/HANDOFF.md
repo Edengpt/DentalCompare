@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-06 — תיבת הסכמה לתקנון ולפרטיות בהרשמה
+
+- **מרפאה:** כבר היה (`registration-form.tsx`, נשמר ב-`agreedToTermsAt`/`termsVersion`). לא שונה.
+- **מטופל:** לא היה. משתמשים בתיבה המובנית של Clerk. בקוד (`src/lib/clerk-legal.ts`): קישורים
+  ל-`/{locale}/terms` ו-`/{locale}/privacy`, ונוסח בעברית ובסינית (חסר ב-`@clerk/localizations`).
+- **פתוח אצל אדן:** התיבה מופיעה **רק** אחרי הדלקת "Require express consent to legal documents"
+  בלוח הבקרה של Clerk (מופע Production). מועד ההסכמה נשמר ב-Clerk (`legalAcceptedAt`).
+
+---
+
 ## 2026-10-18 — סקירת מוכנות לפרודקשן (10 סעיפים) + הקשחה
 
 - **תוקן XSS מאוחסן מול אדמינים:** בדיקת כתובות ה-Blob קיבלה *כל* store של Vercel,

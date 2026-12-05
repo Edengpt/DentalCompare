@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Rubik } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
-import { heIL, enUS, ruRU, frFR, deDE, zhCN, trTR } from "@clerk/localizations";
 import { shadcn } from "@clerk/ui/themes";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/i18n/provider";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { defaultLocale, dir, intlLocale, isLocale, locales, type Locale } from "@/i18n/config";
+import { clerkLegalPages, clerkLocalization } from "@/lib/clerk-legal";
 import "@clerk/ui/themes/shadcn.css";
 import "../globals.css";
 
@@ -32,8 +32,6 @@ const rubik = Rubik({
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
-
-const clerkLocalizations = { he: heIL, en: enUS, ru: ruRU, fr: frFR, de: deDE, zh: zhCN, tr: trTR };
 
 /** Pre-render both locales rather than resolving them per request. */
 export function generateStaticParams() {
@@ -99,8 +97,8 @@ export default async function LocaleLayout({
     >
       <body className="bg-background text-foreground flex min-h-full flex-col">
         <ClerkProvider
-          localization={clerkLocalizations[typedLocale]}
-          appearance={{ theme: shadcn }}
+          localization={clerkLocalization(typedLocale)}
+          appearance={{ theme: shadcn, options: clerkLegalPages(typedLocale) }}
         >
           {/* The dictionary is already loaded on the server; the provider hands
               client components their strings without a second fetch, and only
