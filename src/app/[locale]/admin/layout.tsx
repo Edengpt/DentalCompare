@@ -92,7 +92,7 @@ export default async function AdminLayout({
         </div>
       </aside>
 
-      <main className="flex-1 px-5 py-8 lg:px-10 lg:py-12">{children}</main>
+      <main id="main-content" className="flex-1 px-5 py-8 lg:px-10 lg:py-12">{children}</main>
     </div>
   );
 }

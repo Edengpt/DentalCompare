@@ -61,7 +61,7 @@ export default async function QuotePage({
   return (
     <>
       <Header />
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-16">
+      <main id="main-content" className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-16">
         <h1 className="font-display text-foreground text-2xl font-bold sm:text-3xl">
           {format(t.quoteForm.pageTitle, { name: firstName })}
         </h1>

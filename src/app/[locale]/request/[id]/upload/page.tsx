@@ -46,7 +46,7 @@ export default async function UploadPage({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <StepHeader
           step={1}
           label={t.requestFlow.uploadStep}

@@ -45,7 +45,7 @@ export default async function BillingSetupPage({
   return (
     <>
       <Header />
-      <main className="mx-auto flex max-w-xl flex-1 flex-col px-6 py-16">
+      <main id="main-content" className="mx-auto flex max-w-xl flex-1 flex-col px-6 py-16">
         <h1 className="font-display text-foreground text-3xl font-bold">{t.clinics.billingTitle}</h1>
         <p className="text-muted-foreground mt-2">{sub.dentist.clinicName}</p>
 

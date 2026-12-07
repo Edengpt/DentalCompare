@@ -71,7 +71,7 @@ export default async function RequestSuccessPage({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto flex max-w-2xl flex-col items-center px-6 py-20 text-center lg:py-28">
           {sending && <RefreshWhileSending />}
           <div

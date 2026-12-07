@@ -90,7 +90,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-24">
           <div className="flex items-center justify-between gap-4">
             <p className="eyebrow">{t.dashboard.eyebrow}</p>

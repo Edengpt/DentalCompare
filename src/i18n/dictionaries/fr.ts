@@ -19,6 +19,7 @@ const fr: typeof he = {
   common: {
     switchLanguage: "Langue",
     loading: "Chargement…",
+    skipToContent: "Aller au contenu principal",
   },
 
   nav: {

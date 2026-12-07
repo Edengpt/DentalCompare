@@ -42,7 +42,7 @@ export default async function ClinicPatientsPage({
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <Link href="/clinics/dashboard" className="text-teal text-sm font-medium hover:underline">
           {t.treatments.backToClinicArea}
         </Link>

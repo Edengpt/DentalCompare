@@ -61,7 +61,7 @@ export default async function TreatmentFilePage({
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
         <div>
           <Link
             href="/dashboard/treatments"

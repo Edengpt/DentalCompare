@@ -34,7 +34,9 @@ export default function AccessibilityContentEn() {
         <List
           items={[
             "The site is available in 7 languages. Every page declares its language and text direction (right-to-left in Hebrew), so screen readers read it correctly.",
-            "The site can be navigated and operated with a keyboard, and buttons show a clear focus outline.",
+            "The site can be navigated and operated with a keyboard, and links and buttons show a clear focus indicator.",
+            "A “skip to main content” link at the top of every page, shown on the first press of the Tab key.",
+            "Text colour contrast is at least 4.5:1 for normal text and 3:1 for large text, including text shown over photos.",
             "Required form fields are marked, and error messages are linked to the relevant field so screen readers announce them.",
             "A hierarchical heading structure and semantic HTML elements.",
             "Alternative text for meaningful images; decorative images are hidden from screen readers.",
@@ -47,7 +49,7 @@ export default function AccessibilityContentEn() {
       <Section heading="Known limitations">
         <List
           items={[
-            "There is not yet a “skip to main content” link at the top of pages.",
+            "Pages that require signing in (the personal area, submitting a quote request, the clinic area and the admin area) were not included in the automated check described below.",
             "Medical documents patients upload (images and PDFs), and documents clinics attach to quotes, are user content whose accessibility we do not control.",
             "Sign-up and sign-in forms are provided by a third-party service (Clerk), and their accessibility depends on it.",
             "Other parts of the site may not yet be fully accessible. We will update this list after an accessibility audit.",
@@ -56,6 +58,17 @@ export default function AccessibilityContentEn() {
         <P>
           The Service is provided online only. The Operator has no offices or premises open to the
           public, so this statement has no section on physical accessibility arrangements.
+        </P>
+      </Section>
+
+      <Section heading="Checks carried out">
+        <P>
+          The site&rsquo;s public pages (home, clinic sign-up, sign-up and sign-in, and the
+          information and legal pages) were checked with the automated tool axe-core against the
+          WCAG 2.0 level A and AA rules, at desktop and mobile sizes. Keyboard navigation was also
+          checked on the same pages. The issues found were fixed. An automated check does not
+          replace manual testing with assistive technologies or an audit by a certified
+          accessibility auditor.
         </P>
       </Section>
 
@@ -87,8 +100,13 @@ export default function AccessibilityContentEn() {
 
       <Section heading="Updates to this statement">
         <P>
-          This statement was updated in November 2026. It will be updated after an accessibility
-          audit and whenever the site changes materially.
+          This statement was last updated on:{" "}
+          <Fill
+            value={LEGAL_ENTITY.accessibilityStatementUpdatedEn}
+            label="statement update date"
+          />
+          . It will be updated after an accessibility audit and whenever the site changes
+          materially.
         </P>
       </Section>
     </>

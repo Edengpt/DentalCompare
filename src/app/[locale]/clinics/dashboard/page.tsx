@@ -55,7 +55,7 @@ export default async function ClinicDashboardPage({
     const email =
       user?.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress ?? "";
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16">
+      <main id="main-content" className="mx-auto max-w-2xl px-4 py-16">
         <h1 className="font-display text-foreground text-2xl font-bold">
           {t.clinics.dashNoClinicTitle}
         </h1>
@@ -211,7 +211,7 @@ export default async function ClinicDashboardPage({
     .map((d) => ({ kind: d.kind, reason: d.rejectionReason }));
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
+    <main id="main-content" className="mx-auto max-w-3xl space-y-6 px-4 py-12">
       <header>
         <h1 className="font-display text-foreground text-3xl font-bold tracking-tight">
           {clinic.clinicName}

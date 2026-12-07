@@ -11,7 +11,7 @@ export default async function SignUpPage() {
   if (userId) redirect("/dashboard");
 
   return (
-    <main className="bg-muted/30 flex min-h-screen flex-col items-center justify-center gap-8 p-6">
+    <main id="main-content" className="bg-muted/30 flex min-h-screen flex-col items-center justify-center gap-8 p-6">
       <Logo />
       <SignUp />
     </main>

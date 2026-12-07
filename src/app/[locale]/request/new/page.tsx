@@ -51,7 +51,7 @@ export default async function NewRequestPage({
     return (
       <>
         <Header />
-        <main className="flex-1">
+        <main id="main-content" className="flex-1">
           <div className="mx-auto max-w-md px-6 py-24 text-center">
             <h1 className="font-display text-foreground text-2xl font-bold">
               {t.request.rateLimitedTitle}

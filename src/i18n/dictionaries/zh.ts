@@ -18,6 +18,7 @@ const zh: typeof he = {
   common: {
     switchLanguage: "语言",
     loading: "加载中…",
+    skipToContent: "跳到主要内容",
   },
 
   nav: {

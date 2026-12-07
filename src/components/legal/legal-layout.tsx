@@ -26,7 +26,7 @@ export function LegalLayout({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <section className="border-border/60 bg-muted/30 border-b py-12 lg:py-16">
           <div className="mx-auto max-w-3xl px-6 lg:px-10">
             <h1 className="font-display text-foreground text-4xl font-bold tracking-tight sm:text-5xl">

@@ -74,7 +74,8 @@ export function Destinations({
             />
             <span
               aria-hidden="true"
-              className="from-teal-deep/95 via-teal-deep/55 to-teal-deep/25 absolute inset-0 bg-gradient-to-t"
+              // The top stop keeps the country name at ≥3:1 over bright skies.
+              className="from-teal-deep/95 via-teal-deep/55 to-teal-deep/40 absolute inset-0 bg-gradient-to-t"
             />
           </>
         )}
@@ -97,7 +98,8 @@ export function Destinations({
             target="_blank"
             rel="noopener noreferrer"
             dir="ltr"
-            className="text-cream/70 hover:text-cream block max-w-[12rem] rounded-sm bg-black/30 px-1.5 py-0.5 text-[10px] leading-tight sm:max-w-none"
+            // Solid text on a dark chip: ≥4.5:1 whatever the photo behind it.
+            className="text-cream block max-w-[12rem] rounded-sm bg-black/60 px-1.5 py-0.5 text-[10px] leading-tight underline-offset-2 hover:underline sm:max-w-none"
           >
             <span className="hidden sm:inline">{d.photo.city} · </span>© {d.photo.author} ·{" "}
             {d.photo.license}

@@ -35,7 +35,7 @@ export default async function ReplaceDocumentsPage({
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
+      <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
         <h1 className="font-display text-foreground text-3xl font-bold tracking-tight">
           {t.clinics.replaceTitle}
         </h1>

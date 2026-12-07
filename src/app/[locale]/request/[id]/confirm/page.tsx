@@ -89,7 +89,7 @@ export default async function ConfirmRequestPage({
   return (
     <>
       <Header />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <StepHeader
           step={4}
           label={t.confirm.step}
