@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Rubik } from "next/font/google";
+import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import { Toaster } from "@/components/ui/sonner";
@@ -23,13 +23,18 @@ import "../globals.css";
 // One face for everything, Hebrew and Latin alike. Headings used to be set in
 // a serif (Frank Ruhl Libre); globals.css now points --font-serif at this too,
 // so every `font-display` heading follows without touching its markup.
-const rubik = Rubik({
+//
+// The font file lives in the repo (src/app/fonts) instead of coming from
+// next/font/google, because the Google download failed a CI build once
+// (2026-12-05) and the build should not depend on reaching Google. It is
+// Rubik's variable font (SIL OFL, see Rubik-OFL.txt), cut to weights 400-700
+// and to the Hebrew, Latin, Latin Extended (Turkish ğ, ş, ı) and Cyrillic
+// (Russian) ranges the old setup loaded. Rubik has no Chinese glyphs; those
+// fall back to the system's CJK face, which is what Chinese readers expect.
+const rubik = localFont({
+  src: "../fonts/Rubik.woff2",
   variable: "--font-sans",
-  // latin-ext for Turkish (ğ, ş, ı) and Cyrillic for Russian. Rubik has no
-  // Chinese glyphs; those fall back to the system's CJK face, which is what
-  // Chinese readers expect anyway.
-  subsets: ["hebrew", "latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 
