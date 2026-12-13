@@ -70,7 +70,10 @@ export function Destinations({
               src={d.photo.src}
               alt=""
               fill
-              sizes={big ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 33vw, 100vw"}
+              // Served as they are: the files are already small WebP, and the
+              // image optimizer answers 402 once the plan's quota is used up,
+              // which left most tiles without a photo.
+              unoptimized
               // The first two tiles are usually on the first screen.
               priority={index < 2}
               className="object-cover transition-transform duration-500 group-hover:scale-105"
