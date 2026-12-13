@@ -27,6 +27,7 @@ export default function PrivacyContentEn() {
         <List
           items={[
             "Account details: full name, email address and phone number (managed through the Clerk identity service).",
+            "Google sign-in: if you choose to sign up or sign in with a Google account, we receive your name, email address and profile picture from Google. We do not receive your password and have no access to your mail, files or contacts.",
             "Medical information: the treatment plan and dental x-ray you upload — this is “sensitive information” under the Protection of Privacy Law.",
             "Payment information: applies to clinics only. Clinic subscriptions are processed through the Tranzila payment provider. Card details are held by Tranzila as an encrypted token, and we do not store card details on our servers. Patients are never charged and are never asked for payment details at any stage.",
             "Technical information: IP address, browser type and operational logs (timings, errors) for maintenance, security and abuse prevention.",
