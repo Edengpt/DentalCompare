@@ -84,6 +84,8 @@ export async function purgeExpiredMedicalFiles(opts: {
     }
   }
 
-  logEvent("info", "retention.run", result);
+  // Runtime logs are kept for an hour on this plan; error clusters for a week.
+  // A run that left files behind is logged as an error so its numbers survive.
+  logEvent(result.failed > 0 ? "error" : "info", "retention.run", result);
   return result;
 }

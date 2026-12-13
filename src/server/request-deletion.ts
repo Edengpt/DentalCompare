@@ -43,9 +43,9 @@ export async function deleteRequest(requestId: string): Promise<ActionResult> {
 
   try {
     // The patient's files, the clinics' quote documents, and anything else in
-    // the request's folder — see requestBlobUrls. Stops at the first failure:
-    // reporting a deletion that only half happened is worse than reporting a
-    // failure the patient can retry.
+    // the request's folder — see requestBlobUrls. Any failure fails the whole
+    // deletion: reporting a deletion that only half happened is worse than
+    // reporting a failure the patient can retry.
     await deleteBlobs(await requestBlobUrls(request.id));
   } catch (err) {
     logEvent("error", "request.delete_blob_failed", { requestId, error: String(err) });

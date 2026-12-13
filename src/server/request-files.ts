@@ -2,6 +2,8 @@ import "server-only";
 import { del } from "@vercel/blob";
 import { db } from "@/lib/db";
 import { requestBlobDir } from "@/lib/storage";
+import { storeIdOfBlobUrl, tokenForBlobUrl } from "@/lib/blob-store";
+import { logEvent } from "@/lib/log";
 import { blobUrlsUnder } from "./blob-sweep";
 
 /**
@@ -10,7 +12,11 @@ import { blobUrlsUnder } from "./blob-sweep";
  * sits in the request's folder without a row pointing at it (an upload whose
  * confirm step never ran, or a file the patient since replaced).
  *
- * Throws if the store can't be listed — callers treat that as a failed delete.
+ * The folder is swept in both of our stores: files uploaded before 2026-07-12
+ * went to the PUBLIC store (the private one did not exist yet) and were never
+ * moved, so an old request's leftovers can sit there.
+ *
+ * Throws if a store can't be listed — callers treat that as a failed delete.
  */
 export async function requestBlobUrls(requestId: string): Promise<string[]> {
   const request = await db.request.findUnique({
@@ -23,10 +29,13 @@ export async function requestBlobUrls(requestId: string): Promise<string[]> {
   });
   if (!request) return [];
   const quoteFiles = request.requestDentists.flatMap((rd) => rd.attachments.map((a) => a.blobUrl));
-  const swept = await blobUrlsUnder(requestBlobDir(requestId));
+  const dir = requestBlobDir(requestId);
+  const swept = await blobUrlsUnder(dir);
+  const logoToken = process.env.LOGO_BLOB_READ_WRITE_TOKEN;
+  const sweptPublic = logoToken ? await blobUrlsUnder(dir, logoToken) : [];
   return [
     ...new Set(
-      [request.treatmentFileUrl, request.xrayFileUrl, ...quoteFiles, ...swept].filter(
+      [request.treatmentFileUrl, request.xrayFileUrl, ...quoteFiles, ...swept, ...sweptPublic].filter(
         (u): u is string => Boolean(u),
       ),
     ),
@@ -34,12 +43,37 @@ export async function requestBlobUrls(requestId: string): Promise<string[]> {
 }
 
 /**
- * Deletes the given objects, stopping at the first failure. A deletion that
- * half happened must be reported as a failure the caller can retry, never as
- * success.
+ * Deletes the given objects, each with the token of the store it is in.
+ *
+ * One object that can't be deleted does not stop the rest: everything that
+ * can go goes, and then the call throws. A deletion that half happened is
+ * still reported as a failure the caller can retry, never as success, and a
+ * retry is safe because deleting an object that is already gone is a no-op.
+ *
+ * It used to stop at the first failure. A request with one file in the old
+ * public store then kept every other file too, and failed again every day.
  */
 export async function deleteBlobs(urls: string[]): Promise<void> {
-  for (const url of urls) await del(url);
+  const failures: { store: string | null; error: string }[] = [];
+  for (const url of urls) {
+    const token = tokenForBlobUrl(url);
+    try {
+      await (token ? del(url, { token }) : del(url));
+    } catch (err) {
+      // The store id, not the URL: it says which store refused, and is
+      // printed in every file URL anyway. The path would name the request.
+      const failure = { store: storeIdOfBlobUrl(url), error: String(err) };
+      failures.push(failure);
+      logEvent("error", "blob.delete_failed", failure);
+    }
+  }
+  if (failures.length > 0) {
+    throw new Error(
+      `${failures.length} of ${urls.length} files not deleted (stores: ${[
+        ...new Set(failures.map((f) => f.store ?? "unknown")),
+      ].join(", ")}): ${failures[0].error}`,
+    );
+  }
 }
 
 /**
