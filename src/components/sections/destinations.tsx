@@ -33,6 +33,7 @@ export function Destinations({
   subtitle,
   showAllLabel,
   showLessLabel,
+  photoNote,
   destinations,
 }: {
   title: string;
@@ -40,6 +41,8 @@ export function Destinations({
   /** Already formatted with the number of countries. */
   showAllLabel: string;
   showLessLabel: string;
+  /** Says the photos were edited, as the CC licences require. */
+  photoNote: string;
   destinations: DestinationTile[];
 }) {
   const { start } = useStartSearch();
@@ -93,17 +96,30 @@ export function Destinations({
         // The wrapper takes the page's direction, so "end" is always the
         // corner opposite the country name; the credit itself reads LTR.
         <span className="absolute end-3 top-3">
-          <a
-            href={d.photo.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          {/* Two links: the photo's page, and the text of its licence. */}
+          <span
             dir="ltr"
             // Solid text on a dark chip: ≥4.5:1 whatever the photo behind it.
-            className="text-cream block max-w-[12rem] rounded-sm bg-black/60 px-1.5 py-0.5 text-[10px] leading-tight underline-offset-2 hover:underline sm:max-w-none"
+            className="text-cream block max-w-[12rem] rounded-sm bg-black/60 px-1.5 py-0.5 text-[10px] leading-tight sm:max-w-none"
           >
-            <span className="hidden sm:inline">{d.photo.city} · </span>© {d.photo.author} ·{" "}
-            {d.photo.license}
-          </a>
+            <a
+              href={d.photo.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
+              <span className="hidden sm:inline">{d.photo.city} · </span>© {d.photo.author}
+            </a>{" "}
+            ·{" "}
+            <a
+              href={d.photo.licenseUrl}
+              target="_blank"
+              rel="license noopener noreferrer"
+              className="underline underline-offset-2"
+            >
+              {d.photo.license}
+            </a>
+          </span>
         </span>
       )}
     </li>
@@ -136,6 +152,7 @@ export function Destinations({
             {expanded ? showLessLabel : showAllLabel}
           </button>
         )}
+        <p className="text-muted-foreground mt-4 text-xs">{photoNote}</p>
       </div>
     </section>
   );

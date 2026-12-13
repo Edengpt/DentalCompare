@@ -81,6 +81,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             subtitle={t.destinations.subtitle}
             showAllLabel={format(t.destinations.showAll, { count: tiles.length })}
             showLessLabel={t.destinations.showLess}
+            photoNote={t.destinations.photoNote}
             destinations={tiles}
           />
         </StartSearchProvider>

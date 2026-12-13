@@ -17,12 +17,20 @@ export type DestinationPhoto = {
   city: string;
   author: string;
   license: string;
+  /** The licence's own text, which the CC licences ask us to link to. */
+  licenseUrl: string;
   /** The file's Commons page — the attribution link the licence asks for. */
   sourceUrl: string;
 };
 
 const commons = (file: string) =>
   `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`;
+
+const licenseUrl = (license: string) => {
+  if (license === "CC0") return "https://creativecommons.org/publicdomain/zero/1.0/";
+  const [, terms, version] = license.split(" ");
+  return `https://creativecommons.org/licenses/${terms.toLowerCase()}/${version}/`;
+};
 
 const photo = (
   code: string,
@@ -32,7 +40,14 @@ const photo = (
   file: string,
 ): [string, DestinationPhoto] => [
   code,
-  { src: `/destinations/${code}.webp`, city, author, license, sourceUrl: commons(file) },
+  {
+    src: `/destinations/${code}.webp`,
+    city,
+    author,
+    license,
+    licenseUrl: licenseUrl(license),
+    sourceUrl: commons(file),
+  },
 ];
 
 export const DESTINATION_PHOTOS: Record<string, DestinationPhoto> = Object.fromEntries([
@@ -101,7 +116,7 @@ export const DESTINATION_PHOTOS: Record<string, DestinationPhoto> = Object.fromE
     "CC BY-SA 4.0",
     "Forecourt, Rashtrapati Bhavan - 1.jpg",
   ),
-  photo("IT", "Rome", "Diliff", "CC BY 3.0", "Trevi Fountain, Rome, Italy 2 - May 2007.jpg"),
+  photo("IT", "Rome", "Wilfredo Rodríguez", "CC0", "Fontaine Trevi - Rome.jpg"),
   photo(
     "MX",
     "Mexico City",

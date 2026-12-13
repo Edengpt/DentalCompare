@@ -53,6 +53,7 @@ const de: typeof he = {
     joiningSoon: "Kliniken kommen bald hinzu",
     showAll: "Alle Länder anzeigen ({count})",
     showLess: "Weniger anzeigen",
+    photoNote: "Die Fotos wurden für diese Website zugeschnitten und verkleinert.",
   },
 
   howItWorks: {

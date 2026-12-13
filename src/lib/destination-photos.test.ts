@@ -11,6 +11,16 @@ describe("DESTINATION_PHOTOS", () => {
     expect(missing).toEqual([]);
   });
 
+  it("links every photo to the text of its licence", () => {
+    for (const p of Object.values(DESTINATION_PHOTOS)) {
+      const version = /^(CC BY(?:-SA)?) (\d\.\d)$/.exec(p.license);
+      const expected = version
+        ? `https://creativecommons.org/licenses/${version[1] === "CC BY" ? "by" : "by-sa"}/${version[2]}/`
+        : "https://creativecommons.org/publicdomain/zero/1.0/";
+      expect(p.licenseUrl).toBe(expected);
+    }
+  });
+
   it("credits every photo with an author, a licence and a source", () => {
     for (const p of Object.values(DESTINATION_PHOTOS)) {
       expect(p.author).not.toBe("");

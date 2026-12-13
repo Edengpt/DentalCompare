@@ -54,6 +54,7 @@ const fr: typeof he = {
     joiningSoon: "Des cliniques arrivent bientôt",
     showAll: "Voir les {count} pays",
     showLess: "Voir moins",
+    photoNote: "Les photos ont été recadrées et redimensionnées pour ce site.",
   },
 
   howItWorks: {
