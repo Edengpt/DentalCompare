@@ -54,3 +54,37 @@ export function isOwnBlobUrl(
     return false;
   }
 }
+
+/**
+ * The read-write token of whichever of our two stores holds this URL, or
+ * undefined for the default (private) store and anything we can't place.
+ *
+ * Deleting needs the token of the store the object is in: a token for one
+ * store gets "Access denied" for an object in the other. That matters for the
+ * medical files uploaded before 2026-07-12, when the site had a single PUBLIC
+ * store — the private store came later and the old files were never moved.
+ */
+export function tokenForBlobUrl(
+  url: string,
+  env: Record<string, string | undefined> = process.env,
+): string | undefined {
+  const logoToken = env[TOKEN_VAR.public];
+  const logoStore = storeIdFromToken(logoToken);
+  if (!logoToken || !logoStore) return undefined;
+  try {
+    const match = VERCEL_BLOB_HOST.exec(new URL(url).hostname);
+    return match && match[1].toLowerCase() === logoStore ? logoToken : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The store id in a Vercel Blob URL (not secret: it is in every file URL). */
+export function storeIdOfBlobUrl(url: string): string | null {
+  try {
+    const match = VERCEL_BLOB_HOST.exec(new URL(url).hostname);
+    return match ? match[1].toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}

@@ -9,12 +9,14 @@ import { list } from "@vercel/blob";
  * request's folder that nothing references. Sweeping the folder is the only
  * way those are ever removed. Throws if the store can't be listed — callers
  * treat that like a failed delete and stop.
+ *
+ * `token` picks the store; without it the default (private) store is listed.
  */
-export async function blobUrlsUnder(prefix: string): Promise<string[]> {
+export async function blobUrlsUnder(prefix: string, token?: string): Promise<string[]> {
   const urls: string[] = [];
   let cursor: string | undefined;
   do {
-    const page = await list({ prefix, cursor, limit: 1000 });
+    const page = await list({ prefix, cursor, limit: 1000, ...(token ? { token } : {}) });
     urls.push(...page.blobs.map((b) => b.url));
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);

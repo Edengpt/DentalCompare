@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isOwnBlobHost, isOwnBlobUrl, storeIdFromToken } from "./blob-store";
+import {
+  isOwnBlobHost,
+  isOwnBlobUrl,
+  storeIdFromToken,
+  storeIdOfBlobUrl,
+  tokenForBlobUrl,
+} from "./blob-store";
 
 const ENV = {
   BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_QuuE38w0pQ1vOutr_secret",
@@ -45,5 +51,34 @@ describe("isOwnBlobUrl", () => {
     expect(isOwnBlobUrl(ok, "private", ENV)).toBe(true);
     expect(isOwnBlobUrl(ok.replace("https", "http"), "private", ENV)).toBe(false);
     expect(isOwnBlobUrl("not a url", "private", ENV)).toBe(false);
+  });
+});
+
+describe("tokenForBlobUrl", () => {
+  it("hands a file in the public store the public store's token", () => {
+    expect(
+      tokenForBlobUrl("https://kd5cvfgur7o6xbry.public.blob.vercel-storage.com/requests/r/x.pdf", ENV),
+    ).toBe(ENV.LOGO_BLOB_READ_WRITE_TOKEN);
+  });
+
+  it("leaves everything else on the default (private) token", () => {
+    expect(
+      tokenForBlobUrl("https://quue38w0pq1voutr.private.blob.vercel-storage.com/requests/r/x.pdf", ENV),
+    ).toBeUndefined();
+    expect(tokenForBlobUrl("https://other.public.blob.vercel-storage.com/x.pdf", ENV)).toBeUndefined();
+    expect(tokenForBlobUrl("not a url", ENV)).toBeUndefined();
+    expect(
+      tokenForBlobUrl("https://kd5cvfgur7o6xbry.public.blob.vercel-storage.com/x.pdf", {}),
+    ).toBeUndefined();
+  });
+});
+
+describe("storeIdOfBlobUrl", () => {
+  it("reads the store id out of a blob URL", () => {
+    expect(storeIdOfBlobUrl("https://KD5cvfgur7o6xbry.public.blob.vercel-storage.com/x.pdf")).toBe(
+      "kd5cvfgur7o6xbry",
+    );
+    expect(storeIdOfBlobUrl("https://example.com/x.pdf")).toBeNull();
+    expect(storeIdOfBlobUrl("")).toBeNull();
   });
 });

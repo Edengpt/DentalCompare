@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   deleted: [] as string[],
   failFor: new Set<string>(),
   orphans: [] as string[],
+  tokens: new Map<string, string>(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -23,9 +24,10 @@ vi.mock("@vercel/blob", () => ({
     blobs: h.orphans.filter((u) => u.includes(prefix)).map((url) => ({ url })),
     hasMore: false,
   }),
-  del: async (url: string) => {
+  del: async (url: string, opts?: { token?: string }) => {
     if (h.failFor.has(url)) throw new Error("blob store unavailable");
     h.deleted.push(url);
+    if (opts?.token) h.tokens.set(url, opts.token);
   },
 }));
 // The upload route reads the stored file back to check its signature; here every
@@ -120,6 +122,8 @@ describe.skipIf(!hasDb)("request file purging", () => {
     h.deleted.length = 0;
     h.failFor.clear();
     h.orphans.length = 0;
+    h.tokens.clear();
+    delete process.env.LOGO_BLOB_READ_WRITE_TOKEN;
   });
 
   it("removes every file of the request but keeps the request", async () => {
@@ -152,6 +156,39 @@ describe.skipIf(!hasDb)("request file purging", () => {
     const row = await db.request.findUnique({ where: { id: requestId } });
     expect(row?.xrayFileUrl).toBe(`${dir}/xray-a.pdf`);
     expect(await db.quoteAttachment.count({ where: { requestDentist: { requestId } } })).toBe(1);
+  });
+
+  // One file the store refuses must not keep the others: everything that can
+  // go goes, and the request is still reported as failed so it is retried.
+  it("deletes the other files when one of them fails", async () => {
+    const { requestId, dir } = await seed();
+    h.failFor.add(`${dir}/treatment-a.pdf`);
+
+    await expect(purgeRequestFiles(requestId)).rejects.toThrow(/1 of 3 files not deleted/);
+
+    expect(h.deleted).toEqual(
+      expect.arrayContaining([`${dir}/xray-a.pdf`, expect.stringContaining("/quote-attachments/")]),
+    );
+    const row = await db.request.findUnique({ where: { id: requestId } });
+    expect(row?.filesPurgedAt).toBeNull();
+  });
+
+  // Files uploaded before 2026-07-12 sit in the public store (there was no
+  // private one yet). The private store's token gets "Access denied" for them.
+  it("deletes a file in the old public store with that store's token", async () => {
+    const { requestId } = await seed();
+    const logoToken = "vercel_blob_rw_kD5cvfGur7o6xbry_secret";
+    process.env.LOGO_BLOB_READ_WRITE_TOKEN = logoToken;
+    const old = `https://kd5cvfgur7o6xbry.public.blob.vercel-storage.com/requests/${requestId}/treatment.pdf`;
+    await db.request.update({ where: { id: requestId }, data: { treatmentFileUrl: old } });
+
+    expect(await purgeRequestFiles(requestId)).toBe(3);
+
+    expect(h.tokens.get(old)).toBe(logoToken);
+    expect(h.tokens.size).toBe(1);
+    const row = await db.request.findUnique({ where: { id: requestId } });
+    expect(row).toMatchObject({ treatmentFileUrl: "", xrayFileUrl: "" });
+    expect(row?.filesPurgedAt).not.toBeNull();
   });
 
   it("strips a deleted account's requests of files and notes", async () => {
