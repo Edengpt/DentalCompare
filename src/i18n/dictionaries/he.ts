@@ -58,6 +58,7 @@ const he = {
     joiningSoon: "מרפאות מצטרפות בקרוב",
     showAll: "הצג את כל {count} המדינות",
     showLess: "הצג פחות",
+    photoNote: "התמונות נחתכו והוקטנו לצורך האתר.",
   },
 
   howItWorks: {

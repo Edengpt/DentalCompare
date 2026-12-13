@@ -52,6 +52,7 @@ const zh: typeof he = {
     joiningSoon: "诊所即将入驻",
     showAll: "显示全部 {count} 个国家",
     showLess: "收起",
+    photoNote: "照片已为本网站裁剪和缩放。",
   },
 
   howItWorks: {

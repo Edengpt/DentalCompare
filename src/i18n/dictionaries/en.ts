@@ -65,6 +65,7 @@ const en: typeof he = {
     joiningSoon: "Clinics joining soon",
     showAll: "Show all {count} countries",
     showLess: "Show fewer",
+    photoNote: "Photos have been cropped and resized for this site.",
   },
 
   howItWorks: {

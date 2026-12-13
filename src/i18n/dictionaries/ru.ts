@@ -54,6 +54,7 @@ const ru: typeof he = {
     joiningSoon: "Клиники скоро появятся",
     showAll: "Показать все страны ({count})",
     showLess: "Свернуть",
+    photoNote: "Фотографии обрезаны и уменьшены для этого сайта.",
   },
 
   howItWorks: {

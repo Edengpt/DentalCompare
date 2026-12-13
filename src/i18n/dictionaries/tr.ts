@@ -56,6 +56,7 @@ const tr: typeof he = {
     joiningSoon: "Klinikler yakında eklenecek",
     showAll: "Tüm ülkeleri göster ({count})",
     showLess: "Daha az göster",
+    photoNote: "Fotoğraflar bu site için kırpılmış ve yeniden boyutlandırılmıştır.",
   },
 
   howItWorks: {
