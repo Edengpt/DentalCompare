@@ -20,6 +20,7 @@ export function Footer() {
     {
       title: t.footer.groupClinics,
       links: [
+        { href: "/pricing", label: t.footer.pricing },
         { href: "/clinics/join", label: t.footer.clinicsJoin },
         // The way back in for a clinic that already registered. The route is
         // protected, so a signed-out clinic is sent through sign-in and lands

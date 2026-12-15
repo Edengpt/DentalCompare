@@ -15,6 +15,7 @@ export function Header() {
   const navLinks = [
     { href: "/#how", label: t.nav.howItWorks },
     { href: "/#faq", label: t.nav.faq },
+    { href: "/pricing", label: t.nav.pricing },
     { href: "/clinics/join", label: t.nav.clinicsJoin },
   ];
 
