@@ -147,11 +147,14 @@ export function RegistrationForm({
   countries,
   pricing,
   foundingLeft,
+  initialPlan,
 }: {
   countries: RegistrationCountry[];
   /** One offer per billing provider; the clinic's country picks which applies. */
   pricing: Record<"PAYPLUS" | "STRIPE", PlanOffer>;
   foundingLeft: number;
+  /** A plan chosen on the pricing page, so the clinic does not pick it twice. */
+  initialPlan?: PlanChoice;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -253,7 +256,9 @@ export function RegistrationForm({
   // clinic types, so a fixed field stops shouting before the next "Continue".
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
-  const [planChoice, setPlanChoice] = useState<PlanChoice>({ tier: "BASIC", billing: "MONTHLY" });
+  const [planChoice, setPlanChoice] = useState<PlanChoice>(
+    initialPlan ?? { tier: "BASIC", billing: "MONTHLY" },
+  );
   const [agreed, setAgreed] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);

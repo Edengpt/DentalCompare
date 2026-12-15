@@ -6,10 +6,8 @@ import { Footer } from "@/components/shared/footer";
 import { RegistrationForm } from "@/components/clinics/registration-form";
 import { getActiveCountries } from "@/lib/countries";
 import { withCountryNames } from "@/lib/country-names";
-import { getSubscriptionPricing } from "@/lib/subscription-pricing";
-import { foundingPriceMinor } from "@/lib/founding";
-import { foundingSlotsLeft } from "@/server/founding";
-import type { PlanOffer, TierOffer } from "@/components/clinics/plan-picker";
+import { getPlanOffers } from "@/server/plan-offers";
+import type { PlanChoice } from "@/components/clinics/plan-picker";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ClinicJoinPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
   const t = await getDictionary(isLocale(locale) ? locale : defaultLocale);
@@ -32,39 +32,17 @@ export default async function ClinicJoinPage({
   const countries = await getActiveCountries();
   // Both providers' offers go to the form: the price has to follow the country
   // the clinic picks, in the currency it will actually be charged in.
-  const foundingLeft = await foundingSlotsLeft();
-  type Row = Awaited<ReturnType<typeof getSubscriptionPricing>>;
-  const tierOffer = (row: Row): TierOffer => ({
-    cap: row.monthlyRequestCap,
-    monthlyMinor: row.monthlyPriceMinor,
-    yearlyMinor: row.yearlyPriceMinor,
-    founding:
-      foundingLeft > 0
-        ? {
-            monthlyMinor: foundingPriceMinor(row.monthlyPriceMinor, row.currency),
-            yearlyMinor: foundingPriceMinor(row.yearlyPriceMinor, row.currency),
-          }
-        : null,
-  });
-  const offer = async (provider: "PAYPLUS" | "STRIPE"): Promise<PlanOffer> => {
-    const [free, basic, pro] = await Promise.all([
-      getSubscriptionPricing(provider, "FREE"),
-      getSubscriptionPricing(provider, "BASIC"),
-      getSubscriptionPricing(provider, "PRO"),
-    ]);
-    return {
-      currency: basic.currency,
-      freeCap: free.monthlyRequestCap,
-      // Each paid row carries its own trialDays; the cards and the terms name
-      // one trial, so the two paid rows are kept equal (see the 2026-10-16
-      // pricing migration). Basic's is the one shown.
-      trialDays: basic.trialDays,
-      BASIC: tierOffer(basic),
-      PRO: tierOffer(pro),
-    };
-  };
-  const [payplus, stripe] = await Promise.all([offer("PAYPLUS"), offer("STRIPE")]);
-  const pricing = { PAYPLUS: payplus, STRIPE: stripe };
+  const { pricing, foundingLeft } = await getPlanOffers();
+
+  // Arriving from the pricing page with a plan already chosen.
+  const sp = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const planParam = one(sp.plan);
+  const billingParam = one(sp.billing);
+  const initialPlan: PlanChoice | undefined =
+    planParam === "FREE" || planParam === "BASIC" || planParam === "PRO"
+      ? { tier: planParam, billing: billingParam === "YEARLY" ? "YEARLY" : "MONTHLY" }
+      : undefined;
 
   return (
     <>
@@ -87,6 +65,7 @@ export default async function ClinicJoinPage({
             countries={withCountryNames(countries, locale)}
             pricing={pricing}
             foundingLeft={foundingLeft}
+            initialPlan={initialPlan}
           />
         </div>
       </main>

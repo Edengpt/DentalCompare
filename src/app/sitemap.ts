@@ -10,6 +10,7 @@ import { locales, intlLocale } from "@/i18n/config";
  */
 const PUBLIC_PATHS = [
   "",
+  "/pricing",
   "/clinics/join",
   "/terms",
   "/privacy",
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     locales.map((locale) => ({
       url: `${base}/${locale}${path}`,
       changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
-      priority: path === "" ? 1 : path === "/clinics/join" ? 0.8 : 0.3,
+      priority: path === "" ? 1 : path === "/clinics/join" || path === "/pricing" ? 0.8 : 0.3,
       alternates: {
         languages: Object.fromEntries(locales.map((l) => [intlLocale[l], `${base}/${l}${path}`])),
       },
