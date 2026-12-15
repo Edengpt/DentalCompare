@@ -17,9 +17,10 @@ type Provider = "PAYPLUS" | "STRIPE";
  * a clinic actually pays. Each plan's button carries the choice into the join
  * form (?plan=…&billing=…), so a clinic never picks the same plan twice.
  *
- * Both currencies are offered with a switch rather than guessed from the
- * visitor's country: a clinic abroad reading a Hebrew page, or the reverse,
- * should see the price it will be charged in. The default follows the language.
+ * Shekels appear only on the Hebrew page, where a switch also offers dollars so
+ * a clinic abroad reading Hebrew can see the price it will be charged in. Every
+ * other language shows dollars and no switch. The choice follows the page
+ * language, never a guessed country.
  */
 export function PricingPlans({
   pricing,
@@ -33,7 +34,12 @@ export function PricingPlans({
   const t = useT();
   const locale = useLocale();
   const [billing, setBilling] = useState<BillingPeriod>("YEARLY");
-  const [provider, setProvider] = useState<Provider>(defaultProvider);
+  // The shekel price is for the Hebrew page only: in every other language the
+  // list is in dollars and there is no currency switch. Hebrew keeps the switch
+  // so a clinic abroad reading Hebrew can still see the dollar price.
+  const hebrew = locale === "he";
+  const [chosen, setProvider] = useState<Provider>(defaultProvider);
+  const provider: Provider = hebrew ? chosen : "STRIPE";
   const offer = pricing[provider];
   const yearly = billing === "YEARLY";
 
@@ -178,16 +184,17 @@ export function PricingPlans({
           ],
           setBilling,
         )}
-        {segmented<Provider>(
-          "pricing-currency",
-          t.pricing.currencyLabel,
-          provider,
-          [
-            { value: "PAYPLUS", label: currencyLabel("PAYPLUS") },
-            { value: "STRIPE", label: currencyLabel("STRIPE") },
-          ],
-          setProvider,
-        )}
+        {hebrew &&
+          segmented<Provider>(
+            "pricing-currency",
+            t.pricing.currencyLabel,
+            provider,
+            [
+              { value: "PAYPLUS", label: currencyLabel("PAYPLUS") },
+              { value: "STRIPE", label: currencyLabel("STRIPE") },
+            ],
+            setProvider,
+          )}
       </div>
 
       {foundingLeft > 0 && (
