@@ -11,6 +11,12 @@ export type BillingPeriod = "MONTHLY" | "YEARLY";
 /** The clinic's choice: which plan, and (for a paid one) how it is billed. */
 export type PlanChoice = { tier: PlanTier; billing: BillingPeriod };
 
+/**
+ * What the form starts on when the clinic did not pick a plan on the pricing
+ * page. Free, so nobody lands on a paid plan without choosing it.
+ */
+export const DEFAULT_PLAN: PlanChoice = { tier: "FREE", billing: "MONTHLY" };
+
 /** One paid plan's prices, as the join page reads them from SubscriptionPricing. */
 export type TierOffer = {
   cap: number | null;

@@ -26,7 +26,12 @@ import { LocaleLink } from "@/i18n/locale-link";
 import { format } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { PlanPicker, type PlanChoice, type PlanOffer } from "@/components/clinics/plan-picker";
+import {
+  DEFAULT_PLAN,
+  PlanPicker,
+  type PlanChoice,
+  type PlanOffer,
+} from "@/components/clinics/plan-picker";
 import { providerForCountry } from "@/lib/subscription";
 import { DocumentDropZone, type UploadedDoc } from "@/components/clinics/document-drop-zone";
 import { PendingReview } from "@/components/clinics/pending-review";
@@ -257,9 +262,7 @@ export function RegistrationForm({
   // clinic types, so a fixed field stops shouting before the next "Continue".
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
-  const [planChoice, setPlanChoice] = useState<PlanChoice>(
-    initialPlan ?? { tier: "BASIC", billing: "MONTHLY" },
-  );
+  const [planChoice, setPlanChoice] = useState<PlanChoice>(initialPlan ?? DEFAULT_PLAN);
   const [agreed, setAgreed] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
