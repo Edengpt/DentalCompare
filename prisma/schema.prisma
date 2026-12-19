@@ -251,6 +251,7 @@ model Request {
   updatedAt            DateTime      @updatedAt
 
   requestDentists RequestDentist[]
+  translations    TreatmentTranslation[]
 
   @@index([userId])
   @@index([status])
@@ -643,4 +644,57 @@ model SubscriptionCharge {
   createdAt             DateTime           @default(now())
 
   @@index([subscriptionId])
+}
+
+enum TranslationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  NEEDS_REVIEW
+  FAILED
+}
+
+/// The patient's treatment plan, read and translated into one clinic language.
+///
+/// One row per (file, language, schema version) of a request: every clinic
+/// working in the same language shares one translation, a replaced file gets a
+/// fresh one, and a schema change re-runs old plans instead of misreading them.
+///
+/// The translation itself is medical content, so it is NOT stored here. It sits
+/// encrypted in the private blob store under the request's folder
+/// (resultBlobUrl), which the retention purge already sweeps. This row holds
+/// only status and bookkeeping.
+model TreatmentTranslation {
+  id                  String            @id @default(uuid())
+  requestId           String
+  request             Request           @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the plaintext treatment file the translation was made from.
+  fileSha256          String
+  /// A UI locale (en, he, ...): the clinic's Dentist.locale.
+  targetLanguage      String
+  schemaVersion       Int
+  status              TranslationStatus @default(PENDING)
+  attempts            Int               @default(0)
+  /// When a PENDING job may next be tried; the retry cron reads it.
+  nextAttemptAt       DateTime          @default(now())
+  /// Set while a worker holds the job, so a crashed worker's job can be reclaimed.
+  lockedAt            DateTime?
+  /// The clinic whose press made this job. A second clinic in the same
+  /// language reuses the result for free, so only this one is charged for it.
+  startedByDentistId  String?
+  /// When the translation was finished and shown. What a clinic's monthly
+  /// allowance counts, so a call that failed does not use it up.
+  completedAt         DateTime?
+  /// A fixed code (TranslationErrorCode), never free text from the model.
+  errorCode           String?
+  resultBlobUrl       String?
+  sourceLanguage      String?
+  requiresHumanReview Boolean           @default(false)
+  model               String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@unique([requestId, fileSha256, targetLanguage, schemaVersion], map: "TreatmentTranslation_cache_key")
+  @@index([status, nextAttemptAt])
+  @@index([startedByDentistId, completedAt])
 }

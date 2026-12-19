@@ -1,0 +1,37 @@
+{
+  "sourceLanguage": "ar",
+  "documentType": "treatment_plan",
+  "isReadable": true,
+  "items": [
+    {
+      "toothNumber": "21",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "تاج زيركون",
+      "procedureNameTranslated": "Zirconia crown",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [],
+      "confidence": 0.92,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "22",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "حشوة",
+      "procedureNameTranslated": "Filling",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [],
+      "confidence": 0.45,
+      "illegible": false,
+      "ambiguityNote": null
+    }
+  ],
+  "rawSummaryTranslated": "Zirconia crown on 21 and a filling on 22.",
+  "warnings": ["The bottom of the scan is cut off."]
+}

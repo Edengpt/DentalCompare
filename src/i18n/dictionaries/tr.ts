@@ -1447,10 +1447,12 @@ const tr: typeof he = {
   },
   pricing: {
     metaTitle: "Klinikler için fiyatlar",
-    metaDescription: "DentalCompare’in diş klinikleri için fiyatları: ücretsiz paket, Basic ve Pro, ücretsiz deneme süresiyle. Hasta başına komisyon yok.",
+    metaDescription:
+      "DentalCompare’in diş klinikleri için fiyatları: ücretsiz paket, Basic ve Pro, ücretsiz deneme süresiyle. Hasta başına komisyon yok.",
     eyebrow: "Klinikler için fiyatlar",
     title: "Basit fiyatlar, sürpriz yok.",
-    subtitle: "Ücretsiz paketle başlayın ya da ücretli bir paketi deneme süresince ücretsiz deneyin. Dilediğiniz zaman paket değiştirin veya iptal edin.",
+    subtitle:
+      "Ücretsiz paketle başlayın ya da ücretli bir paketi deneme süresince ücretsiz deneyin. Dilediğiniz zaman paket değiştirin veya iptal edin.",
     currencyLabel: "Para birimi",
     ctaFree: "Ücretsiz başla",
     ctaPaid: "{days} gün ücretsiz",
@@ -1461,19 +1463,25 @@ const tr: typeof he = {
     rowYearly: "Yıllık fiyat",
     rowListed: "Klinik rehberinde listelenir",
     rowPosition: "Sonuçlardaki sıralama tüm paketlerde aynıdır",
-    priceNote: "Paket, katılırken gösterilen fiyattan ve tahsil edileceğiniz para biriminde faturalandırılır.",
+    priceNote:
+      "Paket, katılırken gösterilen fiyattan ve tahsil edileceğiniz para biriminde faturalandırılır.",
     faqHeading: "Sık sorulan sorular",
     faqTrialQ: "Ücretsiz deneme nasıl işler?",
-    faqTrialA: "Ücretli bir paketin ilk {days} günü ücretsizdir. Deneme sırasında iptal etmek hiçbir ücret doğurmaz; faturalandırma ancak deneme bittiğinde başlar.",
+    faqTrialA:
+      "Ücretli bir paketin ilk {days} günü ücretsizdir. Deneme sırasında iptal etmek hiçbir ücret doğurmaz; faturalandırma ancak deneme bittiğinde başlar.",
     faqCancelQ: "İstediğim zaman iptal edebilir miyim?",
-    faqCancelA: "Evet. İptal, ödenmiş dönemin sonunda geçerli olur ve sonraki dönem için ücret alınmaz. İptal için destek ekibiyle iletişime geçin.",
+    faqCancelA:
+      "Evet. İptal, ödenmiş dönemin sonunda geçerli olur ve sonraki dönem için ücret alınmaz. İptal için destek ekibiyle iletişime geçin.",
     faqRequestQ: "Talep ne demektir?",
-    faqRequestA: "Talep, kliniğinizi seçen ve yazılı fiyat teklifi almak için size tedavi planını ve röntgenini gönderen bir hastadır.",
+    faqRequestA:
+      "Talep, kliniğinizi seçen ve yazılı fiyat teklifi almak için size tedavi planını ve röntgenini gönderen bir hastadır.",
     faqFoundingQ: "Kurucu fiyatı nedir?",
-    faqFoundingA: "Ücretli pakete ilk geçen klinikler ilk 12 ay üçte bir daha az öder, sonra 30 gün önceden bildirimle otomatik olarak tam fiyata geçer.",
+    faqFoundingA:
+      "Ücretli pakete ilk geçen klinikler ilk 12 ay üçte bir daha az öder, sonra 30 gün önceden bildirimle otomatik olarak tam fiyata geçer.",
     refundsLink: "İptal ve iade politikası",
     finalTitle: "Başlamaya hazır mısınız?",
-    finalBody: "Birkaç dakikada kaydolun. Onaylandıktan sonra kliniğiniz rehberde görünür ve hasta talepleri almaya başlar.",
+    finalBody:
+      "Birkaç dakikada kaydolun. Onaylandıktan sonra kliniğiniz rehberde görünür ve hasta talepleri almaya başlar.",
     finalCta: "Klinik olarak katılın",
   },
 
@@ -1496,6 +1504,58 @@ const tr: typeof he = {
     medicalDisclaimer: "Tıbbi sorumluluk reddi",
     clinicAgreement: "Klinik sözleşmesi",
     rights: "Tüm hakları saklıdır.",
+  },
+  treatmentTranslation: {
+    title: "Tedavi planı, çevrilmiş",
+    subtitle:
+      "Hastanın yüklediği tedavi planının otomatik çevirisi. Teklif vermeden önce diş numaralarını ve fiyatları orijinalle karşılaştırın.",
+    tabTranslated: "Çeviri",
+    tabOriginal: "Orijinal dosyayı göster",
+    statusPending: "Çeviri sırada…",
+    statusProcessing: "Tedavi planı çevriliyor. Bu genellikle en fazla iki dakika sürer.",
+    statusFailed: "Bu dosya çevrilemedi.",
+    retry: "Tekrar dene",
+    retrying: "Tekrar deneniyor…",
+    retryFailed: "Şu anda tekrar denenemiyor. Lütfen daha sonra deneyin.",
+    translateCta: "Planı çevir",
+    translatePrompt:
+      "Hastanın planı aşağıdaki dosyadadır. Gerekirse kendi dilinize çevirin. Orijinal dosya olduğu gibi kalır.",
+    remaining: "Bu ay kalan çeviri sayısı: {count}",
+    clinicLimit: "Bu ayki çeviri hakkınızı kullandınız. Orijinal dosyayı yine de okuyabilirsiniz",
+    unavailable: "Otomatik çeviri şu anda kullanılamıyor. Orijinal dosyayı okuyabilirsiniz",
+    needsReview: "Bazı satırların orijinal dosyayla kontrol edilmesi gerekiyor.",
+    colTooth: "Diş",
+    colProcedure: "Tedavi",
+    colQty: "Adet",
+    colPrice: "Orijinal fiyat",
+    originalLabel: "Orijinal:",
+    summary: "Özet",
+    warnings: "Dikkat",
+    sourceLanguage: "Orijinal dil: {lang}",
+    noItems: "Belgede tedavi satırı bulunamadı.",
+    itemReasons: {
+      low_confidence: "Belirsiz okuma",
+      illegible: "Okunaksız",
+      invalid_tooth_number: "Geçersiz diş numarası",
+      unknown_numbering: "Numaralandırma sistemi belirsiz",
+      ambiguous: "Belirsiz",
+    },
+    planReasons: {
+      unreadable: "Belge okunamıyor.",
+      not_a_treatment_plan: "Belge bir tedavi planı olmayabilir.",
+      no_items: "Belgede tedavi tespit edilmedi.",
+      items_need_review: "Bazı satırlar kontrol için işaretlendi.",
+    },
+    errors: {
+      file_missing: "Orijinal dosya artık mevcut değil.",
+      file_replaced: "Hasta dosyayı değiştirdi. Çeviri güncellenecek.",
+      invalid_pdf: "PDF bozuk ve okunamıyor.",
+      too_many_pages: "Dosya otomatik çeviri için çok uzun.",
+      unsupported_content_type: "Bu dosya türü çevrilemez.",
+      monthly_limit_reached:
+        "Otomatik çeviri bu ay duraklatıldı. Orijinal dosyayı yine de görüntüleyebilirsiniz.",
+      default: "Çeviri başarısız oldu. Orijinal dosyayı yine de görüntüleyebilirsiniz.",
+    },
   },
 };
 

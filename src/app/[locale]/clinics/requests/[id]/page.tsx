@@ -22,6 +22,7 @@ import {
 } from "@/server/quote-form-initial";
 import { MedicalFileViewer, medicalFileKind } from "@/components/clinics/medical-file-viewer";
 import { ClinicTreatmentCard } from "@/components/clinics/clinic-treatment-card";
+import { TranslatedPlan } from "@/components/clinics/translated-plan";
 
 export const dynamic = "force-dynamic";
 
@@ -219,15 +220,24 @@ export default async function ClinicRequestPage({
                 })}
               </p>
             )}
-            {files.map((f) => (
-              <MedicalFileViewer
-                key={f.key}
-                src={`/api/files/${rd.request.id}/${f.key}`}
-                label={f.label}
-                kind={medicalFileKind(f.url)}
-                openLabel={t.clinics.reqOpenFull}
-              />
-            ))}
+            {files.map((f) => {
+              const viewer = (
+                <MedicalFileViewer
+                  key={f.key}
+                  src={`/api/files/${rd.request.id}/${f.key}`}
+                  label={f.label}
+                  kind={medicalFileKind(f.url)}
+                  openLabel={t.clinics.reqOpenFull}
+                />
+              );
+              // The treatment plan is shown translated into this clinic's
+              // language, with the original file one click away.
+              return f.key === "treatment" ? (
+                <TranslatedPlan key={f.key} requestDentistId={rd.id} original={viewer} />
+              ) : (
+                viewer
+              );
+            })}
           </section>
         </div>
 
