@@ -1472,10 +1472,12 @@ const de: typeof he = {
   },
   pricing: {
     metaTitle: "Preise für Kliniken",
-    metaDescription: "Die Preise von DentalCompare für Zahnkliniken: ein kostenloser Tarif, Basic und Pro, mit kostenloser Testphase. Keine Provision pro Patient.",
+    metaDescription:
+      "Die Preise von DentalCompare für Zahnkliniken: ein kostenloser Tarif, Basic und Pro, mit kostenloser Testphase. Keine Provision pro Patient.",
     eyebrow: "Preise für Kliniken",
     title: "Einfache Preise, keine Überraschungen.",
-    subtitle: "Starten Sie mit dem kostenlosen Tarif oder testen Sie einen kostenpflichtigen Tarif während der Testphase gratis. Wechsel und Kündigung jederzeit möglich.",
+    subtitle:
+      "Starten Sie mit dem kostenlosen Tarif oder testen Sie einen kostenpflichtigen Tarif während der Testphase gratis. Wechsel und Kündigung jederzeit möglich.",
     currencyLabel: "Währung",
     ctaFree: "Kostenlos starten",
     ctaPaid: "{days} Tage gratis",
@@ -1486,19 +1488,25 @@ const de: typeof he = {
     rowYearly: "Jahrespreis",
     rowListed: "Im Klinikverzeichnis gelistet",
     rowPosition: "Die Position in den Ergebnissen ist in jedem Tarif gleich",
-    priceNote: "Der Tarif wird zu dem bei Ihrem Beitritt angezeigten Preis abgerechnet, in der Währung, in der Sie belastet werden.",
+    priceNote:
+      "Der Tarif wird zu dem bei Ihrem Beitritt angezeigten Preis abgerechnet, in der Währung, in der Sie belastet werden.",
     faqHeading: "Häufige Fragen",
     faqTrialQ: "Wie funktioniert die Testphase?",
-    faqTrialA: "Die ersten {days} Tage eines kostenpflichtigen Tarifs sind gratis. Eine Kündigung während der Testphase kostet nichts, abgerechnet wird erst nach ihrem Ende.",
+    faqTrialA:
+      "Die ersten {days} Tage eines kostenpflichtigen Tarifs sind gratis. Eine Kündigung während der Testphase kostet nichts, abgerechnet wird erst nach ihrem Ende.",
     faqCancelQ: "Kann ich jederzeit kündigen?",
-    faqCancelA: "Ja. Die Kündigung wird zum Ende des bereits bezahlten Zeitraums wirksam, der nächste wird nicht berechnet. Zum Kündigen wenden Sie sich an den Support.",
+    faqCancelA:
+      "Ja. Die Kündigung wird zum Ende des bereits bezahlten Zeitraums wirksam, der nächste wird nicht berechnet. Zum Kündigen wenden Sie sich an den Support.",
     faqRequestQ: "Was zählt als Anfrage?",
-    faqRequestA: "Eine Anfrage ist ein Patient, der Ihre Klinik gewählt und Ihnen seinen Behandlungsplan und sein Röntgenbild für einen schriftlichen Kostenvoranschlag geschickt hat.",
+    faqRequestA:
+      "Eine Anfrage ist ein Patient, der Ihre Klinik gewählt und Ihnen seinen Behandlungsplan und sein Röntgenbild für einen schriftlichen Kostenvoranschlag geschickt hat.",
     faqFoundingQ: "Was ist der Gründerpreis?",
-    faqFoundingA: "Die ersten Kliniken in einem kostenpflichtigen Tarif zahlen in den ersten 12 Monaten ein Drittel weniger und wechseln danach automatisch zum vollen Preis, mit 30 Tagen Vorankündigung.",
+    faqFoundingA:
+      "Die ersten Kliniken in einem kostenpflichtigen Tarif zahlen in den ersten 12 Monaten ein Drittel weniger und wechseln danach automatisch zum vollen Preis, mit 30 Tagen Vorankündigung.",
     refundsLink: "Stornierungs- und Erstattungsrichtlinie",
     finalTitle: "Bereit zu starten?",
-    finalBody: "Registrieren Sie sich in wenigen Minuten. Nach der Freigabe erscheint Ihre Klinik im Verzeichnis und erhält Patientenanfragen.",
+    finalBody:
+      "Registrieren Sie sich in wenigen Minuten. Nach der Freigabe erscheint Ihre Klinik im Verzeichnis und erhält Patientenanfragen.",
     finalCta: "Als Klinik beitreten",
   },
 
@@ -1521,6 +1529,52 @@ const de: typeof he = {
     medicalDisclaimer: "Medizinischer Haftungsausschluss",
     clinicAgreement: "Klinikvereinbarung",
     rights: "Alle Rechte vorbehalten.",
+  },
+  treatmentTranslation: {
+    title: "Behandlungsplan, übersetzt",
+    subtitle:
+      "Automatische Übersetzung des vom Patienten hochgeladenen Behandlungsplans. Prüfen Sie Zahnnummern und Preise vor dem Angebot am Original.",
+    tabTranslated: "Übersetzung",
+    tabOriginal: "Originaldatei anzeigen",
+    statusPending: "Übersetzung in der Warteschlange…",
+    statusProcessing: "Der Behandlungsplan wird übersetzt. Das dauert meist bis zu zwei Minuten.",
+    statusFailed: "Diese Datei konnte nicht übersetzt werden.",
+    retry: "Erneut versuchen",
+    retrying: "Neuer Versuch…",
+    retryFailed: "Ein neuer Versuch ist gerade nicht möglich. Bitte später erneut.",
+    needsReview: "Einige Zeilen müssen am Original geprüft werden.",
+    colTooth: "Zahn",
+    colProcedure: "Behandlung",
+    colQty: "Anz.",
+    colPrice: "Originalpreis",
+    originalLabel: "Original:",
+    summary: "Zusammenfassung",
+    warnings: "Bitte beachten",
+    sourceLanguage: "Originalsprache: {lang}",
+    noItems: "Im Dokument wurden keine Behandlungszeilen gefunden.",
+    itemReasons: {
+      low_confidence: "Unsichere Lesung",
+      illegible: "Unleserlich",
+      invalid_tooth_number: "Ungültige Zahnnummer",
+      unknown_numbering: "Unklares Nummerierungssystem",
+      ambiguous: "Mehrdeutig",
+    },
+    planReasons: {
+      unreadable: "Das Dokument ist nicht lesbar.",
+      not_a_treatment_plan: "Das Dokument ist möglicherweise kein Behandlungsplan.",
+      no_items: "Im Dokument wurden keine Behandlungen erkannt.",
+      items_need_review: "Einige Zeilen sind zur Prüfung markiert.",
+    },
+    errors: {
+      file_missing: "Die Originaldatei ist nicht mehr verfügbar.",
+      file_replaced: "Der Patient hat die Datei ersetzt. Die Übersetzung wird aktualisiert.",
+      invalid_pdf: "Das PDF ist beschädigt und nicht lesbar.",
+      too_many_pages: "Die Datei ist für eine automatische Übersetzung zu lang.",
+      unsupported_content_type: "Dieser Dateityp kann nicht übersetzt werden.",
+      monthly_limit_reached:
+        "Die automatische Übersetzung ist in diesem Monat pausiert. Die Originaldatei bleibt verfügbar.",
+      default: "Die Übersetzung ist fehlgeschlagen. Die Originaldatei bleibt verfügbar.",
+    },
   },
 };
 

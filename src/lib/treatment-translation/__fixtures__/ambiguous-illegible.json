@@ -1,0 +1,51 @@
+{
+  "sourceLanguage": "tr",
+  "documentType": "treatment_plan",
+  "isReadable": true,
+  "items": [
+    {
+      "toothNumber": "3",
+      "numberingSystem": "unknown",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Çekim",
+      "procedureNameTranslated": "Extraction",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [],
+      "confidence": 0.85,
+      "illegible": false,
+      "ambiguityNote": "Tooth 3 could be Universal or a partial FDI number."
+    },
+    {
+      "toothNumber": "19",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Kanal tedavisi",
+      "procedureNameTranslated": "Root canal treatment",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [],
+      "confidence": 0.8,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "9",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "K... (el yazısı)",
+      "procedureNameTranslated": "Unreadable procedure",
+      "notesTranslated": null,
+      "quantity": null,
+      "originalAmounts": [{ "amount": null, "currency": null, "rawText": "1?00 TL" }],
+      "confidence": 0.3,
+      "illegible": true,
+      "ambiguityNote": null
+    }
+  ],
+  "rawSummaryTranslated": "Extraction, a root canal and one unreadable handwritten line.",
+  "warnings": []
+}

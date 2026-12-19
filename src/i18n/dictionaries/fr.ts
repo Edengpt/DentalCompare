@@ -1467,10 +1467,12 @@ const fr: typeof he = {
   },
   pricing: {
     metaTitle: "Tarifs pour les cliniques",
-    metaDescription: "Les tarifs DentalCompare pour les cliniques dentaires : une formule gratuite, Basic et Pro, avec un essai gratuit. Aucune commission par patient.",
+    metaDescription:
+      "Les tarifs DentalCompare pour les cliniques dentaires : une formule gratuite, Basic et Pro, avec un essai gratuit. Aucune commission par patient.",
     eyebrow: "Tarifs pour les cliniques",
     title: "Des prix simples, sans surprise.",
-    subtitle: "Commencez avec la formule gratuite, ou essayez une formule payante gratuitement pendant la période d’essai. Changez de formule ou résiliez à tout moment.",
+    subtitle:
+      "Commencez avec la formule gratuite, ou essayez une formule payante gratuitement pendant la période d’essai. Changez de formule ou résiliez à tout moment.",
     currencyLabel: "Devise",
     ctaFree: "Commencer gratuitement",
     ctaPaid: "{days} jours gratuits",
@@ -1481,19 +1483,25 @@ const fr: typeof he = {
     rowYearly: "Prix annuel",
     rowListed: "Visible dans l’annuaire des cliniques",
     rowPosition: "La position dans les résultats est la même pour toutes les formules",
-    priceNote: "La formule est facturée au prix affiché à l’inscription, dans la devise de facturation.",
+    priceNote:
+      "La formule est facturée au prix affiché à l’inscription, dans la devise de facturation.",
     faqHeading: "Questions fréquentes",
     faqTrialQ: "Comment fonctionne l’essai gratuit ?",
-    faqTrialA: "Les {days} premiers jours d’une formule payante sont gratuits. Résilier pendant l’essai ne coûte rien, et la facturation ne commence qu’à la fin de l’essai.",
+    faqTrialA:
+      "Les {days} premiers jours d’une formule payante sont gratuits. Résilier pendant l’essai ne coûte rien, et la facturation ne commence qu’à la fin de l’essai.",
     faqCancelQ: "Puis-je résilier à tout moment ?",
-    faqCancelA: "Oui. La résiliation prend effet à la fin de la période déjà payée, et la période suivante n’est pas facturée. Pour résilier, contactez le support.",
+    faqCancelA:
+      "Oui. La résiliation prend effet à la fin de la période déjà payée, et la période suivante n’est pas facturée. Pour résilier, contactez le support.",
     faqRequestQ: "Qu’est-ce qu’une demande ?",
-    faqRequestA: "Une demande, c’est un patient qui a choisi votre clinique et vous a envoyé son plan de traitement et sa radiographie pour obtenir un devis écrit.",
+    faqRequestA:
+      "Une demande, c’est un patient qui a choisi votre clinique et vous a envoyé son plan de traitement et sa radiographie pour obtenir un devis écrit.",
     faqFoundingQ: "Qu’est-ce que le tarif fondateur ?",
-    faqFoundingA: "Les premières cliniques sur une formule payante paient un tiers de moins pendant 12 mois, puis passent automatiquement au plein tarif, avec un préavis de 30 jours.",
+    faqFoundingA:
+      "Les premières cliniques sur une formule payante paient un tiers de moins pendant 12 mois, puis passent automatiquement au plein tarif, avec un préavis de 30 jours.",
     refundsLink: "Politique d’annulation et de remboursement",
     finalTitle: "Prêt à commencer ?",
-    finalBody: "Inscrivez-vous en quelques minutes. Une fois approuvée, votre clinique apparaît dans l’annuaire et reçoit des demandes de patients.",
+    finalBody:
+      "Inscrivez-vous en quelques minutes. Une fois approuvée, votre clinique apparaît dans l’annuaire et reçoit des demandes de patients.",
     finalCta: "Inscrire ma clinique",
   },
 
@@ -1516,6 +1524,53 @@ const fr: typeof he = {
     medicalDisclaimer: "Avertissement médical",
     clinicAgreement: "Contrat clinique",
     rights: "Tous droits réservés.",
+  },
+  treatmentTranslation: {
+    title: "Plan de traitement traduit",
+    subtitle:
+      "Traduction automatique du plan de traitement envoyé par le patient. Vérifiez les numéros de dents et les prix sur l'original avant de chiffrer.",
+    tabTranslated: "Traduction",
+    tabOriginal: "Voir le fichier original",
+    statusPending: "Traduction en file d'attente…",
+    statusProcessing:
+      "Traduction du plan de traitement en cours. Cela prend en général jusqu'à deux minutes.",
+    statusFailed: "Nous n'avons pas pu traduire ce fichier.",
+    retry: "Réessayer",
+    retrying: "Nouvelle tentative…",
+    retryFailed: "Impossible de réessayer pour le moment. Réessayez plus tard.",
+    needsReview: "Certaines lignes sont à vérifier sur le fichier original.",
+    colTooth: "Dent",
+    colProcedure: "Soin",
+    colQty: "Qté",
+    colPrice: "Prix d'origine",
+    originalLabel: "Original :",
+    summary: "Résumé",
+    warnings: "À noter",
+    sourceLanguage: "Langue d'origine : {lang}",
+    noItems: "Aucune ligne de traitement trouvée dans le document.",
+    itemReasons: {
+      low_confidence: "Lecture incertaine",
+      illegible: "Illisible",
+      invalid_tooth_number: "Numéro de dent invalide",
+      unknown_numbering: "Système de numérotation incertain",
+      ambiguous: "Ambigu",
+    },
+    planReasons: {
+      unreadable: "Le document est illisible.",
+      not_a_treatment_plan: "Le document n'est peut-être pas un plan de traitement.",
+      no_items: "Aucun soin identifié dans le document.",
+      items_need_review: "Certaines lignes sont signalées pour vérification.",
+    },
+    errors: {
+      file_missing: "Le fichier original n'est plus disponible.",
+      file_replaced: "Le patient a remplacé le fichier. La traduction sera mise à jour.",
+      invalid_pdf: "Le PDF est endommagé et illisible.",
+      too_many_pages: "Le fichier est trop long pour une traduction automatique.",
+      unsupported_content_type: "Ce type de fichier ne peut pas être traduit.",
+      monthly_limit_reached:
+        "La traduction automatique est suspendue ce mois-ci. Le fichier original reste consultable.",
+      default: "La traduction a échoué. Le fichier original reste consultable.",
+    },
   },
 };
 

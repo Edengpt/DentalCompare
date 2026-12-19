@@ -35,9 +35,13 @@ export async function requestBlobUrls(requestId: string): Promise<string[]> {
   const sweptPublic = logoToken ? await blobUrlsUnder(dir, logoToken) : [];
   return [
     ...new Set(
-      [request.treatmentFileUrl, request.xrayFileUrl, ...quoteFiles, ...swept, ...sweptPublic].filter(
-        (u): u is string => Boolean(u),
-      ),
+      [
+        request.treatmentFileUrl,
+        request.xrayFileUrl,
+        ...quoteFiles,
+        ...swept,
+        ...sweptPublic,
+      ].filter((u): u is string => Boolean(u)),
     ),
   ];
 }
@@ -92,6 +96,10 @@ export async function purgeRequestFiles(requestId: string): Promise<number> {
   await deleteBlobs(urls);
   await db.$transaction([
     db.quoteAttachment.deleteMany({ where: { requestDentist: { requestId } } }),
+    // The translated plans are medical content too. Their encrypted files sit
+    // under the request's folder and went with the sweep above; these rows
+    // only pointed at them.
+    db.treatmentTranslation.deleteMany({ where: { requestId } }),
     db.request.update({
       where: { id: requestId },
       data: { treatmentFileUrl: "", xrayFileUrl: "", filesPurgedAt: new Date() },
