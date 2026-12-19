@@ -40,7 +40,7 @@ what the API returns when no row exists yet.
 ## Monthly limit
 
 Spend is capped by a number of model calls per calendar month (UTC), set with
-`TRANSLATION_MONTHLY_LIMIT` (default **300**, about 40 USD at the estimated
+`TRANSLATION_MONTHLY_LIMIT` (default **100**, about 13 USD at the estimated
 0.13 USD per translation; `0` turns translation off).
 
 - The check runs before a job is claimed. Over the limit, a waiting job becomes
@@ -78,7 +78,7 @@ Spend is capped by a number of model calls per calendar month (UTC), set with
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | for the feature | none | Without it, nothing is scheduled and the retry route answers 503. |
-| `TRANSLATION_MONTHLY_LIMIT` | no | `300` | Model calls per calendar month (UTC). `0` = off. Invalid values fall back to 300. |
+| `TRANSLATION_MONTHLY_LIMIT` | no | `100` | Model calls per calendar month (UTC). `0` = off. Invalid values fall back to 100. |
 | `TRANSLATION_MODEL` | no | `claude-opus-5-5` | The primary model. |
 | `TRANSLATION_FALLBACK_MODEL` | no | none | A model to try only when the primary refuses. |
 | `TRANSLATION_PROVIDER` | no | `anthropic` | The only provider today; it is the seam for adding others. |

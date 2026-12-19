@@ -42,9 +42,9 @@ export const MAX_ATTEMPTS = 5;
 export const MONTHLY_LIMIT_CODE = "monthly_limit_reached";
 /**
  * Model calls allowed per month when TRANSLATION_MONTHLY_LIMIT is unset.
- * At roughly 0.13 USD a translation this is a few dozen dollars at most.
+ * At roughly 0.13 USD a translation that is about 13 USD a month.
  */
-export const DEFAULT_MONTHLY_LIMIT = 300;
+export const DEFAULT_MONTHLY_LIMIT = 100;
 /** A PROCESSING job older than this was abandoned (function timeout, crash). */
 export const STALE_LOCK_MS = 15 * 60 * 1000;
 
