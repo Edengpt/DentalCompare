@@ -7,12 +7,14 @@ export const maxDuration = 300;
 
 /**
  * Safety net for treatment-plan translations: retries whose backoff has run
- * out, runs abandoned mid-way, and delivered requests that never got one.
+ * out, and runs abandoned mid-way.
+ *
+ * It never starts a translation nobody asked for: translating begins when a
+ * clinic opens a request, so only jobs that already exist are picked up here.
  *
  * Daily, like the other crons, because the Hobby plan allows no more. Most
- * work never waits for it: delivery starts translation straight away, and a
- * clinic opening the request restarts anything due or stuck. On a plan that
- * allows it, run this every 15 minutes instead.
+ * work never waits for it: a clinic viewing the request restarts anything due
+ * or stuck. On a plan that allows it, run this every 15 minutes instead.
  */
 export async function GET(req: Request) {
   const auth = req.headers.get("authorization");

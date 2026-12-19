@@ -1567,6 +1567,8 @@ const fr: typeof he = {
       invalid_pdf: "Le PDF est endommagé et illisible.",
       too_many_pages: "Le fichier est trop long pour une traduction automatique.",
       unsupported_content_type: "Ce type de fichier ne peut pas être traduit.",
+      monthly_limit_reached:
+        "La traduction automatique est suspendue ce mois-ci. Le fichier original reste consultable.",
       default: "La traduction a échoué. Le fichier original reste consultable.",
     },
   },

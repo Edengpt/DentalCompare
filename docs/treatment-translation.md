@@ -1,19 +1,23 @@
 # Treatment-plan translation
 
-The patient's treatment plan (PDF or image, in any language) is read and
-translated into the language of each clinic it was delivered to. The clinic sees
-a structured table on its request page, with the original file one click away.
+The patient's treatment plan (PDF or image, in any language) is translated into
+the language of a clinic **when that clinic first opens the request**. The clinic
+sees a structured table on its request page, with the original file one click
+away. Nothing is translated at delivery, so a clinic that never opens the
+request costs nothing.
 
 ## Flow
 
-1. `fulfillRequest` delivers the request to clinics. If anything was sent, it
-   calls `scheduleTranslations(requestId)`, which runs after the response
-   (`after()`).
-2. `runTranslationsForRequest` reads the treatment file once and hashes it
-   (SHA-256). It then upserts one `TreatmentTranslation` row per distinct
-   `Dentist.locale` among the delivered clinics, and runs every row still
-   `PENDING`.
+1. A clinic opens the request page. The page polls
+   `GET /api/clinics/requests/{requestDentistId}/translation`. With no job yet,
+   that call starts one with `scheduleTranslation(requestId, clinicLocale)`,
+   which runs after the response (`after()`), and answers `NONE`.
+2. `runTranslationForLanguage` reads the treatment file and hashes it
+   (SHA-256). It upserts one `TreatmentTranslation` row for that clinic's
+   `Dentist.locale` and runs it if it is `PENDING`. A second clinic in the same
+   language finds the finished row and reuses it.
 3. `processTranslationJob` works through one row:
+   - Checks the monthly limit (see below).
    - Claims it atomically (`updateMany` from `PENDING` to `PROCESSING`).
    - Checks that the file hash still matches and that a PDF has at most 10 pages.
    - Calls the extractor.
@@ -23,16 +27,37 @@ a structured table on its request page, with the original file one click away.
 4. On failure the row returns to `PENDING`, with backoff of 2, 4, 8 and 16
    minutes. It becomes `FAILED` on a permanent error or after 5 attempts.
    Failures are recorded as fixed error codes only.
-5. A clinic opening the request polls
-   `GET /api/clinics/requests/{requestDentistId}/translation`. That call also
-   restarts any job that is due or stuck. `POST` on the same route is the
-   clinic's "try again" (3 per hour).
+5. Every poll also restarts a job that is due or stuck. `POST` on the same
+   route is the clinic's "try again" (3 per hour).
 6. A daily cron, `/api/cron/retry-translations` (08:30 UTC), is the safety net.
-   It is daily because the Hobby plan allows no more often. On Pro, change it
-   to `*/15 * * * *`.
+   It only retries jobs that already exist; it never starts a translation
+   nobody asked for. It is daily because the Hobby plan allows no more often.
+   On Pro, change it to `*/15 * * * *`.
 
 States: `PENDING → PROCESSING → COMPLETED | NEEDS_REVIEW | FAILED`. `NONE` is
 what the API returns when no row exists yet.
+
+## Monthly limit
+
+Spend is capped by a number of model calls per calendar month (UTC), set with
+`TRANSLATION_MONTHLY_LIMIT` (default **300**, about 40 USD at the estimated
+0.13 USD per translation; `0` turns translation off).
+
+- The check runs before a job is claimed. Over the limit, a waiting job becomes
+  `FAILED` with `errorCode = monthly_limit_reached`, uses no attempt and makes
+  no model call. A job already running is allowed to finish.
+- The clinic sees "automatic translation is paused this month" and the
+  original file. There is no retry button, because retrying cannot help.
+- It logs `translation.monthly_limit_reached` at `error` level once per
+  stopped job, so it reaches Sentry.
+- It resumes by itself: when a clinic next looks and the month has room (a new
+  month, or a raised limit), the job goes back to `PENDING`.
+- Usage is the sum of `attempts` of jobs created this month. Attempts are
+  counted when a job is claimed, so a run that fails before reaching the model
+  also counts. Jobs running at the same moment can overshoot the limit by a few
+  calls. A retried job that began last month is counted in its own month.
+- It limits calls, not money: a long document costs more than a short one.
+  The Anthropic console's monthly spend limit is the hard stop; set both.
 
 ## Files
 
@@ -53,6 +78,7 @@ what the API returns when no row exists yet.
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | for the feature | none | Without it, nothing is scheduled and the retry route answers 503. |
+| `TRANSLATION_MONTHLY_LIMIT` | no | `300` | Model calls per calendar month (UTC). `0` = off. Invalid values fall back to 300. |
 | `TRANSLATION_MODEL` | no | `claude-opus-5-5` | The primary model. |
 | `TRANSLATION_FALLBACK_MODEL` | no | none | A model to try only when the primary refuses. |
 | `TRANSLATION_PROVIDER` | no | `anthropic` | The only provider today; it is the seam for adding others. |
@@ -113,6 +139,7 @@ what the API returns when no row exists yet.
 | The document is not a treatment plan, or is unreadable | Stored as `NEEDS_REVIEW` with the plan-level reason. |
 | `after()` is cut off by the function timeout | The row stays `PROCESSING` and is reclaimed after 15 minutes, by the next page view or by the cron. |
 | A clinic changes its locale later | Opening the request creates the job for the new language. |
+| The monthly limit is reached | `monthly_limit_reached`, then it resumes when there is room. |
 
 ## Follow-ups
 

@@ -1546,6 +1546,8 @@ const tr: typeof he = {
       invalid_pdf: "PDF bozuk ve okunamıyor.",
       too_many_pages: "Dosya otomatik çeviri için çok uzun.",
       unsupported_content_type: "Bu dosya türü çevrilemez.",
+      monthly_limit_reached:
+        "Otomatik çeviri bu ay duraklatıldı. Orijinal dosyayı yine de görüntüleyebilirsiniz.",
       default: "Çeviri başarısız oldu. Orijinal dosyayı yine de görüntüleyebilirsiniz.",
     },
   },

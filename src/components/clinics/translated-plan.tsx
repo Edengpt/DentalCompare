@@ -116,10 +116,13 @@ export function TranslatedPlan({
                 {t.errors[(view.errorCode ?? "default") as keyof typeof t.errors] ??
                   t.errors.default}
               </p>
-              <Button type="button" size="sm" onClick={retry} disabled={retrying}>
-                <RotateCcw className="h-3.5 w-3.5" />
-                {retrying ? t.retrying : t.retry}
-              </Button>
+              {/* Trying again cannot get past the monthly cap, so no button. */}
+              {view.errorCode !== "monthly_limit_reached" && (
+                <Button type="button" size="sm" onClick={retry} disabled={retrying}>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {retrying ? t.retrying : t.retry}
+                </Button>
+              )}
               {retryError && <p className="text-destructive text-xs">{t.retryFailed}</p>}
             </div>
           )}

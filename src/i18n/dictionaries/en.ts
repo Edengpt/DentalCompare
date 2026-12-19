@@ -1546,6 +1546,8 @@ const en: typeof he = {
       invalid_pdf: "The PDF is damaged and cannot be read.",
       too_many_pages: "The file is too long for automatic translation.",
       unsupported_content_type: "This file type cannot be translated.",
+      monthly_limit_reached:
+        "Automatic translation is paused this month. You can still view the original file.",
       default: "Translation failed. You can still view the original file.",
     },
   },

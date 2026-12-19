@@ -20,6 +20,7 @@ type Row = {
   sourceLanguage: string | null;
   requiresHumanReview: boolean;
   model: string | null;
+  createdAt: Date;
   updatedAt: Date;
 };
 
@@ -32,6 +33,7 @@ const h = vi.hoisted(() => ({
   blobs: new Map<string, Buffer>(),
   readPrivateFile: vi.fn(),
   after: vi.fn(),
+  getExtractor: vi.fn(),
   logs: [] as string[],
 }));
 
@@ -60,6 +62,11 @@ function apply(row: Row, data: Record<string, unknown>) {
 }
 
 vi.mock("next/server", () => ({ after: h.after }));
+// A test that forgets to pass an extractor must not reach the real API.
+vi.mock("@/server/llm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/llm")>()),
+  getExtractor: h.getExtractor,
+}));
 vi.mock("@/server/sealed-files", () => ({ readPrivateFile: h.readPrivateFile }));
 vi.mock("@/lib/log", () => ({
   logEvent: (_l: string, event: string, fields: object) =>
@@ -119,6 +126,7 @@ vi.mock("@/lib/db", () => ({
               sourceLanguage: null,
               requiresHumanReview: false,
               model: null,
+              createdAt: new Date(),
               updatedAt: new Date(),
             };
             h.rows.push(row);
@@ -152,6 +160,13 @@ vi.mock("@/lib/db", () => ({
       findMany: vi.fn(async ({ where }: { where: Where }) =>
         h.rows.filter((r) => matches(r, where)),
       ),
+      aggregate: vi.fn(async ({ where }: { where: { createdAt: { gte: Date } } }) => ({
+        _sum: {
+          attempts: h.rows
+            .filter((r) => r.createdAt >= where.createdAt.gte)
+            .reduce((n, r) => n + r.attempts, 0),
+        },
+      })),
     },
   },
 }));
@@ -159,10 +174,14 @@ vi.mock("@/lib/db", () => ({
 import {
   MAX_ATTEMPTS,
   backoffMs,
+  DEFAULT_MONTHLY_LIMIT,
   getTranslationForClinic,
+  monthlyLimit,
+  monthlyUsage,
   processTranslationJob,
+  requestRetryForClinic,
   retryDueTranslations,
-  runTranslationsForRequest,
+  runTranslationForLanguage,
   sha256,
 } from "./treatment-translation";
 import { ExtractorError, type DocumentExtractor } from "@/server/llm";
@@ -194,19 +213,21 @@ beforeEach(() => {
   h.delivered = [{ dentist: { locale: "en" } }];
   h.readPrivateFile.mockResolvedValue({ data: IMAGE, contentType: "image/jpeg" });
   process.env.FILE_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+  delete process.env.TRANSLATION_MONTHLY_LIMIT;
+  process.env.ANTHROPIC_API_KEY = "test";
+  h.after.mockClear();
+  h.getExtractor.mockImplementation(() =>
+    extractorFailing(new ExtractorError("retryable", "no_real_calls_in_tests")),
+  );
 });
 
-describe("runTranslationsForRequest", () => {
-  it("translates once per clinic language and stores the result encrypted", async () => {
-    h.delivered = [
-      { dentist: { locale: "en" } },
-      { dentist: { locale: "en" } },
-      { dentist: { locale: "de" } },
-    ];
+describe("runTranslationForLanguage", () => {
+  it("translates one language and stores the result encrypted", async () => {
     const extractor = extractorReturning(multipage);
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
+    await runTranslationForLanguage("r1", "de", extractor);
 
-    expect(extractor.extract).toHaveBeenCalledTimes(2); // en and de, not en twice
+    expect(extractor.extract).toHaveBeenCalledTimes(2);
     expect(h.rows.map((r) => [r.targetLanguage, r.status])).toEqual([
       ["en", "COMPLETED"],
       ["de", "COMPLETED"],
@@ -220,34 +241,34 @@ describe("runTranslationsForRequest", () => {
 
   it("is a cache: a second run for the same file and language calls no model", async () => {
     const extractor = extractorReturning(multipage);
-    await runTranslationsForRequest("r1", extractor);
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
     expect(extractor.extract).toHaveBeenCalledTimes(1);
     expect(h.rows).toHaveLength(1);
   });
 
   it("starts a fresh translation when the file changes", async () => {
     const extractor = extractorReturning(multipage);
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
     h.readPrivateFile.mockResolvedValue({
       data: Buffer.from([0xff, 0xd8, 0xff, 9]),
       contentType: "image/jpeg",
     });
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
     expect(extractor.extract).toHaveBeenCalledTimes(2);
     expect(new Set(h.rows.map((r) => r.fileSha256)).size).toBe(2);
   });
 
   it("marks a plan with flagged lines NEEDS_REVIEW", async () => {
-    await runTranslationsForRequest("r1", extractorReturning(scanned));
+    await runTranslationForLanguage("r1", "en", extractorReturning(scanned));
     expect(h.rows[0].status).toBe("NEEDS_REVIEW");
     expect(h.rows[0].requiresHumanReview).toBe(true);
   });
 
-  it("does nothing when no clinic has the request yet", async () => {
-    h.delivered = [];
+  it("does nothing when the request has no treatment file", async () => {
+    h.request = { treatmentFileUrl: "" };
     const extractor = extractorReturning(multipage);
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
     expect(extractor.extract).not.toHaveBeenCalled();
     expect(h.rows).toHaveLength(0);
   });
@@ -255,8 +276,9 @@ describe("runTranslationsForRequest", () => {
 
 describe("processTranslationJob", () => {
   async function seedJob() {
-    await runTranslationsForRequest(
+    await runTranslationForLanguage(
       "r1",
+      "en",
       extractorFailing(new ExtractorError("retryable", "rate_limited")),
     );
     return h.rows[0];
@@ -328,7 +350,7 @@ describe("processTranslationJob", () => {
       contentType: "application/pdf",
     });
     const extractor = extractorReturning(multipage);
-    await runTranslationsForRequest("r1", extractor);
+    await runTranslationForLanguage("r1", "en", extractor);
     expect([h.rows[0].status, h.rows[0].errorCode]).toEqual(["FAILED", "too_many_pages"]);
     expect(extractor.extract).not.toHaveBeenCalled();
 
@@ -353,7 +375,7 @@ describe("processTranslationJob", () => {
   });
 
   it("never logs document content", async () => {
-    await runTranslationsForRequest("r1", extractorReturning(multipage));
+    await runTranslationForLanguage("r1", "en", extractorReturning(multipage));
     await seedJob();
     const all = h.logs.join("\n");
     expect(all).not.toContain("Implant");
@@ -364,13 +386,14 @@ describe("processTranslationJob", () => {
 
 describe("retryDueTranslations", () => {
   it("runs due jobs only", async () => {
-    await runTranslationsForRequest(
+    await runTranslationForLanguage(
       "r1",
+      "en",
       extractorFailing(new ExtractorError("retryable", "timeout")),
     );
     const job = h.rows[0];
     job.nextAttemptAt = new Date(Date.now() + 60_000);
-    expect(await retryDueTranslations()).toEqual({ jobs: 0, requests: 0 });
+    expect(await retryDueTranslations()).toEqual({ jobs: 0 });
     job.nextAttemptAt = new Date(0);
     expect((await retryDueTranslations()).jobs).toBe(1);
   });
@@ -378,15 +401,138 @@ describe("retryDueTranslations", () => {
 
 describe("getTranslationForClinic", () => {
   it("returns the decrypted plan to the clinic it was delivered to", async () => {
-    await runTranslationsForRequest("r1", extractorReturning(multipage));
+    await runTranslationForLanguage("r1", "en", extractorReturning(multipage));
     const view = await getTranslationForClinic("rd1", "clinic1");
     expect(view?.status).toBe("COMPLETED");
     expect(view?.plan?.items).toHaveLength(6);
   });
 
   it("returns null to any other clinic", async () => {
-    await runTranslationsForRequest("r1", extractorReturning(multipage));
+    await runTranslationForLanguage("r1", "en", extractorReturning(multipage));
     expect(await getTranslationForClinic("rd1", "clinic2")).toBeNull();
     expect(await getTranslationForClinic("rd-unknown", "clinic1")).toBeNull();
+  });
+});
+
+describe("translating only when asked for", () => {
+  it("starts nothing until a clinic looks, and then starts it once", async () => {
+    expect(h.rows).toHaveLength(0);
+    expect(h.after).not.toHaveBeenCalled();
+
+    const view = await getTranslationForClinic("rd1", "clinic1");
+    expect(view).toEqual({ status: "NONE", errorCode: null, plan: null });
+    expect(h.after).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not start anything for a clinic that is not the recipient", async () => {
+    await getTranslationForClinic("rd1", "clinic2");
+    expect(h.after).not.toHaveBeenCalled();
+  });
+
+  it("starts nothing at all without an API key", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    await getTranslationForClinic("rd1", "clinic1");
+    expect(h.after).not.toHaveBeenCalled();
+  });
+
+  it("leaves the cron nothing to start when no job exists", async () => {
+    expect(await retryDueTranslations()).toEqual({ jobs: 0 });
+    expect(h.rows).toHaveLength(0);
+  });
+});
+
+describe("monthly limit", () => {
+  const seed = (attempts: number, createdAt: Date): Row => {
+    const row: Row = {
+      id: `seed${h.rows.length + 1}`,
+      requestId: "r1",
+      fileSha256: `h${h.rows.length}`,
+      targetLanguage: "en",
+      schemaVersion: 1,
+      status: "COMPLETED",
+      attempts,
+      nextAttemptAt: new Date(0),
+      lockedAt: null,
+      errorCode: null,
+      resultBlobUrl: null,
+      sourceLanguage: null,
+      requiresHumanReview: false,
+      model: null,
+      createdAt,
+      updatedAt: new Date(),
+    };
+    h.rows.push(row);
+    return row;
+  };
+
+  it("reads the limit from the environment and ignores nonsense", () => {
+    expect(monthlyLimit(undefined)).toBe(DEFAULT_MONTHLY_LIMIT);
+    expect(monthlyLimit("")).toBe(DEFAULT_MONTHLY_LIMIT);
+    expect(monthlyLimit("abc")).toBe(DEFAULT_MONTHLY_LIMIT);
+    expect(monthlyLimit("-4")).toBe(DEFAULT_MONTHLY_LIMIT);
+    expect(monthlyLimit("2.5")).toBe(DEFAULT_MONTHLY_LIMIT);
+    expect(monthlyLimit("0")).toBe(0);
+    expect(monthlyLimit("50")).toBe(50);
+  });
+
+  it("counts this calendar month's attempts, UTC, and nothing older", async () => {
+    const now = new Date("2027-03-15T12:00:00Z");
+    seed(3, new Date("2027-03-01T00:00:00Z"));
+    seed(2, new Date("2027-03-14T09:00:00Z"));
+    seed(9, new Date("2027-02-28T23:59:59Z"));
+    expect(await monthlyUsage(now)).toBe(5);
+  });
+
+  it("stops a job over the limit without calling the model or using an attempt", async () => {
+    process.env.TRANSLATION_MONTHLY_LIMIT = "0";
+    const extractor = extractorReturning(multipage);
+    await runTranslationForLanguage("r1", "en", extractor);
+
+    const job = h.rows[0];
+    expect([job.status, job.errorCode, job.attempts]).toEqual([
+      "FAILED",
+      "monthly_limit_reached",
+      0,
+    ]);
+    expect(extractor.extract).not.toHaveBeenCalled();
+    expect(h.logs.join("\n")).toContain("translation.monthly_limit_reached");
+  });
+
+  it("lets exactly the allowed number of translations through", async () => {
+    process.env.TRANSLATION_MONTHLY_LIMIT = "2";
+    const extractor = extractorReturning(multipage);
+    await runTranslationForLanguage("r1", "en", extractor);
+    await runTranslationForLanguage("r1", "de", extractor);
+    await runTranslationForLanguage("r1", "fr", extractor);
+
+    expect(extractor.extract).toHaveBeenCalledTimes(2);
+    expect(h.rows.map((r) => r.status)).toEqual(["COMPLETED", "COMPLETED", "FAILED"]);
+  });
+
+  it("tells the clinic why, and does not retry while the limit holds", async () => {
+    process.env.TRANSLATION_MONTHLY_LIMIT = "0";
+    await runTranslationForLanguage("r1", "en", extractorReturning(multipage));
+
+    const view = await getTranslationForClinic("rd1", "clinic1");
+    expect(view).toMatchObject({ status: "FAILED", errorCode: "monthly_limit_reached" });
+    expect(await requestRetryForClinic("rd1", "clinic1")).toBe(true);
+    expect(h.rows[0].status).toBe("FAILED");
+    expect(h.after).not.toHaveBeenCalled();
+  });
+
+  it("starts again by itself once there is room", async () => {
+    process.env.TRANSLATION_MONTHLY_LIMIT = "0";
+    await runTranslationForLanguage("r1", "en", extractorReturning(multipage));
+    expect(h.rows[0].status).toBe("FAILED");
+
+    process.env.TRANSLATION_MONTHLY_LIMIT = "10"; // a raised limit, or a new month
+    const view = await getTranslationForClinic("rd1", "clinic1");
+    expect(view).toMatchObject({ status: "PENDING", errorCode: null });
+    expect(h.rows[0].status).toBe("PENDING");
+    expect(h.after).toHaveBeenCalledTimes(1);
+
+    expect(
+      await processTranslationJob(h.rows[0].id, { extractor: extractorReturning(multipage) }),
+    ).toBe("completed");
   });
 });

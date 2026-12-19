@@ -1571,6 +1571,8 @@ const de: typeof he = {
       invalid_pdf: "Das PDF ist beschädigt und nicht lesbar.",
       too_many_pages: "Die Datei ist für eine automatische Übersetzung zu lang.",
       unsupported_content_type: "Dieser Dateityp kann nicht übersetzt werden.",
+      monthly_limit_reached:
+        "Die automatische Übersetzung ist in diesem Monat pausiert. Die Originaldatei bleibt verfügbar.",
       default: "Die Übersetzung ist fehlgeschlagen. Die Originaldatei bleibt verfügbar.",
     },
   },

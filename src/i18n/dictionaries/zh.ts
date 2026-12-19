@@ -1457,6 +1457,7 @@ const zh: typeof he = {
       invalid_pdf: "PDF 文件已损坏，无法读取。",
       too_many_pages: "文件过长，无法自动翻译。",
       unsupported_content_type: "此文件类型无法翻译。",
+      monthly_limit_reached: "本月自动翻译已暂停。您仍可查看原始文件。",
       default: "翻译失败。您仍可查看原始文件。",
     },
   },

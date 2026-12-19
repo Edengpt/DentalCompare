@@ -9,7 +9,6 @@ import { logEvent } from "@/lib/log";
 import { formatPhoneForDisplay } from "@/lib/phone";
 import { quoteRequestEmailHtml } from "@/server/emails/templates";
 import { recordVerifiedRequest } from "@/server/request-usage";
-import { scheduleTranslations } from "@/server/treatment-translation";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getRequestLocale } from "@/i18n/request-locale";
 import { asLocale, intlLocale } from "@/i18n/config";
@@ -172,12 +171,6 @@ export async function fulfillRequest(requestId: string): Promise<FulfillResult> 
     where: { id: request.id },
     data: anyDelivered ? { status: "SENT", sentAt: new Date() } : { status: "FAILED" },
   });
-
-  // Translate the treatment plan into the language of each clinic that just
-  // received it. After the response, never in its way: a slow or failed
-  // translation must not hold up or undo a delivery. Idempotent, and the
-  // retry-translations cron catches anything this misses.
-  if (sent > 0) scheduleTranslations(request.id);
 
   return { ok: true, emailsSent: sent, alreadySent };
 }
