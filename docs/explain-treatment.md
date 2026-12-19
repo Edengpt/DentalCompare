@@ -115,7 +115,8 @@ some newer models reject a forced tool call.
 
 - Measure a real call, then decide whether lower effort or a cheaper model is
   accurate enough for patient-facing text.
-- The privacy policy says Anthropic processes the plan "only when you press the
-  button". The clinic-side translation (PR #59) also sends the plan to Anthropic,
-  without a button press. The policy and consent text need to cover that before
-  the key is set in production.
+- The privacy policy no longer describes this feature: its sentence about the
+  explanation button was replaced by the translation wording, since the button is
+  not in the flow. When the feature returns on its own page, say in the policy what
+  is sent (the patient's plan, not the x-ray), when (only when the patient presses),
+  and that the explanation is kept encrypted and deleted with the files.
