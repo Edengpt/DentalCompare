@@ -136,9 +136,10 @@ export const RATE_LIMITS = {
   clinicLogo: { limit: 10, windowMs: HOUR_MS },
   // Per user. Each click sends the treatment plan to Claude and is paid for.
   explainTreatment: { limit: 5, windowMs: HOUR_MS },
-  // A clinic's manual "try again" on a failed translation. Each one can cost a
-  // model call, so a stuck button cannot become a bill.
-  retryTranslation: { limit: 3, windowMs: HOUR_MS },
+  // A clinic's press on "translate" or "try again". What a press costs is
+  // bounded by the clinic's monthly allowance; this only stops a stuck button
+  // from hammering the route.
+  startTranslation: { limit: 10, windowMs: HOUR_MS },
 } as const;
 
 // SUBSCRIPTION_TERMS_HE lived here. The contract text is display copy, and a

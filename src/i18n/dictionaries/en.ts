@@ -1517,6 +1517,12 @@ const en: typeof he = {
     retry: "Try again",
     retrying: "Retrying…",
     retryFailed: "Cannot retry right now. Please try again later.",
+    translateCta: "Translate the plan",
+    translatePrompt:
+      "The patient's plan is in the file below. Translate it into your language if you need to. The original file stays exactly as it is.",
+    remaining: "Translations left this month: {count}",
+    clinicLimit: "You've used this month's translations. You can still read the original file",
+    unavailable: "Automatic translation isn't available right now. You can read the original file",
     needsReview: "Some lines need checking against the original file.",
     colTooth: "Tooth",
     colProcedure: "Procedure",

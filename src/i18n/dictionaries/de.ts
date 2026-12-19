@@ -1542,6 +1542,14 @@ const de: typeof he = {
     retry: "Erneut versuchen",
     retrying: "Neuer Versuch…",
     retryFailed: "Ein neuer Versuch ist gerade nicht möglich. Bitte später erneut.",
+    translateCta: "Plan übersetzen",
+    translatePrompt:
+      "Der Plan des Patienten befindet sich in der Datei unten. Übersetzen Sie ihn bei Bedarf in Ihre Sprache. Die Originaldatei bleibt unverändert.",
+    remaining: "Verbleibende Übersetzungen in diesem Monat: {count}",
+    clinicLimit:
+      "Sie haben die Übersetzungen dieses Monats aufgebraucht. Die Originaldatei können Sie weiterhin lesen",
+    unavailable:
+      "Die automatische Übersetzung ist derzeit nicht verfügbar. Sie können die Originaldatei lesen",
     needsReview: "Einige Zeilen müssen am Original geprüft werden.",
     colTooth: "Zahn",
     colProcedure: "Behandlung",

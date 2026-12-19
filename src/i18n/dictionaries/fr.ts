@@ -1538,6 +1538,14 @@ const fr: typeof he = {
     retry: "Réessayer",
     retrying: "Nouvelle tentative…",
     retryFailed: "Impossible de réessayer pour le moment. Réessayez plus tard.",
+    translateCta: "Traduire le plan",
+    translatePrompt:
+      "Le plan du patient se trouve dans le fichier ci-dessous. Traduisez-le dans votre langue si nécessaire. Le fichier original reste tel quel.",
+    remaining: "Traductions restantes ce mois-ci : {count}",
+    clinicLimit:
+      "Vous avez utilisé les traductions de ce mois-ci. Vous pouvez toujours lire le fichier original",
+    unavailable:
+      "La traduction automatique n'est pas disponible pour le moment. Vous pouvez lire le fichier original",
     needsReview: "Certaines lignes sont à vérifier sur le fichier original.",
     colTooth: "Dent",
     colProcedure: "Soin",
