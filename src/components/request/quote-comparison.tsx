@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import type { QuoteRow } from "@/lib/quotes";
+import type { DocumentSkip, QuoteTranslationView } from "@/lib/quote-translation/schema";
 import { formatMoney } from "@/lib/money";
 import { Download, Eye, FileText, Image as ImageIcon } from "lucide-react";
 import {
@@ -44,6 +45,7 @@ export function QuoteComparison({
   cheapestId,
   patientCurrency,
   converted,
+  translations,
 }: {
   t: Dictionary;
   locale: Locale;
@@ -52,8 +54,37 @@ export function QuoteComparison({
   patientCurrency: string;
   /** Pre-computed on the server, keyed by dentistId. Null where no honest rate exists. */
   converted: Record<string, ConvertedPrice>;
+  /**
+   * What each clinic wrote itself, read in the patient's language, keyed by
+   * requestDentistId. Shown beside the original, never instead of it, and only
+   * for quotes the patient has had translated.
+   */
+  translations?: Record<string, QuoteTranslationView>;
 }) {
   const d = t.requestDetail;
+  const tq = t.quoteTranslation;
+  const viewOf = (q: QuoteRow) => translations?.[q.requestDentistId];
+  const skipLabel: Record<DocumentSkip, string> = {
+    too_long: tq.docTooLong,
+    unreadable: tq.docUnreadable,
+    too_large: tq.docTooLarge,
+    too_many: tq.docTooMany,
+  };
+
+  // A clinic's own words in the patient's language, with the original one
+  // click away. <details> needs no script, so this stays a server component.
+  const translatedText = (translated: string, original: string) => (
+    <>
+      <span className="block whitespace-pre-wrap">{translated}</span>
+      <span className="text-muted-foreground mt-1 block text-xs">{tq.translatedLabel}</span>
+      <details className="mt-1 text-xs">
+        <summary className="text-teal-deep cursor-pointer">{tq.originalLabel}</summary>
+        <span dir="auto" className="text-muted-foreground block whitespace-pre-wrap">
+          {original}
+        </span>
+      </details>
+    </>
+  );
   const notStated = <span className="text-muted-foreground/70">{d.notStated}</span>;
 
   const tripsCell = (q: QuoteRow) => {
@@ -136,8 +167,14 @@ export function QuoteComparison({
                 the page ("צילום CT" on an English page), and must not drag
                 the quantity to its side. */}
             <span className="text-foreground font-medium">
-              {item.quantity} × <bdi>{quoteItemName(t.labels, item)}</bdi>
+              {item.quantity} ×{" "}
+              <bdi>{viewOf(q)?.itemLabels[i] ?? quoteItemName(t.labels, item)}</bdi>
             </span>
+            {viewOf(q)?.itemLabels[i] && item.customLabel && (
+              <span className="text-muted-foreground block text-xs">
+                {tq.originalLabel}: <bdi>{item.customLabel}</bdi>
+              </span>
+            )}
             <span className="text-muted-foreground block text-xs">
               {format(d.eachPrice, { price: formatMoney(item.unitPriceMinor, currency, locale) })}
               {item.quantity > 1 &&
@@ -227,6 +264,20 @@ export function QuoteComparison({
                   {d.downloadDocument}
                 </a>
               </span>
+              {viewOf(q)?.documents[a.id]?.skipped && (
+                <span className="text-muted-foreground mt-1 block ps-5 text-xs">
+                  {skipLabel[viewOf(q)!.documents[a.id].skipped!]}
+                </span>
+              )}
+              {viewOf(q)?.documents[a.id]?.text && (
+                <details className="mt-1 ps-5 text-xs">
+                  <summary className="text-teal-deep cursor-pointer">{tq.documentText}</summary>
+                  <div className="bg-muted/40 mt-1 max-h-72 overflow-auto rounded-md p-2">
+                    <p className="whitespace-pre-wrap">{viewOf(q)!.documents[a.id].text}</p>
+                    <p className="text-muted-foreground mt-2">{tq.disclaimer}</p>
+                  </div>
+                </details>
+              )}
             </li>
           );
         })}
@@ -295,7 +346,9 @@ export function QuoteComparison({
             {format(d.warranty, { years: q.warrantyYears })}
             {q.warrantyNote && (
               <span className="text-muted-foreground mt-1 block text-xs whitespace-pre-wrap">
-                {q.warrantyNote}
+                {viewOf(q)?.warrantyNote
+                  ? translatedText(viewOf(q)!.warrantyNote!, q.warrantyNote)
+                  : q.warrantyNote}
               </span>
             )}
           </>
@@ -309,7 +362,14 @@ export function QuoteComparison({
           : notStated,
     },
     { label: d.rowDocuments, cell: documentsCell },
-    { label: d.rowNote, cell: (q) => q.note || notStated },
+    {
+      label: d.rowNote,
+      cell: (q) => {
+        if (!q.note) return notStated;
+        const translated = viewOf(q)?.note;
+        return translated ? translatedText(translated, q.note) : q.note;
+      },
+    },
   ];
 
   const [statusRow, priceRow, ...detailRows] = rows;

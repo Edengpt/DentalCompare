@@ -299,6 +299,8 @@ model RequestDentist {
   /// Documents the clinic attached to its quote. Hang off this row rather than
   /// Quote so a clinic can upload before its first submit, when no Quote exists.
   attachments QuoteAttachment[]
+  /// The clinic's free text and documents, read in a patient's language.
+  translations QuoteTranslation[]
   // The one "a patient is still waiting for your quote" nudge to the clinic,
   // sent a day after the request if no quote came (see clinic-reminders.ts).
   clinicReminderSentAt DateTime?
@@ -727,6 +729,46 @@ model TreatmentExplanation {
   updatedAt     DateTime  @updatedAt
 
   @@unique([requestId, fileUrl, language], map: "TreatmentExplanation_cache_key")
+  @@index([createdAt])
+  @@index([completedAt])
+}
+
+/// A clinic's quote, read in the patient's language: its free text (note,
+/// warranty note, treatment names the clinic typed) and the documents it
+/// attached, as plain translated text. The quote's structured parts need no
+/// translation, they are keys the interface already shows in every language.
+///
+/// One row per (clinic's delivery, language, content). `contentHash` is a hash
+/// of exactly what is translated, so when the clinic edits its quote the old
+/// translation stops matching and the patient can translate the new one.
+///
+/// The translation is medical content, so it is NOT stored here: it sits
+/// encrypted in the private blob store under the request's folder
+/// (resultBlobUrl). This row holds only bookkeeping, and `attempts` is what the
+/// monthly cap counts.
+model QuoteTranslation {
+  id               String         @id @default(uuid())
+  requestDentistId String
+  requestDentist   RequestDentist @relation(fields: [requestDentistId], references: [id], onDelete: Cascade)
+  /// A UI locale (en, he, ...): the language the patient reads.
+  language         String
+  /// SHA-256 of the text and document ids that were translated.
+  contentHash      String
+  /// Model calls made for this row, failures included.
+  attempts         Int            @default(0)
+  /// Set while a call is running, so two clicks cannot both be paid for.
+  lockedAt         DateTime?
+  /// When the patient was given the translation. What the per-patient monthly
+  /// allowance counts, so a failed call does not use it up.
+  completedAt      DateTime?
+  /// A fixed code, never free text from the model.
+  errorCode        String?
+  resultBlobUrl    String?
+  model            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([requestDentistId, language, contentHash], map: "QuoteTranslation_cache_key")
   @@index([createdAt])
   @@index([completedAt])
 }
