@@ -13,6 +13,8 @@ CREATE TABLE "TreatmentTranslation" (
     "attempts" INTEGER NOT NULL DEFAULT 0,
     "nextAttemptAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lockedAt" TIMESTAMP(3),
+    "startedByDentistId" TEXT,
+    "completedAt" TIMESTAMP(3),
     "errorCode" TEXT,
     "resultBlobUrl" TEXT,
     "sourceLanguage" TEXT,
@@ -26,5 +28,6 @@ CREATE TABLE "TreatmentTranslation" (
 
 CREATE UNIQUE INDEX "TreatmentTranslation_cache_key" ON "TreatmentTranslation"("requestId", "fileSha256", "targetLanguage", "schemaVersion");
 CREATE INDEX "TreatmentTranslation_status_nextAttemptAt_idx" ON "TreatmentTranslation"("status", "nextAttemptAt");
+CREATE INDEX "TreatmentTranslation_startedByDentistId_completedAt_idx" ON "TreatmentTranslation"("startedByDentistId", "completedAt");
 
 ALTER TABLE "TreatmentTranslation" ADD CONSTRAINT "TreatmentTranslation_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "Request"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1523,6 +1523,12 @@ const tr: typeof he = {
     retry: "Tekrar dene",
     retrying: "Tekrar deneniyor…",
     retryFailed: "Şu anda tekrar denenemiyor. Lütfen daha sonra deneyin.",
+    translateCta: "Planı çevir",
+    translatePrompt:
+      "Hastanın planı aşağıdaki dosyadadır. Gerekirse kendi dilinize çevirin. Orijinal dosya olduğu gibi kalır.",
+    remaining: "Bu ay kalan çeviri sayısı: {count}",
+    clinicLimit: "Bu ayki çeviri hakkınızı kullandınız. Orijinal dosyayı yine de okuyabilirsiniz",
+    unavailable: "Otomatik çeviri şu anda kullanılamıyor. Orijinal dosyayı okuyabilirsiniz",
     needsReview: "Bazı satırların orijinal dosyayla kontrol edilmesi gerekiyor.",
     colTooth: "Diş",
     colProcedure: "Tedavi",

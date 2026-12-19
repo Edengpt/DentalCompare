@@ -682,6 +682,12 @@ model TreatmentTranslation {
   nextAttemptAt       DateTime          @default(now())
   /// Set while a worker holds the job, so a crashed worker's job can be reclaimed.
   lockedAt            DateTime?
+  /// The clinic whose press made this job. A second clinic in the same
+  /// language reuses the result for free, so only this one is charged for it.
+  startedByDentistId  String?
+  /// When the translation was finished and shown. What a clinic's monthly
+  /// allowance counts, so a call that failed does not use it up.
+  completedAt         DateTime?
   /// A fixed code (TranslationErrorCode), never free text from the model.
   errorCode           String?
   resultBlobUrl       String?
@@ -693,6 +699,7 @@ model TreatmentTranslation {
 
   @@unique([requestId, fileSha256, targetLanguage, schemaVersion], map: "TreatmentTranslation_cache_key")
   @@index([status, nextAttemptAt])
+  @@index([startedByDentistId, completedAt])
 }
 
 /// The plain-language explanation of a patient's treatment plan (the "explain my
