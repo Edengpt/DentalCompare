@@ -23,15 +23,19 @@ type State = "idle" | "loading" | "done" | "error";
  * with no button, and costs nothing. `canRun` says whether a click could start
  * a paid call right now (a key is set and the month has room); without it and
  * without a saved explanation there is nothing useful to show, so nothing is.
+ * `allowanceUsed` means this patient has had their explanation for the month:
+ * the card says so instead of offering a button that would be refused.
  */
 export function ExplainTreatment({
   requestId,
   initial,
   canRun,
+  allowanceUsed,
 }: {
   requestId: string;
   initial: Result | null;
   canRun: boolean;
+  allowanceUsed: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -71,7 +75,13 @@ export function ExplainTreatment({
         {t.explain.title}
       </h2>
 
-      {state !== "done" && (
+      {state !== "done" && allowanceUsed && (
+        <div className="border-border/60 bg-card rounded-lg border p-5">
+          <p className="text-muted-foreground text-sm">{t.explain.rateLimited}</p>
+        </div>
+      )}
+
+      {state !== "done" && !allowanceUsed && (
         <div className="border-border/60 bg-card rounded-lg border p-5">
           <p className="text-muted-foreground mb-4 text-sm">{t.explain.subtitle}</p>
           <button

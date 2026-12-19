@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthStart, parseMonthlyLimit } from "./monthly-limit";
+import { monthStart, nextMonthStart, parseMonthlyLimit } from "./monthly-limit";
 
 describe("parseMonthlyLimit", () => {
   it("takes a whole number of zero or more", () => {
@@ -25,6 +25,17 @@ describe("monthStart", () => {
     );
     expect(monthStart(new Date("2027-04-01T00:00:00Z")).toISOString()).toBe(
       "2027-04-01T00:00:00.000Z",
+    );
+  });
+});
+
+describe("nextMonthStart", () => {
+  it("is the first instant of the following month, including across a year end", () => {
+    expect(nextMonthStart(new Date("2027-03-15T12:00:00Z")).toISOString()).toBe(
+      "2027-04-01T00:00:00.000Z",
+    );
+    expect(nextMonthStart(new Date("2027-12-31T23:59:59Z")).toISOString()).toBe(
+      "2028-01-01T00:00:00.000Z",
     );
   });
 });

@@ -412,7 +412,7 @@ const en: typeof he = {
     tooLong:
       "This file is too long for an automatic explanation. It works for files of up to 3 pages",
     limitReached: "The automatic explanation isn't available right now. Please try again later",
-    rateLimited: "You've used today's explanations. You can try again tomorrow",
+    rateLimited: "You've used this month's explanation. You can ask for another next month",
     busy: "The explanation is already being prepared. Wait a moment and refresh the page",
     genericError: "Something went wrong",
     retryError: "Something went wrong — please try again",

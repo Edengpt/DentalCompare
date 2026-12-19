@@ -411,7 +411,8 @@ const fr: typeof he = {
       "Ce fichier est trop long pour une explication automatique. Elle fonctionne pour les fichiers de 3 pages maximum",
     limitReached:
       "L'explication automatique n'est pas disponible pour le moment. Réessayez plus tard",
-    rateLimited: "Vous avez utilisé vos explications du jour. Vous pourrez réessayer demain",
+    rateLimited:
+      "Vous avez utilisé l'explication de ce mois-ci. Vous pourrez en demander une autre le mois prochain",
     busy: "L'explication est déjà en cours de préparation. Patientez un instant et actualisez la page",
     genericError: "Une erreur s'est produite",
     retryError: "Une erreur s'est produite — veuillez réessayer",

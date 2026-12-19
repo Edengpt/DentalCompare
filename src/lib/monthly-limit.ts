@@ -19,3 +19,8 @@ export function parseMonthlyLimit(raw: string | undefined, fallback: number): nu
 export function monthStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
+
+/** The first instant of the month after the one `now` falls in, UTC. */
+export function nextMonthStart(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+}

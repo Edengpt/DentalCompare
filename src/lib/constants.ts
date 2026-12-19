@@ -121,7 +121,6 @@ export const SUBSCRIPTION_CONTRACT_VERSION = "2026-11-sub-v5";
 
 // --- Rate limits (DB-backed, fixed window) ---
 const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 export const RATE_LIMITS = {
   clinicRegister: { limit: 3, windowMs: HOUR_MS }, // per IP
   // Per IP. Higher than clinicRegister because one registration legitimately
@@ -135,11 +134,6 @@ export const RATE_LIMITS = {
   createRequest: { limit: 10, windowMs: HOUR_MS }, // per user — caps request spam
   // Per IP. Public and unauthenticated; a clinic trying a few logos is normal.
   clinicLogo: { limit: 10, windowMs: HOUR_MS },
-  // Per user. Each click that is not already explained sends the treatment plan
-  // to Claude and is paid for. Per day rather than per hour: a patient reads
-  // the explanation once, and an hourly allowance would let one account spend
-  // 120 times a day.
-  explainTreatment: { limit: 3, windowMs: DAY_MS },
   // A clinic's manual "try again" on a failed translation. Each one can cost a
   // model call, so a stuck button cannot become a bill.
   retryTranslation: { limit: 3, windowMs: HOUR_MS },

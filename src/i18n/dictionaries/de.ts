@@ -416,7 +416,7 @@ const de: typeof he = {
     limitReached:
       "Die automatische Erklärung ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut",
     rateLimited:
-      "Sie haben die heutigen Erklärungen aufgebraucht. Morgen können Sie es erneut versuchen",
+      "Sie haben die Erklärung dieses Monats bereits genutzt. Nächsten Monat können Sie eine weitere anfordern",
     busy: "Die Erklärung wird bereits erstellt. Warten Sie einen Moment und laden Sie die Seite neu",
     genericError: "Etwas ist schiefgelaufen",
     retryError: "Etwas ist schiefgelaufen – bitte erneut versuchen",

@@ -716,6 +716,9 @@ model TreatmentExplanation {
   attempts      Int       @default(0)
   /// Set while a call is running, so two clicks cannot both be paid for.
   lockedAt      DateTime?
+  /// When the patient was given the explanation. What the per-patient monthly
+  /// allowance counts, so a failed call does not use it up.
+  completedAt   DateTime?
   /// A fixed code, never free text from the model.
   errorCode     String?
   resultBlobUrl String?
@@ -725,4 +728,5 @@ model TreatmentExplanation {
 
   @@unique([requestId, fileUrl, language], map: "TreatmentExplanation_cache_key")
   @@index([createdAt])
+  @@index([completedAt])
 }

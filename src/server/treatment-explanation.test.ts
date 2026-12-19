@@ -9,6 +9,7 @@ type Row = {
   language: string;
   attempts: number;
   lockedAt: Date | null;
+  completedAt: Date | null;
   errorCode: string | null;
   resultBlobUrl: string | null;
   model: string | null;
@@ -20,12 +21,13 @@ const h = vi.hoisted(() => ({
   blobs: new Map<string, Buffer>(),
   putFails: false,
   readPrivateFile: vi.fn(),
-  rateLimit: vi.fn(),
+  /** Who owns each request, as the relation the real query follows. */
+  owners: {} as Record<string, string>,
+  countCalls: 0,
   logs: [] as string[],
 }));
 
 vi.mock("@/server/sealed-files", () => ({ readPrivateFile: h.readPrivateFile }));
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: h.rateLimit }));
 vi.mock("@/lib/log", () => ({
   logEvent: (_level: string, event: string, fields: object) =>
     h.logs.push(JSON.stringify({ event, ...fields })),
@@ -71,6 +73,7 @@ vi.mock("@/lib/db", () => ({
               id: `row${h.rows.length + 1}`,
               attempts: 0,
               lockedAt: null,
+              completedAt: null,
               errorCode: null,
               resultBlobUrl: null,
               model: null,
@@ -109,6 +112,36 @@ vi.mock("@/lib/db", () => ({
         Object.assign(row, data);
         return row;
       }),
+      count: vi.fn(
+        async ({
+          where,
+        }: {
+          where: {
+            request: { userId: string };
+            NOT?: Key;
+            OR: [{ completedAt: { gte: Date } }, { completedAt: null; lockedAt: { gte: Date } }];
+          };
+        }) => {
+          h.countCalls += 1;
+          const [done, running] = where.OR;
+          return h.rows.filter((r) => {
+            if (h.owners[r.requestId] !== where.request.userId) return false;
+            const n = where.NOT;
+            if (
+              n &&
+              r.requestId === n.requestId &&
+              r.fileUrl === n.fileUrl &&
+              r.language === n.language
+            ) {
+              return false;
+            }
+            const finished = r.completedAt !== null && r.completedAt >= done.completedAt.gte;
+            const inFlight =
+              r.completedAt === null && r.lockedAt !== null && r.lockedAt >= running.lockedAt.gte;
+            return finished || inFlight;
+          }).length;
+        },
+      ),
       aggregate: vi.fn(async ({ where }: { where: { createdAt: { gte: Date } } }) => ({
         _sum: {
           attempts: h.rows
@@ -122,12 +155,15 @@ vi.mock("@/lib/db", () => ({
 
 import {
   DEFAULT_EXPLAIN_MONTHLY_LIMIT,
+  DEFAULT_EXPLAIN_PATIENT_MONTHLY_LIMIT,
   EXPLAIN_MAX_PDF_PAGES,
   EXPLAIN_STALE_LOCK_MS,
   explainAvailable,
   explainForPatient,
   explainMonthlyLimit,
   explainMonthlyUsage,
+  explainPatientLimit,
+  explainPatientUsage,
   getCachedExplanation,
 } from "./treatment-explanation";
 import { isEncryptedFile } from "@/lib/file-crypto";
@@ -179,10 +215,12 @@ beforeEach(() => {
   h.logs.length = 0;
   h.putFails = false;
   h.readPrivateFile.mockReset().mockResolvedValue(IMAGE);
-  h.rateLimit.mockReset().mockResolvedValue({ allowed: true });
+  h.owners = { r1: "u1", r2: "u1", r3: "u2" };
+  h.countCalls = 0;
   process.env.ANTHROPIC_API_KEY = "test";
   process.env.FILE_ENCRYPTION_KEY = randomBytes(32).toString("base64");
   delete process.env.EXPLAIN_MONTHLY_LIMIT;
+  delete process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT;
 });
 
 describe("which requests can be explained", () => {
@@ -191,7 +229,7 @@ describe("which requests can be explained", () => {
     const out = await ask({ request: request({ status: "DRAFT" }), run });
     expect(out).toEqual({ ok: false, reason: "not_sent" });
     expect(h.readPrivateFile).not.toHaveBeenCalled();
-    expect(h.rateLimit).not.toHaveBeenCalled();
+    expect(h.countCalls).toBe(0);
     expect(run).not.toHaveBeenCalled();
   });
 
@@ -226,14 +264,15 @@ describe("saved explanations", () => {
 
   it("does not use up the daily allowance, or the cap, on a saved answer", async () => {
     await ask();
-    h.rateLimit.mockClear();
+    h.countCalls = 0;
     process.env.EXPLAIN_MONTHLY_LIMIT = "0";
     process.env.ANTHROPIC_API_KEY = "";
     expect((await ask()).ok).toBe(true);
-    expect(h.rateLimit).not.toHaveBeenCalled();
+    expect(h.countCalls).toBe(0);
   });
 
   it("explains again for another language, and for a replaced file", async () => {
+    process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT = "100"; // this test is about the cache key
     const run = makeRun();
     await ask({ run });
     await ask({ run, language: "he" });
@@ -270,11 +309,11 @@ describe("page limit", () => {
 
     h.rows.length = 0;
     h.readPrivateFile.mockResolvedValue(await pdfOfPages(EXPLAIN_MAX_PDF_PAGES + 1));
-    h.rateLimit.mockClear();
+    h.countCalls = 0;
     run.mockClear();
     expect(await ask({ run })).toEqual({ ok: false, reason: "too_long" });
     expect(run).not.toHaveBeenCalled();
-    expect(h.rateLimit).not.toHaveBeenCalled();
+    expect(h.countCalls).toBe(0);
     expect(h.rows).toHaveLength(0);
   });
 
@@ -303,6 +342,7 @@ describe("monthly limit", () => {
   });
 
   it("lets exactly the allowed number of calls through, then stops without paying", async () => {
+    process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT = "100"; // this test is about the overall cap
     process.env.EXPLAIN_MONTHLY_LIMIT = "2";
     const run = makeRun();
     const files = ["a", "b", "c"].map((n) => `https://blob/requests/r1/${n}.jpg`);
@@ -317,7 +357,7 @@ describe("monthly limit", () => {
   it("does not use up the daily allowance when the cap refuses", async () => {
     process.env.EXPLAIN_MONTHLY_LIMIT = "0";
     await ask();
-    expect(h.rateLimit).not.toHaveBeenCalled();
+    expect(h.countCalls).toBe(0);
   });
 
   it("counts failed calls, and only this calendar month (UTC)", async () => {
@@ -330,6 +370,7 @@ describe("monthly limit", () => {
         language: "en",
         attempts,
         lockedAt: null,
+        completedAt: null,
         errorCode: null,
         resultBlobUrl: null,
         model: null,
@@ -351,18 +392,135 @@ describe("monthly limit", () => {
   });
 });
 
-describe("daily allowance", () => {
-  it("stops a patient who has used it, with when to come back", async () => {
-    h.rateLimit.mockResolvedValue({ allowed: false, retryAfterMs: 3_600_000 });
+describe("each patient's allowance for the month", () => {
+  const MARCH = new Date("2027-03-15T12:00:00Z");
+  const fileOf = (name: string) => `https://blob/requests/r1/${name}.jpg`;
+
+  it("is one explanation a month by default", () => {
+    expect(DEFAULT_EXPLAIN_PATIENT_MONTHLY_LIMIT).toBe(1);
+    expect(explainPatientLimit(undefined)).toBe(1);
+    expect(explainPatientLimit("abc")).toBe(1);
+    expect(explainPatientLimit("-1")).toBe(1);
+    expect(explainPatientLimit("3")).toBe(3);
+    expect(explainPatientLimit("0")).toBe(0);
+  });
+
+  it("stops a second explanation in the month, without a call, and says when to return", async () => {
     const run = makeRun();
-    expect(await ask({ run })).toEqual({
+    expect(
+      (await ask({ run, now: MARCH, request: request({ treatmentFileUrl: fileOf("a") }) })).ok,
+    ).toBe(true);
+
+    const second = await ask({
+      run,
+      now: MARCH,
+      request: request({ id: "r2", treatmentFileUrl: "https://blob/requests/r2/b.jpg" }),
+    });
+    expect(second).toEqual({
       ok: false,
       reason: "rate_limited",
-      retryAfterMs: 3_600_000,
+      retryAfterMs: new Date("2027-04-01T00:00:00Z").getTime() - MARCH.getTime(),
     });
-    expect(run).not.toHaveBeenCalled();
-    expect(h.rows).toHaveLength(0);
-    expect(h.rateLimit).toHaveBeenCalledWith("explain:u1", 3, 24 * 60 * 60 * 1000);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(h.rows).toHaveLength(1);
+  });
+
+  it("counts another language of the same file as another explanation", async () => {
+    await ask({ now: MARCH });
+    expect(await ask({ now: MARCH, language: "he" })).toMatchObject({
+      ok: false,
+      reason: "rate_limited",
+    });
+  });
+
+  it("still shows the one already given, as often as asked, for free", async () => {
+    const run = makeRun();
+    await ask({ run, now: MARCH });
+    for (let i = 0; i < 3; i++) {
+      expect(await ask({ run, now: MARCH })).toMatchObject({ ok: true, cached: true });
+    }
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("is per patient, and starts again each calendar month (UTC)", async () => {
+    const run = makeRun();
+    await ask({ run, now: MARCH });
+
+    const other = await ask({
+      run,
+      now: MARCH,
+      userId: "u2",
+      request: request({ id: "r3", treatmentFileUrl: "https://blob/requests/r3/c.jpg" }),
+    });
+    expect(other.ok).toBe(true);
+
+    const lastSecondOfMarch = new Date("2027-03-31T23:59:59Z");
+    expect(await explainPatientUsage("u1", lastSecondOfMarch)).toBe(1);
+    const firstSecondOfApril = new Date("2027-04-01T00:00:00Z");
+    expect(await explainPatientUsage("u1", firstSecondOfApril)).toBe(0);
+    const april = await ask({
+      run,
+      now: firstSecondOfApril,
+      request: request({ treatmentFileUrl: fileOf("april") }),
+    });
+    expect(april.ok).toBe(true);
+  });
+
+  it("can be raised or switched off with the environment", async () => {
+    process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT = "2";
+    const run = makeRun();
+    const outs = [];
+    for (const n of ["a", "b", "c"]) {
+      outs.push(await ask({ run, now: MARCH, request: request({ treatmentFileUrl: fileOf(n) }) }));
+    }
+    expect(outs.map((o) => (o.ok ? "ok" : o.reason))).toEqual(["ok", "ok", "rate_limited"]);
+
+    process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT = "0";
+    expect(
+      await ask({ run, now: MARCH, request: request({ treatmentFileUrl: fileOf("d") }) }),
+    ).toMatchObject({ reason: "rate_limited" });
+  });
+
+  it("does not charge the patient's allowance for a call that failed", async () => {
+    const failing = vi.fn(async () => {
+      throw Object.assign(new Error("overloaded"), { status: 529 });
+    });
+    expect(await ask({ run: failing, now: MARCH })).toEqual({ ok: false, reason: "failed" });
+    expect(await explainPatientUsage("u1", MARCH)).toBe(0);
+    expect((await ask({ now: MARCH })).ok).toBe(true);
+    expect(await explainPatientUsage("u1", MARCH)).toBe(1);
+  });
+
+  it("counts an answer the patient was given even if it could not be saved", async () => {
+    h.putFails = true;
+    await ask({ now: MARCH });
+    expect(await explainPatientUsage("u1", MARCH)).toBe(1);
+  });
+
+  it("counts a call running right now, but not one abandoned long ago", async () => {
+    const running = (lockedAt: Date): Row => ({
+      id: "x",
+      requestId: "r2",
+      fileUrl: "https://blob/other",
+      language: "en",
+      attempts: 1,
+      lockedAt,
+      completedAt: null,
+      errorCode: null,
+      resultBlobUrl: null,
+      model: null,
+      createdAt: MARCH,
+    });
+    h.rows.push(running(new Date(MARCH.getTime() - 60_000)));
+    expect(await explainPatientUsage("u1", MARCH)).toBe(1);
+    h.rows[0].lockedAt = new Date(MARCH.getTime() - EXPLAIN_STALE_LOCK_MS - 1000);
+    expect(await explainPatientUsage("u1", MARCH)).toBe(0);
+  });
+
+  it("is checked after the cheaper gates, so a refused click uses nothing", async () => {
+    process.env.EXPLAIN_MONTHLY_LIMIT = "0";
+    await ask({ now: MARCH });
+    expect(h.countCalls).toBe(0);
   });
 });
 
@@ -371,6 +529,7 @@ describe("one call at a time", () => {
     await ask();
     const row = h.rows[0];
     row.resultBlobUrl = null;
+    row.completedAt = null;
     row.lockedAt = new Date();
     const run = makeRun();
     expect(await ask({ run })).toEqual({ ok: false, reason: "busy" });
@@ -381,6 +540,7 @@ describe("one call at a time", () => {
     await ask();
     const row = h.rows[0];
     row.resultBlobUrl = null;
+    row.completedAt = null;
     row.lockedAt = new Date(Date.now() - EXPLAIN_STALE_LOCK_MS - 1000);
     const run = makeRun();
     expect((await ask({ run })).ok).toBe(true);

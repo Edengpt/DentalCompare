@@ -382,7 +382,7 @@ const zh: typeof he = {
     notSent: "发送请求后即可使用讲解功能",
     tooLong: "文件太长，无法自动讲解。该功能适用于不超过 3 页的文件",
     limitReached: "自动讲解暂时不可用，请稍后再试",
-    rateLimited: "您今天的讲解次数已用完，明天可以再试",
+    rateLimited: "您本月的讲解次数已用完，下个月可以再次使用",
     busy: "讲解正在生成中，请稍等片刻并刷新页面",
     genericError: "出错了",
     retryError: "出错了——请重试",

@@ -3,9 +3,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logEvent } from "@/lib/log";
-import { rateLimit } from "@/lib/rate-limit";
-import { RATE_LIMITS } from "@/lib/constants";
-import { monthStart, parseMonthlyLimit } from "@/lib/monthly-limit";
+import { monthStart, nextMonthStart, parseMonthlyLimit } from "@/lib/monthly-limit";
 import { requestBlobDir } from "@/lib/storage";
 import { pdfPageCount } from "@/lib/treatment-translation/pdf";
 import type { Locale } from "@/i18n/config";
@@ -29,7 +27,8 @@ import {
  *  3. The feature must be configured (an API key).
  *  4. The file must be short: at most EXPLAIN_MAX_PDF_PAGES pages for a PDF.
  *  5. The monthly cap on model calls (EXPLAIN_MONTHLY_LIMIT) must have room.
- *  6. The patient's daily allowance must have room.
+ *  6. The patient's own allowance for the month (EXPLAIN_PATIENT_MONTHLY_LIMIT,
+ *     default 1) must have room.
  *  7. Only one call per file at a time.
  *
  * The answer is medical content, so it is stored encrypted in the private blob
@@ -41,11 +40,47 @@ import {
 export const EXPLAIN_MAX_PDF_PAGES = 3;
 /** Model calls allowed per month when EXPLAIN_MONTHLY_LIMIT is unset. */
 export const DEFAULT_EXPLAIN_MONTHLY_LIMIT = 100;
+/** Explanations one patient may have per calendar month when the variable is unset. */
+export const DEFAULT_EXPLAIN_PATIENT_MONTHLY_LIMIT = 1;
 /** A call still marked running after this long was abandoned. */
 export const EXPLAIN_STALE_LOCK_MS = 5 * 60 * 1000;
 
 export function explainMonthlyLimit(raw: string | undefined = process.env.EXPLAIN_MONTHLY_LIMIT) {
   return parseMonthlyLimit(raw, DEFAULT_EXPLAIN_MONTHLY_LIMIT);
+}
+
+export function explainPatientLimit(
+  raw: string | undefined = process.env.EXPLAIN_PATIENT_MONTHLY_LIMIT,
+) {
+  return parseMonthlyLimit(raw, DEFAULT_EXPLAIN_PATIENT_MONTHLY_LIMIT);
+}
+
+/**
+ * Explanations this patient has had this calendar month, across all their
+ * requests and languages: the ones they were given, plus one being made right
+ * now. A call that failed is not counted (it did not give them anything), so a
+ * fault on our side does not cost the patient their allowance. The cap above
+ * still counts it, which is what bounds a loop of failures.
+ *
+ * `except` leaves out the file being asked about, so a second click on a call
+ * already running is answered "busy" rather than "used up". Two clicks at the
+ * same moment on different requests can both get through.
+ */
+export async function explainPatientUsage(
+  userId: string,
+  now: Date = new Date(),
+  except?: { requestId: string; fileUrl: string; language: string },
+): Promise<number> {
+  return db.treatmentExplanation.count({
+    where: {
+      request: { userId },
+      ...(except ? { NOT: except } : {}),
+      OR: [
+        { completedAt: { gte: monthStart(now) } },
+        { completedAt: null, lockedAt: { gte: new Date(now.getTime() - EXPLAIN_STALE_LOCK_MS) } },
+      ],
+    },
+  });
 }
 
 /**
@@ -148,13 +183,20 @@ export async function explainForPatient(args: {
     return { ok: false, reason: "monthly_limit" };
   }
 
-  // Last of the cheap checks, so a refused click does not use up the allowance.
-  const rl = await rateLimit(
-    `explain:${userId}`,
-    RATE_LIMITS.explainTreatment.limit,
-    RATE_LIMITS.explainTreatment.windowMs,
-  );
-  if (!rl.allowed) return { ok: false, reason: "rate_limited", retryAfterMs: rl.retryAfterMs };
+  // The patient's own allowance. Counted from what they were actually given,
+  // so a refused or failed click never uses it up.
+  const patientUsed = await explainPatientUsage(userId, now, {
+    requestId: request.id,
+    fileUrl,
+    language,
+  });
+  if (patientUsed >= explainPatientLimit()) {
+    return {
+      ok: false,
+      reason: "rate_limited",
+      retryAfterMs: nextMonthStart(now).getTime() - now.getTime(),
+    };
+  }
 
   const row = await db.treatmentExplanation.upsert({
     where: { requestId_fileUrl_language: { requestId: request.id, fileUrl, language } },
@@ -207,7 +249,13 @@ export async function explainForPatient(args: {
     );
     await db.treatmentExplanation.update({
       where: { id: row.id },
-      data: { resultBlobUrl, model: result.model, lockedAt: null, errorCode: null },
+      data: {
+        resultBlobUrl,
+        model: result.model,
+        lockedAt: null,
+        errorCode: null,
+        completedAt: now,
+      },
     });
   } catch (err) {
     // The model answered and was paid for, but the answer could not be kept.
@@ -218,7 +266,11 @@ export async function explainForPatient(args: {
       error: err instanceof Error ? err.name : "unknown",
     });
     await db.treatmentExplanation
-      .update({ where: { id: row.id }, data: { lockedAt: null, errorCode: "store_failed" } })
+      .update({
+        where: { id: row.id },
+        // The patient was given the answer, so it counts against their allowance.
+        data: { lockedAt: null, errorCode: "store_failed", completedAt: now },
+      })
       .catch(() => undefined);
     return { ok: true, explanation: result.explanation, cached: false };
   }

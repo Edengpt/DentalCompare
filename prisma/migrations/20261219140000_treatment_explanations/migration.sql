@@ -8,6 +8,7 @@ CREATE TABLE "TreatmentExplanation" (
     "language" TEXT NOT NULL,
     "attempts" INTEGER NOT NULL DEFAULT 0,
     "lockedAt" TIMESTAMP(3),
+    "completedAt" TIMESTAMP(3),
     "errorCode" TEXT,
     "resultBlobUrl" TEXT,
     "model" TEXT,
@@ -19,5 +20,6 @@ CREATE TABLE "TreatmentExplanation" (
 
 CREATE UNIQUE INDEX "TreatmentExplanation_cache_key" ON "TreatmentExplanation"("requestId", "fileUrl", "language");
 CREATE INDEX "TreatmentExplanation_createdAt_idx" ON "TreatmentExplanation"("createdAt");
+CREATE INDEX "TreatmentExplanation_completedAt_idx" ON "TreatmentExplanation"("completedAt");
 
 ALTER TABLE "TreatmentExplanation" ADD CONSTRAINT "TreatmentExplanation_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "Request"("id") ON DELETE CASCADE ON UPDATE CASCADE;

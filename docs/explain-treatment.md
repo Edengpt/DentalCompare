@@ -9,15 +9,15 @@ explanation is one paid call to Claude, so the button is fenced in.
 A click passes through these in order. The first that stops it decides the
 answer (`explainForPatient` in `src/server/treatment-explanation.ts`):
 
-| # | Gate | Stops with | Costs the patient's allowance? |
+| # | Gate | Stops with | Uses the patient's allowance? |
 |---|---|---|---|
 | 1 | Only for a request the patient has sent (any status except `DRAFT`). Checked on the server as well as in the page. | `not_sent` | no |
 | 2 | Already explained (same request, file and language)? The saved answer is returned. | none, it succeeds | **no, and no model call** |
 | 3 | `ANTHROPIC_API_KEY` must be set. | `unavailable` | no |
 | 4 | A PDF may have at most **3 pages** (`EXPLAIN_MAX_PDF_PAGES`). Images are not counted. | `too_long` | no |
 | 5 | Monthly cap on model calls, `EXPLAIN_MONTHLY_LIMIT`, default **100**. | `monthly_limit` | no |
-| 6 | Daily allowance per patient: **3 per 24 hours** (`RATE_LIMITS.explainTreatment`). | `rate_limited` | this is the allowance |
-| 7 | One call per file at a time. | `busy` | yes |
+| 6 | Allowance per patient: **1 explanation per calendar month** (`EXPLAIN_PATIENT_MONTHLY_LIMIT`). | `rate_limited` | this is the allowance |
+| 7 | One call per file at a time. | `busy` | no |
 
 The checks that cost nothing run first, so a refused click never uses up the
 allowance.
@@ -30,6 +30,26 @@ and has a treatment file. The card:
 - shows the button only when a click could work (`explainAvailable()`: a key is
   set and the month has room);
 - shows nothing when there is no saved explanation and no way to make one.
+
+## The patient's allowance
+
+- One explanation per patient per calendar month (UTC), across all their requests.
+  It is a count of what the patient was **given** (`TreatmentExplanation.completedAt`),
+  not of attempts: a call that failed does not use it up, so a fault on our side
+  never costs the patient their explanation. Failed calls still count towards the
+  overall monthly cap, which is what bounds a loop of failures.
+- A different language of the same file is another explanation, and counts again.
+- Re-reading an explanation already given is free and unlimited.
+- A call running right now counts, so two clicks cannot both get through for the
+  same patient. The file being asked about is left out of that count, so a second
+  click on a running call is answered `busy`, not "used up". Two clicks at the
+  same moment on two different requests can both get through.
+- The count comes from our own table, not from `RateLimit`: that table's sweep
+  deletes anything older than 24 hours, which cannot hold a monthly window.
+- When a patient has used it, the card says so (and when they can ask again)
+  instead of offering a button that would be refused.
+- `EXPLAIN_PATIENT_MONTHLY_LIMIT` changes the number without a code change.
+  Invalid values fall back to 1, and `0` turns the button off for everyone.
 
 ## Saved explanations
 
@@ -70,7 +90,8 @@ per click can be worked out from the token counts.
 | Variable | Default | Notes |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | none | Without it the button is hidden (unless an explanation is already saved). |
-| `EXPLAIN_MONTHLY_LIMIT` | `100` | Model calls per calendar month (UTC). `0` = off. |
+| `EXPLAIN_MONTHLY_LIMIT` | `100` | Model calls per calendar month (UTC), for everyone together. `0` = off. |
+| `EXPLAIN_PATIENT_MONTHLY_LIMIT` | `1` | Explanations per patient per calendar month (UTC). `0` = off. |
 
 ## Model
 

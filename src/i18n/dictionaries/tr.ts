@@ -409,7 +409,7 @@ const tr: typeof he = {
     tooLong:
       "Bu dosya otomatik açıklama için çok uzun. Açıklama en fazla 3 sayfalık dosyalarda çalışır",
     limitReached: "Otomatik açıklama şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin",
-    rateLimited: "Bugünkü açıklama hakkınızı kullandınız. Yarın tekrar deneyebilirsiniz",
+    rateLimited: "Bu ayki açıklama hakkınızı kullandınız. Gelecek ay yeniden isteyebilirsiniz",
     busy: "Açıklama zaten hazırlanıyor. Biraz bekleyin ve sayfayı yenileyin",
     genericError: "Bir şeyler ters gitti",
     retryError: "Bir şeyler ters gitti; lütfen tekrar deneyin",
