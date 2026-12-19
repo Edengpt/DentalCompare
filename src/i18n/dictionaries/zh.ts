@@ -286,7 +286,7 @@ const zh: typeof he = {
     required: "必填",
     consentTitle: "继续之前",
     consentLabel:
-      "我同意将我的治疗方案和牙科X光片发送给我所选择的诊所，并在发送后最多30天内以加密形式存储在位于美国的服务器上，之后自动删除。",
+      "我同意将我的治疗方案和牙科X光片发送给我所选择的诊所，并在发送后最多30天内以加密形式存储在位于美国的服务器上，之后自动删除。我还同意，在诊所提出请求时，我的治疗方案（不含X光片）可由美国的外部服务提供商自动翻译成该诊所的语言。",
     consentReadMore: "隐私政策",
     consentSaveFailed: "无法保存您的同意——请重试",
     saveForLater: "保存，稍后继续",
@@ -1336,7 +1336,7 @@ const zh: typeof he = {
     updatedLabel: "最后更新：",
     lastUpdated: "2026年11月",
     disclaimerShort:
-      "DentalCompare 不是诊所，也不提供医疗建议。报价和说明不构成诊断，最终价格须在诊所检查后才能确定。治疗责任完全由诊所承担。",
+      "DentalCompare 不是诊所，也不提供医疗建议。报价、翻译和说明不构成诊断，最终价格须在诊所检查后才能确定。治疗责任完全由诊所承担。",
     disclaimerReadMore: "完整医疗免责声明",
   },
 

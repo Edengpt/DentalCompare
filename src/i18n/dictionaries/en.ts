@@ -313,7 +313,7 @@ const en: typeof he = {
     required: "Required",
     consentTitle: "Before you continue",
     consentLabel:
-      "I agree that my treatment plan and dental x-ray will be sent to the clinics I choose, and stored encrypted on servers in the United States for up to 30 days after sending, then deleted automatically.",
+      "I agree that my treatment plan and dental x-ray will be sent to the clinics I choose, and stored encrypted on servers in the United States for up to 30 days after sending, then deleted automatically. I also agree that my treatment plan (not the x-ray) may be translated automatically, by an outside service provider in the United States, into a clinic's language when the clinic asks for it.",
     consentReadMore: "Privacy policy",
     consentSaveFailed: "We couldn't save your consent — please try again",
     saveForLater: "Save and continue later",
@@ -1418,7 +1418,7 @@ const en: typeof he = {
     updatedLabel: "Last updated:",
     lastUpdated: "November 2026",
     disclaimerShort:
-      "DentalCompare is not a clinic and does not give medical advice. Quotes and explanations are not a diagnosis, and the final price is set only after an examination at the clinic. The clinic alone is responsible for treatment.",
+      "DentalCompare is not a clinic and does not give medical advice. Quotes, translations and explanations are not a diagnosis, and the final price is set only after an examination at the clinic. The clinic alone is responsible for treatment.",
     disclaimerReadMore: "Full medical disclaimer",
   },
 

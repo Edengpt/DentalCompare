@@ -108,6 +108,8 @@ in practice and about 25$ at the very most. Real numbers come from the
 The documents a clinic attaches may include the patient's x-rays and medical
 details, and they are sent to Anthropic when the patient presses the button.
 
-The privacy policy and the Clinic Agreement (section 6a) now say so, in Hebrew and
-English; every other language shows the English one. Still open: the consent wording
-the patient ticks (and `PATIENT_CONSENT_VERSION`) and the medical disclosure.
+The privacy policy, the Clinic Agreement (section 6a), the medical disclosure
+(section 2), the consent the patient ticks (`PATIENT_CONSENT_VERSION`) and the short
+note under the comparison now all say so, in Hebrew and English (every other language
+shows the English one for the long documents, and has its own translation of the
+consent and the note). A lawyer has not reviewed any of it.
