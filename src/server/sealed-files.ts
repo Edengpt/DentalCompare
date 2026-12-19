@@ -50,10 +50,11 @@ export async function sealUploadedFile(
   return sealed.url;
 }
 
+/** A private file read back: its plaintext and the type the store recorded. */
+export type PrivateFile = { data: Buffer; contentType: string };
+
 /** A private medical file's plaintext and stored type, or null if unreadable. */
-export async function readPrivateFile(
-  url: string,
-): Promise<{ data: Buffer; contentType: string } | null> {
+export async function readPrivateFile(url: string): Promise<PrivateFile | null> {
   const result = await get(url, { access: "private" });
   if (!result || result.statusCode !== 200 || !result.stream) return null;
   const stored = Buffer.from(await new Response(result.stream).arrayBuffer());

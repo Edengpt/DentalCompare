@@ -15,7 +15,7 @@ import type { Locale } from "@/i18n/config";
 import { readEncryptedJson, storeEncryptedJson } from "@/server/encrypted-json";
 import { readPrivateFile } from "@/server/sealed-files";
 import { ExtractorError } from "@/server/llm/types";
-import type { PrivateFile } from "@/server/explain-treatment";
+import type { PrivateFile } from "@/server/sealed-files";
 import { translateQuoteContent, type QuoteTranslateRun } from "@/server/quote-translate-model";
 
 /**

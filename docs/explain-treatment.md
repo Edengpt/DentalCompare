@@ -1,8 +1,18 @@
-# "Explain my treatment plan" button
+# "Explain my treatment plan"
 
-The patient presses a button and gets a plain-language explanation of each item
-in their treatment plan, plus questions worth asking the clinics. Each fresh
-explanation is one paid call to Claude, so the button is fenced in.
+> **Status (2026-12-19): not shown anywhere.** The button was taken out of the
+> patient's request flow, to be placed on a page of its own later. What remains
+> is the part that is worth keeping: the limits, the saved explanations and the
+> model call. There is no route and no component, so nothing in the app can
+> start a call. To bring it back, add a thin route and a card that call
+> `explainForPatient`; the versions that existed are in git history (commits
+> `e31a8ee` and `3378016` on `feat/explain-limits`).
+
+What it did: the patient presses a button and gets a plain-language explanation
+of each item in **their own** treatment plan (the file they uploaded), plus
+questions worth asking the clinics. It never explained the clinics' quotes; those
+are read by `docs/quote-translation.md`. Each fresh explanation is one paid call
+to Claude, so it is fenced in.
 
 ## The gates
 
@@ -22,14 +32,14 @@ answer (`explainForPatient` in `src/server/treatment-explanation.ts`):
 The checks that cost nothing run first, so a refused click never uses up the
 allowance.
 
-## The page
+## Where it was
 
-`request/[id]/page.tsx` shows the card only for a request that is not a draft
-and has a treatment file. The card:
-- shows a saved explanation straight away, with no button;
-- shows the button only when a click could work (`explainAvailable()`: a key is
-  set and the month has room);
-- shows nothing when there is no saved explanation and no way to make one.
+`request/[id]/page.tsx` showed a card below the files, for a request that was not
+a draft and had a treatment file: the saved explanation if there was one, the
+button only when a click could work (`explainAvailable()`), and nothing
+otherwise. Both are gone from the page. `explainAvailable()`,
+`explainPatientUsage()` and `getCachedExplanation()` are what a new page would
+call to decide what to show.
 
 ## The patient's allowance
 

@@ -9,7 +9,7 @@ import {
   classifyAnthropicError,
 } from "@/server/llm/anthropic-extractor";
 import { ExtractorError } from "@/server/llm/types";
-import type { PrivateFile } from "@/server/explain-treatment";
+import type { PrivateFile } from "@/server/sealed-files";
 
 /**
  * The one paid call that reads a clinic's quote in the patient's language.
