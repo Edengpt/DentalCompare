@@ -1,6 +1,5 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { readPrivateFile } from "@/server/sealed-files";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -125,30 +124,38 @@ const EXPLAIN_TOOL: Anthropic.Tool = {
   },
 };
 
-/** Downloads the private treatment file and turns it into a Claude content block. */
-async function treatmentBlock(url: string): Promise<Anthropic.ContentBlockParam> {
-  const file = await readPrivateFile(url);
-  if (!file) throw new Error("treatment file fetch failed");
+/** The treatment file as a Claude content block. */
+function treatmentBlock(file: PrivateFile): Anthropic.ContentBlockParam {
   const data = file.data.toString("base64");
-  const contentType = file.contentType;
-
-  if (contentType.includes("pdf")) {
+  if (file.contentType.includes("pdf")) {
     return {
       type: "document",
       source: { type: "base64", media_type: "application/pdf", data },
     };
   }
-  const media_type = contentType.includes("png") ? "image/png" : "image/jpeg";
+  const media_type = file.contentType.includes("png") ? "image/png" : "image/jpeg";
   return { type: "image", source: { type: "base64", media_type, data } };
 }
 
-export async function explainTreatment(
-  treatmentFileUrl: string,
-  locale: Locale,
-): Promise<TreatmentExplanation> {
-  const client = new Anthropic();
-  const doc = await treatmentBlock(treatmentFileUrl);
+export type PrivateFile = { data: Buffer; contentType: string };
 
+export type ExplainRun = {
+  explanation: TreatmentExplanation;
+  /** The model that actually answered. */
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+};
+
+/**
+ * One paid call. The caller has already read the file, checked its length and
+ * checked the limits: nothing in here decides whether the call should happen.
+ */
+export async function explainTreatment(
+  file: PrivateFile,
+  locale: Locale,
+  client: Anthropic = new Anthropic(),
+): Promise<ExplainRun> {
   const response = await client.messages.create({
     model: MODEL,
     max_tokens: 4000,
@@ -158,7 +165,10 @@ export async function explainTreatment(
     messages: [
       {
         role: "user",
-        content: [doc, { type: "text", text: "הסבר לי את תוכנית הטיפול הזו לפי ההנחיות." }],
+        content: [
+          treatmentBlock(file),
+          { type: "text", text: "הסבר לי את תוכנית הטיפול הזו לפי ההנחיות." },
+        ],
       },
     ],
   });
@@ -173,8 +183,13 @@ export async function explainTreatment(
     questions?: string[];
   };
   return {
-    treatments: input.treatments ?? [],
-    questions: input.questions ?? [],
-    isReadable: input.is_readable ?? false,
+    explanation: {
+      treatments: input.treatments ?? [],
+      questions: input.questions ?? [],
+      isReadable: input.is_readable ?? false,
+    },
+    model: response.model,
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
   };
 }

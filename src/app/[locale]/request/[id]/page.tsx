@@ -30,6 +30,12 @@ import { sortByPrice, cheapestDentistId, responseCounts, type QuoteRow } from "@
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
 import { ExplainTreatment } from "@/components/request/explain-treatment";
+import {
+  explainAvailable,
+  explainPatientLimit,
+  explainPatientUsage,
+  getCachedExplanation,
+} from "@/server/treatment-explanation";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -368,8 +374,20 @@ export default async function RequestDetailPage({
             )}
           </section>
 
-          {/* AI: explain the treatment plan (on-demand) */}
-          {request.treatmentFileUrl && <ExplainTreatment requestId={request.id} />}
+          {/* AI: explain the treatment plan (on-demand). Only once the patient has
+              sent the request: a draft is not explained. */}
+          {request.status !== "DRAFT" && request.treatmentFileUrl && (
+            <ExplainTreatment
+              requestId={request.id}
+              initial={await getCachedExplanation(
+                request.id,
+                request.treatmentFileUrl,
+                isLocale(locale) ? locale : defaultLocale,
+              )}
+              canRun={await explainAvailable()}
+              allowanceUsed={(await explainPatientUsage(user.id)) >= explainPatientLimit()}
+            />
+          )}
 
           {/* Patient notes */}
           {request.patientNotes && (

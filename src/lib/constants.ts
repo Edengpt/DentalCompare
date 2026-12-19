@@ -134,8 +134,6 @@ export const RATE_LIMITS = {
   createRequest: { limit: 10, windowMs: HOUR_MS }, // per user — caps request spam
   // Per IP. Public and unauthenticated; a clinic trying a few logos is normal.
   clinicLogo: { limit: 10, windowMs: HOUR_MS },
-  // Per user. Each click sends the treatment plan to Claude and is paid for.
-  explainTreatment: { limit: 5, windowMs: HOUR_MS },
   // A clinic's press on "translate" or "try again". What a press costs is
   // bounded by the clinic's monthly allowance; this only stops a stuck button
   // from hammering the route.
