@@ -14,11 +14,15 @@ const POLL_MS = 5000;
 /** Stop polling after this long; a reload picks it up again. */
 const POLL_LIMIT_MS = 10 * 60 * 1000;
 
-const RUNNING = new Set<ClinicTranslationView["status"]>(["NONE", "PENDING", "PROCESSING"]);
+const RUNNING = new Set<ClinicTranslationView["status"]>(["PENDING", "PROCESSING"]);
 
 /**
- * The patient's treatment plan in the clinic's language, with the original
- * one click away.
+ * The patient's treatment plan in the clinic's language, when the clinic asks
+ * for it.
+ *
+ * Opening the request shows the original file and a button; nothing is
+ * translated, or paid for, until the clinic presses it. With no translation
+ * the original is always shown; with one, it is a click away.
  *
  * The translation is a reading aid, never the source of truth: every flagged
  * line says why, and the original file stays available (and is what the
@@ -32,12 +36,9 @@ export function TranslatedPlan({
   /** The original file viewer, rendered by the server page. */
   original: React.ReactNode;
 }) {
-  const t = useT().treatmentTranslation;
-  const uiLocale = useLocale();
   const [view, setView] = useState<ClinicTranslationView | null>(null);
-  const [showOriginal, setShowOriginal] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [retryError, setRetryError] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
   const [pollStart, setPollStart] = useState(() => Date.now());
 
   const url = `/api/clinics/requests/${requestDentistId}/translation`;
@@ -47,8 +48,9 @@ export function TranslatedPlan({
     if (res.ok) setView((await res.json()) as ClinicTranslationView);
   }, [url]);
 
-  // One timer drives both the first load (immediately) and polling while the
-  // translation runs; it stops once a final state arrives.
+  // One timer drives both the first load (immediately) and polling while a
+  // translation that was pressed for is running; it stops once a final state
+  // arrives, and never runs while the clinic has not asked for anything.
   const running = view === null || RUNNING.has(view.status);
   useEffect(() => {
     if (!running || Date.now() - pollStart > POLL_LIMIT_MS) return;
@@ -56,26 +58,82 @@ export function TranslatedPlan({
     return () => clearTimeout(id);
   }, [running, view, load, pollStart]);
 
-  async function retry() {
-    setRetrying(true);
-    setRetryError(false);
-    const res = await fetch(url, { method: "POST" });
-    setRetrying(false);
-    if (!res.ok) {
-      setRetryError(true);
-      return;
+  async function start() {
+    setStarting(true);
+    setStartError(null);
+    try {
+      const res = await fetch(url, { method: "POST" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setStartError(data.error ?? "failed");
+      } else {
+        setPollStart(Date.now());
+      }
+      // The press creates the job before it answers, so this already shows it.
+      await load();
+    } catch {
+      setStartError("failed");
+    } finally {
+      setStarting(false);
     }
-    setPollStart(Date.now());
-    setView({ status: "PENDING", errorCode: null, plan: null });
   }
 
-  const plan = view?.plan ?? null;
+  // Still loading: the clinic gets the original file straight away.
+  if (view === null) return <>{original}</>;
+  return (
+    <PlanCard
+      view={view}
+      original={original}
+      starting={starting}
+      startError={startError}
+      onStart={start}
+    />
+  );
+}
+
+/**
+ * What the card shows for one state of the translation. Pure, so every state
+ * can be rendered and checked: no translation yet (a button, and the original),
+ * running, failed, blocked by a limit, and done.
+ */
+export function PlanCard({
+  view,
+  original,
+  starting,
+  startError,
+  onStart,
+}: {
+  view: ClinicTranslationView;
+  original: React.ReactNode;
+  starting: boolean;
+  /** A code from the route ("clinic_limit", ...), turned into words here. */
+  startError: string | null;
+  onStart: () => void;
+}) {
+  const t = useT().treatmentTranslation;
+  const uiLocale = useLocale();
+  const [showOriginal, setShowOriginal] = useState(false);
+  const running = RUNNING.has(view.status);
+
+  /** The words for a press that did not start a translation. */
+  const refusal = (code: unknown) => {
+    if (code === "clinic_limit") return t.clinicLimit;
+    if (code === "monthly_limit" || code === "unavailable") return t.unavailable;
+    if (code === "file_missing") return t.errors.file_missing;
+    return t.retryFailed;
+  };
+
+  const plan = view.plan;
   const planLocale = plan ? asLocale(plan.targetLanguage) : uiLocale;
   const sourceName = plan
     ? (new Intl.DisplayNames([intlLocale[uiLocale]], { type: "language" }).of(
         plan.sourceLanguage,
       ) ?? plan.sourceLanguage)
     : null;
+
+  // Translation is not available at all (no key): the clinic just gets the
+  // original file, with no card to explain.
+  if (!plan && view.blocked === "unavailable") return <>{original}</>;
 
   return (
     <section className="border-border/60 bg-card space-y-4 rounded-lg border p-5">
@@ -87,43 +145,71 @@ export function TranslatedPlan({
           </h3>
           <p className="text-muted-foreground mt-1 text-xs">{t.subtitle}</p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-pressed={showOriginal}
-          onClick={() => setShowOriginal((v) => !v)}
-        >
-          {showOriginal ? t.tabTranslated : t.tabOriginal}
-        </Button>
+        {plan && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={showOriginal}
+            onClick={() => setShowOriginal((v) => !v)}
+          >
+            {showOriginal ? t.tabTranslated : t.tabOriginal}
+          </Button>
+        )}
       </header>
 
-      {showOriginal ? (
+      {plan && showOriginal ? (
         original
       ) : (
-        <div aria-live="polite">
+        <div aria-live="polite" className="space-y-4">
+          {view.status === "NONE" && (
+            <div className="space-y-2 text-sm">
+              <p className="text-muted-foreground">{t.translatePrompt}</p>
+              {view.canStart && (
+                <Button type="button" size="sm" onClick={onStart} disabled={starting}>
+                  {starting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  {starting ? t.statusPending : t.translateCta}
+                </Button>
+              )}
+              {view.canStart && view.remaining !== null && (
+                <p className="text-muted-foreground text-xs">
+                  {format(t.remaining, { count: view.remaining })}
+                </p>
+              )}
+              {view.blocked && <p className="text-muted-foreground">{refusal(view.blocked)}</p>}
+              {startError && <p className="text-destructive text-xs">{refusal(startError)}</p>}
+            </div>
+          )}
+
           {running && (
             <p className="text-muted-foreground inline-flex items-center gap-2 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" />
-              {view?.status === "PROCESSING" ? t.statusProcessing : t.statusPending}
+              {view.status === "PROCESSING" ? t.statusProcessing : t.statusPending}
             </p>
           )}
 
-          {view?.status === "FAILED" && (
+          {view.status === "FAILED" && (
             <div className="space-y-2 text-sm">
               <p className="text-foreground font-medium">{t.statusFailed}</p>
               <p className="text-muted-foreground">
                 {t.errors[(view.errorCode ?? "default") as keyof typeof t.errors] ??
                   t.errors.default}
               </p>
-              {/* Trying again cannot get past the monthly cap, so no button. */}
-              {view.errorCode !== "monthly_limit_reached" && (
-                <Button type="button" size="sm" onClick={retry} disabled={retrying}>
+              {/* Only offered when pressing could help: not for a file that is too
+                  long, and not while a limit holds. */}
+              {view.canStart && (
+                <Button type="button" size="sm" onClick={onStart} disabled={starting}>
                   <RotateCcw className="h-3.5 w-3.5" />
-                  {retrying ? t.retrying : t.retry}
+                  {starting ? t.retrying : t.retry}
                 </Button>
               )}
-              {retryError && <p className="text-destructive text-xs">{t.retryFailed}</p>}
+              {view.canStart && view.remaining !== null && (
+                <p className="text-muted-foreground text-xs">
+                  {format(t.remaining, { count: view.remaining })}
+                </p>
+              )}
+              {view.blocked && <p className="text-muted-foreground">{refusal(view.blocked)}</p>}
+              {startError && <p className="text-destructive text-xs">{refusal(startError)}</p>}
             </div>
           )}
 
@@ -194,6 +280,8 @@ export function TranslatedPlan({
           )}
         </div>
       )}
+
+      {!plan && original}
     </section>
   );
 }

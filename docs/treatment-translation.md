@@ -1,21 +1,28 @@
 # Treatment-plan translation
 
 The patient's treatment plan (PDF or image, in any language) is translated into
-the language of a clinic **when that clinic first opens the request**. The clinic
-sees a structured table on its request page, with the original file one click
-away. Nothing is translated at delivery, so a clinic that never opens the
-request costs nothing.
+the language of a clinic **when that clinic presses "Translate the plan"**. The
+clinic sees a structured table on its request page, with the original file one
+click away. Nothing is translated at delivery or by opening the page, so a clinic
+that does not press costs nothing, and a clinic that can read the plan as it is
+need not press at all.
 
 ## Flow
 
-1. A clinic opens the request page. The page polls
-   `GET /api/clinics/requests/{requestDentistId}/translation`. With no job yet,
-   that call starts one with `scheduleTranslation(requestId, clinicLocale)`,
-   which runs after the response (`after()`), and answers `NONE`.
-2. `runTranslationForLanguage` reads the treatment file and hashes it
-   (SHA-256). It upserts one `TreatmentTranslation` row for that clinic's
-   `Dentist.locale` and runs it if it is `PENDING`. A second clinic in the same
-   language finds the finished row and reuses it.
+1. A clinic opens the request page. The page reads
+   `GET /api/clinics/requests/{requestDentistId}/translation`, which **never
+   starts anything**. It answers with the state (`NONE` when nothing has been
+   asked for), whether pressing would start a translation (`canStart`), why it
+   would not (`blocked`) and how many the clinic has left (`remaining`). With no
+   translation the clinic sees the original file at once, a button and the count.
+2. The clinic presses it: `POST` on the same route runs
+   `requestTranslationForClinic`. It checks the gates below, then
+   `startTranslation` reads the file, hashes it (SHA-256) and creates one
+   `TreatmentTranslation` row for the clinic's `Dentist.locale`, charged to the
+   clinic (`startedByDentistId`). The row exists before the route answers, so the
+   page shows progress straight away. The model call itself runs after the
+   response (`after()`). A second clinic in the same language finds the finished
+   row and reuses it: its press costs nothing and uses none of its allowance.
 3. `processTranslationJob` works through one row:
    - Checks the monthly limit (see below).
    - Claims it atomically (`updateMany` from `PENDING` to `PROCESSING`).
@@ -27,15 +34,36 @@ request costs nothing.
 4. On failure the row returns to `PENDING`, with backoff of 2, 4, 8 and 16
    minutes. It becomes `FAILED` on a permanent error or after 5 attempts.
    Failures are recorded as fixed error codes only.
-5. Every poll also restarts a job that is due or stuck. `POST` on the same
-   route is the clinic's "try again" (3 per hour).
+5. Looking also carries on a job that was pressed for and is due or stuck, since
+   the clinic already asked. A failed translation can be tried again by pressing
+   again, except when the failure is permanent (a file over 10 pages, an
+   unreadable PDF, a refusal, a replaced or missing file): then there is no button,
+   because pressing cannot help. Pressing is rate limited to 10 an hour per clinic.
 6. A daily cron, `/api/cron/retry-translations` (08:30 UTC), is the safety net.
    It only retries jobs that already exist; it never starts a translation
    nobody asked for. It is daily because the Hobby plan allows no more often.
    On Pro, change it to `*/15 * * * *`.
 
 States: `PENDING → PROCESSING → COMPLETED | NEEDS_REVIEW | FAILED`. `NONE` is
-what the API returns when no row exists yet.
+what the API returns when no row exists yet. When translation is not available at
+all (no API key) the page shows only the original file, with no card.
+
+## Each clinic's monthly allowance
+
+A clinic may start **10 translations per calendar month** (UTC):
+`TRANSLATION_CLINIC_MONTHLY_LIMIT` (`0` turns it off for every clinic).
+
+- It counts translations the clinic *was given* (`completedAt`), plus one being
+  made right now. A call that failed does not use it up, so a fault on our side
+  never costs a clinic its allowance. Failed calls still count towards the overall
+  monthly cap below, which is what bounds a loop of failures.
+- A translation is charged to the clinic whose press made it. Another clinic in
+  the same language reads the same result for free, and a press on a translation
+  that already exists or is being made is never refused for lack of allowance.
+- A retry after a failure is charged to the clinic that presses.
+- Over the allowance, the card says so and shows the original; there is no button.
+- The page shows how many are left ("translations left this month: N").
+- This is a first number, not a measured one: not every plan needs translating.
 
 ## Monthly limit
 
@@ -46,12 +74,12 @@ Spend is capped by a number of model calls per calendar month (UTC), set with
 - The check runs before a job is claimed. Over the limit, a waiting job becomes
   `FAILED` with `errorCode = monthly_limit_reached`, uses no attempt and makes
   no model call. A job already running is allowed to finish.
-- The clinic sees "automatic translation is paused this month" and the
-  original file. There is no retry button, because retrying cannot help.
+- The clinic sees "automatic translation is paused" and the original file, and
+  no button while the cap holds.
 - It logs `translation.monthly_limit_reached` at `error` level once per
   stopped job, so it reaches Sentry.
-- It resumes by itself: when a clinic next looks and the month has room (a new
-  month, or a raised limit), the job goes back to `PENDING`.
+- It does not resume by itself: once there is room (a new month, or a raised
+  limit) the clinic can press again. A stopped job is never started by looking.
 - Usage is the sum of `attempts` of jobs created this month. Attempts are
   counted when a job is claimed, so a run that fails before reaching the model
   also counts. Jobs running at the same moment can overshoot the limit by a few
@@ -78,7 +106,8 @@ Spend is capped by a number of model calls per calendar month (UTC), set with
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | for the feature | none | Without it, nothing is scheduled and the retry route answers 503. |
-| `TRANSLATION_MONTHLY_LIMIT` | no | `100` | Model calls per calendar month (UTC). `0` = off. Invalid values fall back to 100. |
+| `TRANSLATION_MONTHLY_LIMIT` | no | `100` | Model calls per calendar month (UTC), for everyone. `0` = off. Invalid values fall back to 100. |
+| `TRANSLATION_CLINIC_MONTHLY_LIMIT` | no | `10` | Translations one clinic may start per calendar month (UTC). `0` = off. Invalid values fall back to 10. |
 | `TRANSLATION_MODEL` | no | `claude-opus-5-5` | The primary model. |
 | `TRANSLATION_FALLBACK_MODEL` | no | none | A model to try only when the primary refuses. |
 | `TRANSLATION_PROVIDER` | no | `anthropic` | The only provider today; it is the seam for adding others. |
@@ -137,9 +166,11 @@ Spend is capped by a number of model calls per calendar month (UTC), set with
 | The file was purged | `file_missing` (FAILED). The clinic page shows the existing "files deleted" notice. |
 | A PDF longer than 10 pages, or one that cannot be parsed | `too_many_pages` / `invalid_pdf`, permanent, and the model is not called. |
 | The document is not a treatment plan, or is unreadable | Stored as `NEEDS_REVIEW` with the plan-level reason. |
-| `after()` is cut off by the function timeout | The row stays `PROCESSING` and is reclaimed after 15 minutes, by the next page view or by the cron. |
-| A clinic changes its locale later | Opening the request creates the job for the new language. |
-| The monthly limit is reached | `monthly_limit_reached`, then it resumes when there is room. |
+| `after()` is cut off by the function timeout | The row stays `PROCESSING` and is reclaimed after 15 minutes, by the next look at the page or by the cron. |
+| A clinic changes its locale later | Pressing creates the job for the new language, charged to the clinic. |
+| Two clinics in the same language | The first press makes it and pays; the second reads it for free. |
+| The overall monthly limit is reached | `monthly_limit_reached`; the clinic can press again once there is room. |
+| The clinic's own allowance is used | No button; the original is shown. |
 
 ## Follow-ups
 

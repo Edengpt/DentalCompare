@@ -1433,6 +1433,12 @@ const zh: typeof he = {
     retry: "重试",
     retrying: "正在重试…",
     retryFailed: "暂时无法重试，请稍后再试。",
+    translateCta: "翻译治疗方案",
+    translatePrompt:
+      "患者的治疗方案在下方文件中。如有需要，可将其翻译成您的语言。原始文件保持不变。",
+    remaining: "本月剩余翻译次数：{count}",
+    clinicLimit: "您本月的翻译次数已用完，仍可阅读原始文件",
+    unavailable: "自动翻译暂时不可用，您可以阅读原始文件",
     needsReview: "部分条目需要对照原始文件核对。",
     colTooth: "牙位",
     colProcedure: "治疗项目",

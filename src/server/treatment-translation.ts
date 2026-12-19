@@ -22,16 +22,20 @@ import { MAX_PDF_PAGES, pdfPageCount } from "@/lib/treatment-translation/pdf";
  *                         -> PENDING again (retryable error, exponential backoff)
  *                         -> FAILED (permanent error, or MAX_ATTEMPTS used up)
  *
- * Nothing is translated at delivery. The first time a clinic opens a request,
- * the page asks for its translation and that starts the job (after(), so the
- * response is not held up). A clinic that never opens the request costs
- * nothing. The retry cron and later page views pick up jobs that failed,
- * timed out or are due again. Every transition into PROCESSING is an atomic
- * claim, so they can never run the same job at once.
+ * Nothing is translated until a clinic asks. Opening a request only shows the
+ * original file and, if one is allowed, a button; pressing it creates the job
+ * and runs it after the response (after()), so the response is not held up.
+ * A clinic that never presses costs nothing. The retry cron and later page
+ * views carry on a job that was pressed and then failed, timed out or came
+ * due again. Every transition into PROCESSING is an atomic claim, so they can
+ * never run the same job at once.
  *
- * Spend is capped: at most TRANSLATION_MONTHLY_LIMIT model calls per calendar
- * month (UTC). Over the cap, jobs stop with MONTHLY_LIMIT_CODE and the clinic
- * sees the original file; they restart by themselves once there is room again.
+ * Spend is capped twice. At most TRANSLATION_MONTHLY_LIMIT model calls per
+ * calendar month (UTC) for everyone, and at most TRANSLATION_CLINIC_MONTHLY_LIMIT
+ * translations per clinic per month. A translation is charged to the clinic
+ * whose press made it; a second clinic in the same language reuses the result
+ * for free. Over a cap the clinic sees the original file and a message, and can
+ * press again once there is room.
  *
  * Privacy: nothing from the document is logged, only ids, codes, counts and
  * timings. The result is medical content and is stored encrypted under the
@@ -45,6 +49,8 @@ export const MONTHLY_LIMIT_CODE = "monthly_limit_reached";
  * At roughly 0.13 USD a translation that is about 13 USD a month.
  */
 export const DEFAULT_MONTHLY_LIMIT = 100;
+/** Translations one clinic may start per month when the variable is unset. */
+export const DEFAULT_CLINIC_MONTHLY_LIMIT = 10;
 /** A PROCESSING job older than this was abandoned (function timeout, crash). */
 export const STALE_LOCK_MS = 15 * 60 * 1000;
 
@@ -101,66 +107,107 @@ export async function monthlyUsage(now: Date = new Date()): Promise<number> {
   return sum._sum.attempts ?? 0;
 }
 
+/** The cap on translations one clinic may start per month. */
+export function clinicMonthlyLimit(
+  raw: string | undefined = process.env.TRANSLATION_CLINIC_MONTHLY_LIMIT,
+) {
+  return parseMonthlyLimit(raw, DEFAULT_CLINIC_MONTHLY_LIMIT);
+}
+
 /**
- * Creates (or finds) the job for this request's current treatment file in one
- * language, then runs it if it is waiting.
- *
- * Callers have already checked that the request was delivered to a clinic
- * working in that language. Idempotent: the unique (request, file hash,
- * language, schema) key means a second call finds the same row, and a finished
- * job is never re-run.
+ * Translations this clinic has started and been given this calendar month,
+ * plus one being made right now. A call that failed is not counted: it gave the
+ * clinic nothing, so a fault on our side does not cost it its allowance. The
+ * overall monthly cap still counts it, which is what bounds a loop of failures.
  */
-export async function runTranslationForLanguage(
+export async function clinicMonthlyUsage(
+  clinicId: string,
+  now: Date = new Date(),
+): Promise<number> {
+  return db.treatmentTranslation.count({
+    where: {
+      startedByDentistId: clinicId,
+      OR: [
+        { completedAt: { gte: monthStart(now) } },
+        {
+          completedAt: null,
+          status: "PROCESSING",
+          lockedAt: { gte: new Date(now.getTime() - STALE_LOCK_MS) },
+        },
+      ],
+    },
+  });
+}
+
+type EnsuredJob = { id: string; status: string; file: LoadedFile };
+
+/**
+ * Finds or creates the job for this request's current treatment file in one
+ * language, charged to `startedBy` when it is new. Null when the file cannot be
+ * read. Idempotent: the unique (request, file hash, language, schema) key means
+ * a second call finds the same row, and a finished job is never re-run.
+ */
+async function ensureJob(
   requestId: string,
   targetLanguage: Locale,
-  extractor?: DocumentExtractor,
-): Promise<void> {
+  startedBy: string | null,
+): Promise<EnsuredJob | null> {
   const request = await db.request.findUnique({
     where: { id: requestId },
     select: { treatmentFileUrl: true },
   });
-  if (!request?.treatmentFileUrl) return;
+  if (!request?.treatmentFileUrl) return null;
 
   const file = await readPrivateFile(request.treatmentFileUrl);
   if (!file) {
     logEvent("warn", "translation.file_unreadable", { requestId });
-    return;
+    return null;
   }
+  const fileSha256 = sha256(file.data);
   const job = await db.treatmentTranslation.upsert({
     where: {
       requestId_fileSha256_targetLanguage_schemaVersion: {
         requestId,
-        fileSha256: sha256(file.data),
+        fileSha256,
         targetLanguage,
         schemaVersion: SCHEMA_VERSION,
       },
     },
     create: {
       requestId,
-      fileSha256: sha256(file.data),
+      fileSha256,
       targetLanguage,
       schemaVersion: SCHEMA_VERSION,
+      startedByDentistId: startedBy,
     },
     update: {},
     select: { id: true, status: true },
   });
-  if (job.status === "PENDING") {
-    await processTranslationJob(job.id, { file, extractor });
+  return { ...job, file };
+}
+
+/** Creates the job if needed and runs it now, if it is waiting. */
+export async function runTranslationForLanguage(
+  requestId: string,
+  targetLanguage: Locale,
+  extractor?: DocumentExtractor,
+  startedBy: string | null = null,
+): Promise<void> {
+  const job = await ensureJob(requestId, targetLanguage, startedBy);
+  if (job?.status === "PENDING") {
+    await processTranslationJob(job.id, { file: job.file, extractor });
   }
 }
 
-/** Starts runTranslationForLanguage after the current response is sent. */
-export function scheduleTranslation(requestId: string, targetLanguage: Locale): void {
-  // Optional feature (env.ts): without a key every attempt would fail and burn
-  // its retries, so nothing is started and nothing is marked failed.
-  if (!process.env.ANTHROPIC_API_KEY) return;
+/** Runs a task after the current response is sent, so the response is not held up. */
+function afterResponse(task: () => Promise<void>, context: Record<string, unknown>): void {
   const run = async () => {
     try {
-      await runTranslationForLanguage(requestId, targetLanguage);
+      await task();
     } catch (err) {
       // The retry cron picks up whatever this left unfinished.
       logEvent("error", "translation.schedule_failed", {
-        requestId,
+        ...context,
         error: err instanceof Error ? err.name : "unknown",
       });
     }
@@ -170,8 +217,39 @@ export function scheduleTranslation(requestId: string, targetLanguage: Locale): 
   } catch {
     // Outside a request (a script, a test): leave it to the retry cron rather
     // than block the caller on a model call.
-    logEvent("warn", "translation.schedule_deferred", { requestId });
+    logEvent("warn", "translation.schedule_deferred", context);
   }
+}
+
+/**
+ * Carries on a job that already exists: a retry that has come due, or one
+ * abandoned mid-way. Never starts a translation nobody pressed for.
+ */
+function scheduleJob(jobId: string): void {
+  // Optional feature (env.ts): without a key every attempt would fail and burn
+  // its retries, so nothing is started and nothing is marked failed.
+  if (!process.env.ANTHROPIC_API_KEY) return;
+  afterResponse(async () => void (await processTranslationJob(jobId)), { jobId });
+}
+
+/**
+ * A clinic's press. The job is created before this returns, so the page sees it
+ * at once, and runs after the response.
+ */
+export async function startTranslation(
+  requestId: string,
+  targetLanguage: Locale,
+  startedBy: string,
+): Promise<"started" | "file_missing"> {
+  const job = await ensureJob(requestId, targetLanguage, startedBy);
+  if (!job) return "file_missing";
+  if (job.status === "PENDING") {
+    afterResponse(async () => void (await processTranslationJob(job.id, { file: job.file })), {
+      requestId,
+      jobId: job.id,
+    });
+  }
+  return "started";
 }
 
 /** Turns any failure into a job error with a fixed code. */
@@ -298,6 +376,7 @@ export async function processTranslationJob(
         model: result.model,
         errorCode: null,
         lockedAt: null,
+        completedAt: now,
       },
     });
     logEvent("info", "translation.completed", {
@@ -366,13 +445,48 @@ export async function retryDueTranslations(
   return { jobs: due.length };
 }
 
-// --- Reading, for the clinic --------------------------------------------------
+// --- Reading, and asking, for the clinic ----------------------------------------
+
+/** Why a press would not start a translation. */
+export type StartBlock = "unavailable" | "monthly_limit" | "clinic_limit";
 
 export type ClinicTranslationView = {
   status: "NONE" | "PENDING" | "PROCESSING" | "COMPLETED" | "NEEDS_REVIEW" | "FAILED";
   errorCode: string | null;
   plan: TranslatedPlan | null;
+  /** Pressing now would start a translation. Only ever true for NONE and FAILED. */
+  canStart: boolean;
+  /** Why it would not, when it would not and pressing could ever help. */
+  blocked: StartBlock | null;
+  /** Translations this clinic may still start this month, when it could start one. */
+  remaining: number | null;
 };
+
+/** A failure that pressing again cannot fix. */
+const PERMANENT_ERRORS = new Set<string>([
+  "file_missing",
+  "file_replaced",
+  "invalid_pdf",
+  "too_many_pages",
+  "unsupported_content_type",
+  "model_refused",
+]);
+
+/**
+ * Whether this clinic may start a translation now, and if so how many it has
+ * left. Checks the cheapest things first and reads the database only as needed.
+ */
+async function startGate(
+  clinicId: string,
+  now: Date = new Date(),
+): Promise<{ ok: true; remaining: number } | { ok: false; reason: StartBlock }> {
+  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, reason: "unavailable" };
+  if ((await monthlyUsage(now)) >= monthlyLimit()) return { ok: false, reason: "monthly_limit" };
+  const limit = clinicMonthlyLimit();
+  const used = await clinicMonthlyUsage(clinicId, now);
+  if (used >= limit) return { ok: false, reason: "clinic_limit" };
+  return { ok: true, remaining: limit - used };
+}
 
 /**
  * The request-delivery row, if this clinic may see it. Same rule as the
@@ -420,41 +534,53 @@ export async function getTranslationForClinic(
 ): Promise<ClinicTranslationView | null> {
   const rd = await deliveredRow(requestDentistId, clinicId);
   if (!rd) return null;
-  const locale = asLocale(rd.dentist.locale);
-  const job = await latestJob(rd.requestId, locale);
-  if (!job) {
-    // The first look: this is what starts the translation.
-    scheduleTranslation(rd.requestId, locale);
-    return { status: "NONE", errorCode: null, plan: null };
-  }
-  if (job.status === "FAILED" && job.errorCode === MONTHLY_LIMIT_CODE) {
-    // Stopped by the cap. Once there is room (a new month, or a raised limit)
-    // the next look starts it again.
-    if ((await monthlyUsage()) < monthlyLimit()) {
-      await requeue(job.id);
-      scheduleTranslation(rd.requestId, locale);
-      return { status: "PENDING", errorCode: null, plan: null };
-    }
-  } else if (isDueOrStale(job)) {
-    scheduleTranslation(rd.requestId, locale);
-  }
-  const plan = job.resultBlobUrl ? await readResult(job.resultBlobUrl) : null;
-  return { status: job.status, errorCode: job.errorCode, plan };
+  const job = await latestJob(rd.requestId, asLocale(rd.dentist.locale));
+
+  // Looking never starts a translation. It only carries on one that was pressed
+  // for and is due or stuck.
+  if (job && isDueOrStale(job)) scheduleJob(job.id);
+
+  const status = job?.status ?? "NONE";
+  const plan = job?.resultBlobUrl ? await readResult(job.resultBlobUrl) : null;
+  const view = {
+    status,
+    errorCode: job?.errorCode ?? null,
+    plan,
+    canStart: false,
+    blocked: null,
+    remaining: null,
+  } satisfies ClinicTranslationView;
+
+  const startable =
+    status === "NONE" || (status === "FAILED" && !PERMANENT_ERRORS.has(job?.errorCode ?? ""));
+  if (!startable) return view;
+
+  const gate = await startGate(clinicId);
+  return gate.ok
+    ? { ...view, canStart: true, remaining: gate.remaining }
+    : { ...view, blocked: gate.reason };
+}
+
+/** Back to waiting, with a full set of attempts, charged to the clinic asking. */
+async function requeue(jobId: string, startedBy: string) {
+  await db.treatmentTranslation.updateMany({
+    where: { id: jobId, status: "FAILED" },
+    data: {
+      status: "PENDING",
+      attempts: 0,
+      nextAttemptAt: new Date(),
+      errorCode: null,
+      startedByDentistId: startedBy,
+      completedAt: null,
+    },
+  });
 }
 
 /**
  * Whether a job is waiting on nobody: a retry whose time has come, or a run
- * abandoned mid-way. Viewing the page restarts it. Safe to fire on every poll,
- * because a job can only be claimed once.
+ * abandoned mid-way. Safe to check on every poll, because a job can only be
+ * claimed once.
  */
-/** Back to waiting, with a full set of attempts. */
-async function requeue(jobId: string) {
-  await db.treatmentTranslation.updateMany({
-    where: { id: jobId, status: "FAILED" },
-    data: { status: "PENDING", attempts: 0, nextAttemptAt: new Date(), errorCode: null },
-  });
-}
-
 function isDueOrStale(job: { status: string; nextAttemptAt: Date; lockedAt: Date | null }) {
   const now = Date.now();
   if (job.status === "PENDING") return job.nextAttemptAt.getTime() <= now;
@@ -464,26 +590,36 @@ function isDueOrStale(job: { status: string; nextAttemptAt: Date; lockedAt: Date
   return false;
 }
 
+export type StartOutcome =
+  { ok: true } | { ok: false; reason: "not_found" | "file_missing" | StartBlock };
+
 /**
- * A clinic's "try again" on a failed (or never started) translation. Resets
- * the attempt count, so it buys a full new set of retries. Callers rate-limit.
- * Returns false when the request is not this clinic's.
+ * A clinic's press on "translate": the first translation of this plan in the
+ * clinic's language, or a new try after one failed. Callers rate-limit.
+ *
+ * Costs nothing, and uses none of the clinic's allowance, when the translation
+ * already exists or is being made: a second clinic in the same language reads
+ * the first one's. Only a press that starts a call is charged.
  */
-export async function requestRetryForClinic(
+export async function requestTranslationForClinic(
   requestDentistId: string,
   clinicId: string,
-): Promise<boolean> {
+): Promise<StartOutcome> {
   const rd = await deliveredRow(requestDentistId, clinicId);
-  if (!rd) return false;
+  if (!rd) return { ok: false, reason: "not_found" };
   const locale = asLocale(rd.dentist.locale);
   const job = await latestJob(rd.requestId, locale);
-  if (job && job.status !== "FAILED") return true; // already done or under way
-  // Retrying cannot get past the cap, so do not spend a request on trying.
-  if (job?.errorCode === MONTHLY_LIMIT_CODE && (await monthlyUsage()) >= monthlyLimit()) {
-    return true;
-  }
+  if (job && job.status !== "FAILED") return { ok: true };
+  if (job && PERMANENT_ERRORS.has(job.errorCode ?? "")) return { ok: true };
 
-  if (job) await requeue(job.id);
-  scheduleTranslation(rd.requestId, locale);
-  return true;
+  const gate = await startGate(clinicId);
+  if (!gate.ok) return { ok: false, reason: gate.reason };
+
+  if (job) {
+    await requeue(job.id, clinicId);
+    scheduleJob(job.id);
+    return { ok: true };
+  }
+  const started = await startTranslation(rd.requestId, locale, clinicId);
+  return started === "started" ? { ok: true } : { ok: false, reason: "file_missing" };
 }
