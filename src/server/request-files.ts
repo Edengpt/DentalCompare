@@ -102,6 +102,8 @@ export async function purgeRequestFiles(requestId: string): Promise<number> {
     db.treatmentTranslation.deleteMany({ where: { requestId } }),
     // The saved explanations too: encrypted files swept above, rows left behind.
     db.treatmentExplanation.deleteMany({ where: { requestId } }),
+    // And the clinics' quotes read in the patient's language.
+    db.quoteTranslation.deleteMany({ where: { requestDentist: { requestId } } }),
     db.request.update({
       where: { id: requestId },
       data: { treatmentFileUrl: "", xrayFileUrl: "", filesPurgedAt: new Date() },

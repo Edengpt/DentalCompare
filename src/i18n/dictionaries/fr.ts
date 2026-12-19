@@ -1588,6 +1588,32 @@ const fr: typeof he = {
       default: "La traduction a échoué. Le fichier original reste consultable.",
     },
   },
+  quoteTranslation: {
+    barTitle:
+      "Certains devis contiennent un texte ou des documents rédigés par la clinique dans une autre langue",
+    barText:
+      "Vous pouvez les lire dans votre langue. La traduction s'affiche sous forme de texte dans le tableau comparatif, et les fichiers originaux restent tels quels.",
+    cta: "Traduire les devis",
+    translating: "Traduction en cours…",
+    limitPatient:
+      "Vous avez atteint la limite de traductions de ce mois-ci. Vous pourrez continuer le mois prochain",
+    limitMonthly:
+      "La traduction automatique n'est pas disponible pour le moment. Réessayez plus tard",
+    unavailable: "La traduction automatique n'est pas disponible pour le moment",
+    notSent: "La traduction est disponible une fois la demande envoyée",
+    partialFailed: "Certains devis n'ont pas pu être traduits. Vous pouvez réessayer",
+    busy: "La traduction est déjà en cours. Patientez un instant et actualisez la page",
+    genericError: "Un problème est survenu. Veuillez réessayer",
+    translatedLabel: "Traduction automatique",
+    originalLabel: "Original",
+    documentText: "Texte traduit de ce document",
+    docTooLong: "Non traduit : le document dépasse 3 pages",
+    docUnreadable: "Non traduit : le fichier n'a pas pu être lu",
+    docTooLarge: "Non traduit : les fichiers sont trop volumineux",
+    docTooMany: "Non traduit : il y a plus de 3 documents",
+    disclaimer:
+      "Traduction automatique. Vérifiez les prix et les informations médicales sur l'original",
+  },
 };
 
 export default fr;

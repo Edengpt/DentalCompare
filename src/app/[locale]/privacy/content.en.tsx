@@ -29,6 +29,7 @@ export default function PrivacyContentEn() {
             "Account details: full name, email address and phone number (managed through the Clerk identity service).",
             "Google sign-in: if you choose to sign up or sign in with a Google account, we receive your name, email address and profile picture from Google. We do not receive your password and have no access to your mail, files or contacts.",
             "Medical information: the treatment plan and dental x-ray you upload — this is “sensitive information” under the Protection of Privacy Law.",
+            "Automatic translations: a translation of your treatment plan into the language of a clinic you selected, and translations, into your language, of the text and documents clinics attach to their quotes. They are produced automatically by a service provider (see section 4).",
             "Payment information: applies to clinics only. Clinic subscriptions are processed through the Tranzila payment provider. Card details are held by Tranzila as an encrypted token, and we do not store card details on our servers. Patients are never charged and are never asked for payment details at any stage.",
             "Technical information: IP address, browser type and operational logs (timings, errors) for maintenance, security and abuse prevention.",
             "Clinics: clinic and dentist details, licence documents, and the quotes the clinic submitted.",
@@ -40,6 +41,7 @@ export default function PrivacyContentEn() {
         <List
           items={[
             "To provide the service — sending your request and medical documents to the clinics you chose, and receiving their quotes.",
+            "To translate automatically, so that a clinic can read your treatment plan and you can read a clinic’s quote in your own language.",
             "To manage clinic subscriptions and process their billing.",
             "To contact you about your request and to provide support.",
             "To secure the service, prevent fraud, and comply with legal requirements.",
@@ -70,6 +72,17 @@ export default function PrivacyContentEn() {
           information to third parties.
         </P>
         <P>
+          <strong>Automatic translation.</strong> So that a clinic that does not read your language
+          can understand your treatment plan, the plan (not the x-ray) is translated automatically
+          when a clinic you selected asks for the translation. The translation is shown only to the
+          clinics the request was sent to, in the clinic area of the site, and the original file is
+          always shown with it. In the same way, the text and documents a clinic attached to its
+          quote (for example a quote document or images) can be translated into your language when
+          you press the button for it. For this, the document is sent to the service provider named
+          in section 4. The translation is a reading aid, not a replacement for the original, and it
+          can contain mistakes: check prices and medical details against the original.
+        </P>
+        <P>
           The documents are <strong>never attached to emails</strong>. A clinic receives a link and
           views them only in the clinic area of the site, after signing in with the email address
           the request was sent to. That way no copies are left in mailboxes beyond our control.
@@ -88,7 +101,7 @@ export default function PrivacyContentEn() {
             "Tranzila (Israel) — clinic payment processing, recurring billing and invoicing, and PayPal if the clinic chooses it. Clinics only.",
             "Sentry — technical error monitoring. It is configured not to receive medical documents.",
             "Resend — sending email (never with medical documents).",
-            "Anthropic — a plain-language explanation of your treatment plan, only when you press the button for it. In that case the treatment plan (not the x-ray) is sent to Anthropic for processing.",
+            "Anthropic (USA) — automatic translation, which includes reading the text in a document. It receives (a) the treatment plan you uploaded, never the x-ray, when a clinic you selected asks for it in that clinic’s language, and (b) the text and documents a clinic attached to its quote, when you press the button to translate them into your language.",
           ]}
         />
       </Section>
@@ -106,8 +119,8 @@ export default function PrivacyContentEn() {
         <P>
           Concretely: server functions and file storage run in Vercel&rsquo;s <code>iad1</code>{" "}
           region (Virginia, USA), and the database is hosted with Neon. Clerk handles identity,
-          Resend sends email, and Anthropic (USA) processes the treatment plan when you ask for an
-          explanation.
+          Resend sends email, and Anthropic (USA) processes the treatment plan, and the documents
+          clinics attach to their quotes, in order to translate them.
         </P>
         <P>
           For patients in the European Union, the EEA and the United Kingdom, the transfer relies on{" "}
@@ -120,27 +133,29 @@ export default function PrivacyContentEn() {
 
       <Section heading="5. Retention">
         <P>
-          <strong>Medical documents are kept only briefly.</strong> The treatment plan, the x-ray
-          and any documents clinics attached to their quotes are deleted automatically 30 days after
-          the request was sent to clinics. For a request that was never sent, they are deleted after
-          7 days without changes. The quotes themselves are kept, so you can go on comparing them.
+          <strong>Medical documents are kept only briefly.</strong> The treatment plan, the x-ray,
+          any documents clinics attached to their quotes, and the translations made from them are
+          deleted automatically 30 days after the request was sent to clinics. For a request that
+          was never sent, they are deleted after 7 days without changes. The quotes themselves are
+          kept, so you can go on comparing them.
         </P>
         <P>
           Other information (account details and quotes) is kept for as long as your account is
           active and as needed to provide the service and meet legal obligations (tax requirements,
-          for example). Deleting your account immediately deletes all medical documents and the
-          notes you wrote. You may request further deletion, subject to section 7.
+          for example). Deleting your account immediately deletes all medical documents, their
+          translations and the notes you wrote. You may request further deletion, subject to section
+          7.
         </P>
       </Section>
 
       <Section heading="6. Information security">
         <P>
           We apply accepted security measures: encryption in transit (HTTPS); encryption of medical
-          documents at rest (AES-256) with a key kept separately from the files; permission-based
-          access controls (the files can be reached only by the request&rsquo;s owner, by the
-          clinics the request was sent to after they sign in, and by an authorised administrator);
-          rate limiting; and signature verification on payment interfaces. No security is perfect,
-          however, and we cannot guarantee absolute immunity.
+          documents, and of their translations, at rest (AES-256) with a key kept separately from
+          the files; permission-based access controls (the files can be reached only by the
+          request&rsquo;s owner, by the clinics the request was sent to after they sign in, and by
+          an authorised administrator); rate limiting; and signature verification on payment
+          interfaces. No security is perfect, however, and we cannot guarantee absolute immunity.
         </P>
         <P>
           If a serious security incident affects your information, we will report it to the Privacy

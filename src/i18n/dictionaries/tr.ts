@@ -1563,6 +1563,28 @@ const tr: typeof he = {
       default: "Çeviri başarısız oldu. Orijinal dosyayı yine de görüntüleyebilirsiniz.",
     },
   },
+  quoteTranslation: {
+    barTitle: "Bazı tekliflerde klinik tarafından başka bir dilde yazılmış metin veya belgeler var",
+    barText:
+      "Bunları kendi dilinizde okuyabilirsiniz. Çeviri, karşılaştırma tablosunda metin olarak gösterilir; asıl dosyalar olduğu gibi kalır.",
+    cta: "Teklifleri çevir",
+    translating: "Çevriliyor…",
+    limitPatient: "Bu ayki çeviri sınırına ulaştınız. Gelecek ay devam edebilirsiniz",
+    limitMonthly: "Otomatik çeviri şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin",
+    unavailable: "Otomatik çeviri şu anda kullanılamıyor",
+    notSent: "Çeviri, talebi gönderdikten sonra kullanılabilir",
+    partialFailed: "Bazı teklifler çevrilemedi. Tekrar deneyebilirsiniz",
+    busy: "Çeviri zaten sürüyor. Biraz bekleyin ve sayfayı yenileyin",
+    genericError: "Bir şeyler ters gitti. Lütfen tekrar deneyin",
+    translatedLabel: "Otomatik çeviri",
+    originalLabel: "Orijinal",
+    documentText: "Bu belgenin çevrilmiş metni",
+    docTooLong: "Çevrilmedi: belge 3 sayfadan uzun",
+    docUnreadable: "Çevrilmedi: dosya okunamadı",
+    docTooLarge: "Çevrilmedi: dosyalar çok büyük",
+    docTooMany: "Çevrilmedi: 3'ten fazla belge var",
+    disclaimer: "Otomatik çeviri. Fiyatları ve tıbbi bilgileri orijinaliyle karşılaştırın",
+  },
 };
 
 export default tr;

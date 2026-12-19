@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Locale } from "@/i18n/config";
+import type { PrivateFile } from "@/server/sealed-files";
 
 /**
  * AI explanation of a patient's uploaded treatment plan. On-demand only (called
@@ -136,8 +137,6 @@ function treatmentBlock(file: PrivateFile): Anthropic.ContentBlockParam {
   const media_type = file.contentType.includes("png") ? "image/png" : "image/jpeg";
   return { type: "image", source: { type: "base64", media_type, data } };
 }
-
-export type PrivateFile = { data: Buffer; contentType: string };
 
 export type ExplainRun = {
   explanation: TreatmentExplanation;

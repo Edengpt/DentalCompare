@@ -1563,6 +1563,28 @@ const en: typeof he = {
       default: "Translation failed. You can still view the original file.",
     },
   },
+  quoteTranslation: {
+    barTitle: "Some quotes include text or documents the clinic wrote in another language",
+    barText:
+      "You can read them in your language. The translation appears as text in the comparison table, and the original files stay exactly as they are.",
+    cta: "Translate the quotes",
+    translating: "Translating…",
+    limitPatient: "You've reached this month's translation limit. You can continue next month",
+    limitMonthly: "Automatic translation isn't available right now. Please try again later",
+    unavailable: "Automatic translation isn't available right now",
+    notSent: "Translation is available once you have sent the request",
+    partialFailed: "Some quotes could not be translated. You can try again",
+    busy: "Translation is already running. Wait a moment and refresh the page",
+    genericError: "Something went wrong. Please try again",
+    translatedLabel: "Automatic translation",
+    originalLabel: "Original",
+    documentText: "Translated text of this document",
+    docTooLong: "Not translated: the document is longer than 3 pages",
+    docUnreadable: "Not translated: the file could not be read",
+    docTooLarge: "Not translated: the files are too large",
+    docTooMany: "Not translated: there are more than 3 documents",
+    disclaimer: "Automatic translation. Check prices and medical details against the original",
+  },
 };
 
 export default en;
