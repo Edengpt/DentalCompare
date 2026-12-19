@@ -1,0 +1,93 @@
+{
+  "sourceLanguage": "de",
+  "documentType": "treatment_plan",
+  "isReadable": true,
+  "items": [
+    {
+      "toothNumber": "16",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Implantat inkl. Abutment",
+      "procedureNameTranslated": "Implant incl. abutment",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [{ "amount": 1450, "currency": "EUR", "rawText": "1.450,00 €" }],
+      "confidence": 0.95,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "16",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Vollkeramikkrone auf Implantat",
+      "procedureNameTranslated": "All-ceramic crown on implant",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [{ "amount": 890, "currency": "EUR", "rawText": "890,00 €" }],
+      "confidence": 0.93,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "24, 25",
+      "numberingSystem": "FDI",
+      "surfaces": "MOD",
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Kompositfüllung dreiflächig",
+      "procedureNameTranslated": "Composite filling, three surfaces",
+      "notesTranslated": null,
+      "quantity": 2,
+      "originalAmounts": [],
+      "confidence": 0.9,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "36",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Wurzelkanalbehandlung (3 Kanäle)",
+      "procedureNameTranslated": "Root canal treatment (3 canals)",
+      "notesTranslated": "Continued on page 2",
+      "quantity": 1,
+      "originalAmounts": [{ "amount": 620, "currency": "EUR", "rawText": "620,00 €" }],
+      "confidence": 0.88,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "11-13",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Veneers",
+      "procedureNameTranslated": "Veneers",
+      "notesTranslated": null,
+      "quantity": 3,
+      "originalAmounts": [],
+      "confidence": 0.91,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": null,
+      "numberingSystem": "unknown",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "Professionelle Zahnreinigung",
+      "procedureNameTranslated": "Professional cleaning",
+      "notesTranslated": null,
+      "quantity": null,
+      "originalAmounts": [{ "amount": 120, "currency": "EUR", "rawText": "120 €" }],
+      "confidence": 0.97,
+      "illegible": false,
+      "ambiguityNote": null
+    }
+  ],
+  "rawSummaryTranslated": "Implant with crown on 16, fillings on 24 and 25, root canal on 36, veneers 11-13 and a cleaning.",
+  "warnings": []
+}

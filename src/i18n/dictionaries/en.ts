@@ -1447,10 +1447,12 @@ const en: typeof he = {
   },
   pricing: {
     metaTitle: "Pricing for clinics",
-    metaDescription: "DentalCompare pricing for dental clinics: a free plan, Basic and Pro, with a free trial. No per-patient commission.",
+    metaDescription:
+      "DentalCompare pricing for dental clinics: a free plan, Basic and Pro, with a free trial. No per-patient commission.",
     eyebrow: "Pricing for clinics",
     title: "Simple prices, no surprises.",
-    subtitle: "Start on the free plan, or try a paid plan free for the trial period. Change plan or cancel any time.",
+    subtitle:
+      "Start on the free plan, or try a paid plan free for the trial period. Change plan or cancel any time.",
     currencyLabel: "Currency",
     ctaFree: "Start free",
     ctaPaid: "Start {days} days free",
@@ -1461,19 +1463,25 @@ const en: typeof he = {
     rowYearly: "Yearly price",
     rowListed: "Listed in the clinic directory",
     rowPosition: "Position in results is the same on every plan",
-    priceNote: "A plan is billed at the price shown when you join, in the currency you'll be charged in.",
+    priceNote:
+      "A plan is billed at the price shown when you join, in the currency you'll be charged in.",
     faqHeading: "Frequently asked questions",
     faqTrialQ: "How does the free trial work?",
-    faqTrialA: "The first {days} days of a paid plan are free. Cancelling during the trial costs nothing, and billing only starts when it ends.",
+    faqTrialA:
+      "The first {days} days of a paid plan are free. Cancelling during the trial costs nothing, and billing only starts when it ends.",
     faqCancelQ: "Can I cancel any time?",
-    faqCancelA: "Yes. Cancellation takes effect at the end of the period you've already paid for, and you aren't charged for the next one. To cancel, contact support.",
+    faqCancelA:
+      "Yes. Cancellation takes effect at the end of the period you've already paid for, and you aren't charged for the next one. To cancel, contact support.",
     faqRequestQ: "What counts as a request?",
-    faqRequestA: "A request is a patient who chose your clinic and sent you their treatment plan and x-ray to get a written quote.",
+    faqRequestA:
+      "A request is a patient who chose your clinic and sent you their treatment plan and x-ray to get a written quote.",
     faqFoundingQ: "What is the founding price?",
-    faqFoundingA: "The first clinics on a paid plan pay a third less for their first 12 months, then move to the full price automatically, with 30 days' notice.",
+    faqFoundingA:
+      "The first clinics on a paid plan pay a third less for their first 12 months, then move to the full price automatically, with 30 days' notice.",
     refundsLink: "Cancellation and refund policy",
     finalTitle: "Ready to start?",
-    finalBody: "Register in a few minutes. Once approved, your clinic appears in the directory and receives patient requests.",
+    finalBody:
+      "Register in a few minutes. Once approved, your clinic appears in the directory and receives patient requests.",
     finalCta: "Join as a clinic",
   },
 
@@ -1496,6 +1504,50 @@ const en: typeof he = {
     medicalDisclaimer: "Medical disclaimer",
     clinicAgreement: "Clinic agreement",
     rights: "All rights reserved.",
+  },
+  treatmentTranslation: {
+    title: "Treatment plan, translated",
+    subtitle:
+      "Automatic translation of the treatment plan the patient uploaded. Check tooth numbers and prices against the original before you quote.",
+    tabTranslated: "Translated",
+    tabOriginal: "View original file",
+    statusPending: "Translation is queued…",
+    statusProcessing: "Translating the treatment plan. This usually takes up to two minutes.",
+    statusFailed: "We could not translate this file.",
+    retry: "Try again",
+    retrying: "Retrying…",
+    retryFailed: "Cannot retry right now. Please try again later.",
+    needsReview: "Some lines need checking against the original file.",
+    colTooth: "Tooth",
+    colProcedure: "Procedure",
+    colQty: "Qty",
+    colPrice: "Original price",
+    originalLabel: "Original:",
+    summary: "Summary",
+    warnings: "Please note",
+    sourceLanguage: "Original language: {lang}",
+    noItems: "No treatment lines were found in the document.",
+    itemReasons: {
+      low_confidence: "Uncertain reading",
+      illegible: "Illegible",
+      invalid_tooth_number: "Invalid tooth number",
+      unknown_numbering: "Unclear numbering system",
+      ambiguous: "Ambiguous",
+    },
+    planReasons: {
+      unreadable: "The document is not readable.",
+      not_a_treatment_plan: "The document may not be a treatment plan.",
+      no_items: "No treatments were identified in the document.",
+      items_need_review: "Some lines are flagged for review.",
+    },
+    errors: {
+      file_missing: "The original file is no longer available.",
+      file_replaced: "The patient replaced the file. The translation will update.",
+      invalid_pdf: "The PDF is damaged and cannot be read.",
+      too_many_pages: "The file is too long for automatic translation.",
+      unsupported_content_type: "This file type cannot be translated.",
+      default: "Translation failed. You can still view the original file.",
+    },
   },
 };
 

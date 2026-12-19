@@ -1,0 +1,51 @@
+{
+  "sourceLanguage": "he",
+  "documentType": "treatment_plan",
+  "isReadable": true,
+  "items": [
+    {
+      "toothNumber": "46",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "כתר חרסינה מתכת",
+      "procedureNameTranslated": "Porcelain-fused-to-metal crown",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [{ "amount": 3200, "currency": "ILS", "rawText": "₪3,200" }],
+      "confidence": 0.94,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": "47",
+      "numberingSystem": "FDI",
+      "surfaces": null,
+      "archOrQuadrant": null,
+      "procedureNameOriginal": "טיפול שורש",
+      "procedureNameTranslated": "Root canal treatment",
+      "notesTranslated": null,
+      "quantity": 1,
+      "originalAmounts": [{ "amount": 2100, "currency": "ILS", "rawText": "2,100 ש\"ח" }],
+      "confidence": 0.92,
+      "illegible": false,
+      "ambiguityNote": null
+    },
+    {
+      "toothNumber": null,
+      "numberingSystem": "unknown",
+      "surfaces": null,
+      "archOrQuadrant": "upper",
+      "procedureNameOriginal": "שתל לסת עליונה",
+      "procedureNameTranslated": "Upper-jaw implant",
+      "notesTranslated": null,
+      "quantity": 2,
+      "originalAmounts": [],
+      "confidence": 0.9,
+      "illegible": false,
+      "ambiguityNote": null
+    }
+  ],
+  "rawSummaryTranslated": "Crown on 46, root canal on 47 and two upper-jaw implants.",
+  "warnings": []
+}

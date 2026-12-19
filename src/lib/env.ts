@@ -45,7 +45,7 @@ const FEATURES: Record<string, readonly string[]> = {
     "PAYPLUS_WEBHOOK_SECRET",
   ],
   "Stripe payments (international clinics)": ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
-  "AI treatment explanation": ["ANTHROPIC_API_KEY"],
+  "AI treatment explanation and treatment-plan translation": ["ANTHROPIC_API_KEY"],
   "Sentry error monitoring": ["NEXT_PUBLIC_SENTRY_DSN"],
 };
 
