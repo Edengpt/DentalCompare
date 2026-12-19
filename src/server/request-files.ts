@@ -100,6 +100,8 @@ export async function purgeRequestFiles(requestId: string): Promise<number> {
     // under the request's folder and went with the sweep above; these rows
     // only pointed at them.
     db.treatmentTranslation.deleteMany({ where: { requestId } }),
+    // The saved explanations too: encrypted files swept above, rows left behind.
+    db.treatmentExplanation.deleteMany({ where: { requestId } }),
     db.request.update({
       where: { id: requestId },
       data: { treatmentFileUrl: "", xrayFileUrl: "", filesPurgedAt: new Date() },

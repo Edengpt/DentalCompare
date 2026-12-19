@@ -406,6 +406,13 @@ const fr: typeof he = {
     noTreatmentPlan: "Il n'y a aucun plan de traitement à expliquer",
     aiUnavailable: "Le service d'IA n'est pas configuré pour le moment",
     explainFailed: "Nous n'avons pas pu générer l'explication — veuillez réessayer",
+    notSent: "L'explication est disponible une fois la demande envoyée",
+    tooLong:
+      "Ce fichier est trop long pour une explication automatique. Elle fonctionne pour les fichiers de 3 pages maximum",
+    limitReached:
+      "L'explication automatique n'est pas disponible pour le moment. Réessayez plus tard",
+    rateLimited: "Vous avez utilisé vos explications du jour. Vous pourrez réessayer demain",
+    busy: "L'explication est déjà en cours de préparation. Patientez un instant et actualisez la page",
     genericError: "Une erreur s'est produite",
     retryError: "Une erreur s'est produite — veuillez réessayer",
     title: "Comprendre votre plan de traitement",

@@ -410,6 +410,14 @@ const de: typeof he = {
     noTreatmentPlan: "Es gibt keinen Behandlungsplan, der erklärt werden kann",
     aiUnavailable: "Der KI-Dienst ist derzeit nicht eingerichtet",
     explainFailed: "Die Erklärung konnte nicht erstellt werden – bitte erneut versuchen",
+    notSent: "Die Erklärung ist verfügbar, sobald Sie die Anfrage gesendet haben",
+    tooLong:
+      "Diese Datei ist für eine automatische Erklärung zu lang. Sie funktioniert bei Dateien mit bis zu 3 Seiten",
+    limitReached:
+      "Die automatische Erklärung ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut",
+    rateLimited:
+      "Sie haben die heutigen Erklärungen aufgebraucht. Morgen können Sie es erneut versuchen",
+    busy: "Die Erklärung wird bereits erstellt. Warten Sie einen Moment und laden Sie die Seite neu",
     genericError: "Etwas ist schiefgelaufen",
     retryError: "Etwas ist schiefgelaufen – bitte erneut versuchen",
     title: "Ihren Behandlungsplan verstehen",

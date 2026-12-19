@@ -408,6 +408,12 @@ const en: typeof he = {
     noTreatmentPlan: "There's no treatment plan to explain",
     aiUnavailable: "The AI service isn't configured right now",
     explainFailed: "We couldn't generate the explanation — please try again",
+    notSent: "The explanation is available once you have sent the request",
+    tooLong:
+      "This file is too long for an automatic explanation. It works for files of up to 3 pages",
+    limitReached: "The automatic explanation isn't available right now. Please try again later",
+    rateLimited: "You've used today's explanations. You can try again tomorrow",
+    busy: "The explanation is already being prepared. Wait a moment and refresh the page",
     genericError: "Something went wrong",
     retryError: "Something went wrong — please try again",
     title: "Understand your treatment plan",

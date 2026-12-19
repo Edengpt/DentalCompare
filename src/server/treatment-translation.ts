@@ -1,10 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
-import { get, put } from "@vercel/blob";
 import { db } from "@/lib/db";
 import { logEvent } from "@/lib/log";
-import { decryptFile, encryptFile, fileEncryptionKey } from "@/lib/file-crypto";
+import { parseMonthlyLimit, monthStart } from "@/lib/monthly-limit";
+import { readEncryptedJson, storeEncryptedJson } from "@/server/encrypted-json";
 import { requestBlobDir } from "@/lib/storage";
 import { asLocale, type Locale } from "@/i18n/config";
 import { readPrivateFile } from "@/server/sealed-files";
@@ -83,12 +83,7 @@ export function sha256(data: Buffer): string {
 
 /** The monthly cap on model calls. Invalid values fall back to the default. */
 export function monthlyLimit(raw: string | undefined = process.env.TRANSLATION_MONTHLY_LIMIT) {
-  const n = raw === undefined || raw.trim() === "" ? NaN : Number(raw);
-  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_MONTHLY_LIMIT;
-}
-
-function monthStart(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  return parseMonthlyLimit(raw, DEFAULT_MONTHLY_LIMIT);
 }
 
 /**
@@ -206,18 +201,8 @@ async function storeResult(
   targetLanguage: string,
   plan: TranslatedPlan,
 ): Promise<string> {
-  const json = Buffer.from(JSON.stringify(plan), "utf8");
-  const key = fileEncryptionKey();
-  // Without a key (local dev, CI) the result is stored as it is, as uploads
-  // are; production cannot start without one (see env.ts).
-  const body = key ? encryptFile(json, key) : json;
   const path = `${requestBlobDir(requestId)}translations/${fileSha256.slice(0, 16)}-${targetLanguage}-v${SCHEMA_VERSION}.json`;
-  const blob = await put(path, body, {
-    access: "private",
-    contentType: "application/json",
-    addRandomSuffix: true,
-  });
-  return blob.url;
+  return storeEncryptedJson(path, plan);
 }
 
 export type ProcessOutcome =
@@ -423,10 +408,8 @@ async function latestJob(requestId: string, targetLanguage: string) {
 }
 
 async function readResult(url: string): Promise<TranslatedPlan | null> {
-  const blob = await get(url, { access: "private" });
-  if (!blob || blob.statusCode !== 200 || !blob.stream) return null;
-  const stored = Buffer.from(await new Response(blob.stream).arrayBuffer());
-  const parsed = TranslatedPlan.safeParse(JSON.parse(decryptFile(stored).toString("utf8")));
+  const json = await readEncryptedJson(url);
+  const parsed = TranslatedPlan.safeParse(json);
   return parsed.success ? parsed.data : null;
 }
 

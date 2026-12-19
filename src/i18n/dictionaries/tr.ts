@@ -405,6 +405,12 @@ const tr: typeof he = {
     noTreatmentPlan: "Açıklanacak bir tedavi planı yok",
     aiUnavailable: "Yapay zekâ hizmeti şu anda yapılandırılmamış",
     explainFailed: "Açıklamayı oluşturamadık; lütfen tekrar deneyin",
+    notSent: "Açıklama, talebi gönderdikten sonra kullanılabilir",
+    tooLong:
+      "Bu dosya otomatik açıklama için çok uzun. Açıklama en fazla 3 sayfalık dosyalarda çalışır",
+    limitReached: "Otomatik açıklama şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin",
+    rateLimited: "Bugünkü açıklama hakkınızı kullandınız. Yarın tekrar deneyebilirsiniz",
+    busy: "Açıklama zaten hazırlanıyor. Biraz bekleyin ve sayfayı yenileyin",
     genericError: "Bir şeyler ters gitti",
     retryError: "Bir şeyler ters gitti; lütfen tekrar deneyin",
     title: "Tedavi planınızı anlayın",

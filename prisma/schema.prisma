@@ -252,6 +252,7 @@ model Request {
 
   requestDentists RequestDentist[]
   translations    TreatmentTranslation[]
+  explanations    TreatmentExplanation[]
 
   @@index([userId])
   @@index([status])
@@ -690,4 +691,38 @@ model TreatmentTranslation {
 
   @@unique([requestId, fileSha256, targetLanguage, schemaVersion], map: "TreatmentTranslation_cache_key")
   @@index([status, nextAttemptAt])
+}
+
+/// The plain-language explanation of a patient's treatment plan (the "explain my
+/// plan" button), kept so the same file is never explained, or paid for, twice.
+///
+/// One row per (request, file, language). The file is identified by its blob
+/// URL, which changes whenever the patient replaces it, so a new file gets a
+/// fresh explanation without the file having to be read to find out.
+///
+/// The explanation is medical content, so it is NOT stored here: it sits
+/// encrypted in the private blob store under the request's folder
+/// (resultBlobUrl). This row holds only bookkeeping, and `attempts` is what
+/// the monthly cap counts.
+model TreatmentExplanation {
+  id            String    @id @default(uuid())
+  requestId     String
+  request       Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  /// The treatment file's blob URL when this was made.
+  fileUrl       String
+  /// A UI locale (en, he, ...): the language the patient read it in.
+  language      String
+  /// Model calls made for this row, failures included.
+  attempts      Int       @default(0)
+  /// Set while a call is running, so two clicks cannot both be paid for.
+  lockedAt      DateTime?
+  /// A fixed code, never free text from the model.
+  errorCode     String?
+  resultBlobUrl String?
+  model         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([requestId, fileUrl, language], map: "TreatmentExplanation_cache_key")
+  @@index([createdAt])
 }

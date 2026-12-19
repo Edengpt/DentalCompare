@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "@/i18n/provider";
+import { useLocale, useT } from "@/i18n/provider";
 import { LocaleLink } from "@/i18n/locale-link";
 
 import { useState } from "react";
@@ -16,17 +16,40 @@ type Result = {
 
 type State = "idle" | "loading" | "done" | "error";
 
-export function ExplainTreatment({ requestId }: { requestId: string }) {
+/**
+ * The "explain my plan" card.
+ *
+ * `initial` is an explanation already made for this file: it is shown at once,
+ * with no button, and costs nothing. `canRun` says whether a click could start
+ * a paid call right now (a key is set and the month has room); without it and
+ * without a saved explanation there is nothing useful to show, so nothing is.
+ */
+export function ExplainTreatment({
+  requestId,
+  initial,
+  canRun,
+}: {
+  requestId: string;
+  initial: Result | null;
+  canRun: boolean;
+}) {
   const t = useT();
-  const [state, setState] = useState<State>("idle");
-  const [result, setResult] = useState<Result | null>(null);
+  const locale = useLocale();
+  const [state, setState] = useState<State>(initial ? "done" : "idle");
+  const [result, setResult] = useState<Result | null>(initial);
   const [error, setError] = useState<string | null>(null);
+
+  if (!initial && !canRun) return null;
 
   const run = async () => {
     setState("loading");
     setError(null);
     try {
-      const res = await fetch(`/api/requests/${requestId}/explain`, { method: "POST" });
+      const res = await fetch(`/api/requests/${requestId}/explain`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale }),
+      });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? t.explain.genericError);
