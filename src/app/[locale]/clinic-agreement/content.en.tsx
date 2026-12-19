@@ -109,6 +109,39 @@ export default function ClinicAgreementContentEn() {
         </P>
       </Section>
 
+      <Section heading="6a. Automatic translation">
+        <P>
+          The Service can translate automatically, using a service provider (Anthropic, in the
+          United States), so that a Clinic and a patient can each read the other&rsquo;s material in
+          their own language.
+        </P>
+        <List
+          items={[
+            "The treatment plan a patient sent to the Clinic (never the x-ray) can be translated into the Clinic’s language when the Clinic presses the button for it. The translation is shown only to the clinics the request was sent to, beside the original file. The Operator may limit how many such translations a Clinic can start each month, and shows the Clinic how many it has left.",
+            "The text the Clinic writes in a quote (the note, the warranty note and the names of treatments it types) and the documents it attaches to a quote can be translated into the patient’s language when the patient asks for it. For this, that text and those documents are sent to the service provider. The patient reads the translation as text beside the original; the Clinic’s files are not changed.",
+            "Translations are kept encrypted and deleted together with the patient’s documents, as the Privacy Policy sets out.",
+          ]}
+        />
+        <P>
+          The Clinic agrees that what it writes and attaches in a quote may be processed in this
+          way, and confirms it has the right to allow it. It will attach to a quote only documents
+          it is entitled to share and that relate to that patient&rsquo;s quote, and no document
+          containing information about another patient.
+        </P>
+        <P>
+          A translation is produced automatically, is a reading aid, and may contain mistakes. It
+          does not change what the Clinic offered: the quote, its price and its terms are as the
+          Clinic wrote them. The Clinic should check tooth numbers, prices and medical details
+          against the original, and not rely on a translation alone to treat a patient or to quote.
+          The Operator does not guarantee that a translation is accurate, and its liability for it
+          is limited as set out in section 11.
+        </P>
+        <P>
+          Because the translation is made by the Operator and its service provider, using it is not
+          a transfer of information by the Clinic to a third party under section 6.
+        </P>
+      </Section>
+
       <Section heading="7. Subscription, payment and invoices">
         <List
           items={[
