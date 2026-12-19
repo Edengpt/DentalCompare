@@ -60,6 +60,15 @@ export default function TermsContentEn() {
           any kind about the clinic.
         </P>
         <P>
+          To help patients and clinics who do not share a language, the Service can translate
+          automatically, using artificial intelligence and an outside service provider: a clinic can
+          ask to have the treatment plan a patient sent it translated into the clinic&rsquo;s
+          language, and a patient can ask to have the text and documents a clinic attached to its
+          quote translated into the patient&rsquo;s. A translation is a reading aid, not a
+          substitute for the original, and the original is what counts. See section 3 and the{" "}
+          <DocLink href="/medical-disclaimer">Medical Disclaimer</DocLink>.
+        </P>
+        <P>
           The order in which clinics are shown and the quote comparison exist only to make comparing
           easier. They are not a recommendation to choose any clinic or quote. A clinic&rsquo;s
           subscription plan does not affect its position in results.
@@ -68,7 +77,7 @@ export default function TermsContentEn() {
 
       <Section heading="3. No medical advice">
         <P>
-          Information on the Service, including automatically generated (AI) explanations, is
+          Information on the Service, including automatically generated (AI) translations, is
           general information only. It is not medical advice, diagnosis or recommendation, and it
           does not replace an examination by and consultation with a licensed dentist. See the full{" "}
           <DocLink href="/medical-disclaimer">Medical Disclaimer</DocLink>.
@@ -91,6 +100,7 @@ export default function TermsContentEn() {
           items={[
             "You confirm that the User Content you upload is yours or that you are entitled to share it, and that it is accurate. A patient uploading another person’s documents confirms they have that person’s explicit consent.",
             "You allow the Operator to store, process and transmit User Content as needed to run the Service — for example, sending your documents to the clinics you chose — in line with the Privacy Policy.",
+            "You allow the Operator to have User Content translated automatically, using a service provider, where the Service offers translation: a patient’s treatment plan (never the x-ray) into the language of a clinic that asks for it, and the text and documents a clinic attached to its quote into the language of a patient who asks for it. The translation is shown only to the other side of that request, beside the original.",
             "You are responsible for your User Content. The Operator does not verify medical documents or quotes, and may remove any content that breaches these terms or the law.",
           ]}
         />
@@ -190,8 +200,8 @@ export default function TermsContentEn() {
       <Section heading="12. Third-party links and services">
         <P>
           The Service may link to clinic or third-party websites, or rely on third-party services
-          (for example sign-in or payment processing). The Operator is not responsible for their
-          content, availability or privacy practices.
+          (for example sign-in, payment processing or automatic translation). The Operator is not
+          responsible for their content, availability or privacy practices.
         </P>
       </Section>
 
@@ -206,7 +216,7 @@ export default function TermsContentEn() {
             "Treatment, diagnosis, or any act or omission of a clinic or dentist, including negligence, complications and treatment outcomes.",
             "The content or accuracy of quotes, price changes, or a clinic not honouring a quote.",
             "Travelling abroad for treatment and everything it involves.",
-            "Reliance on general information or an automatic explanation on the Service.",
+            "Reliance on general information on the Service, or on an automatic translation, which may contain mistakes.",
             "Faults, outages, data loss or unauthorised access that occur despite the reasonable security measures the Operator takes, including cyber-attacks.",
             "Third-party services.",
           ]}
