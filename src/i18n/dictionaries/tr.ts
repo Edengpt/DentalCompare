@@ -306,7 +306,7 @@ const tr: typeof he = {
     required: "Zorunlu",
     consentTitle: "Devam etmeden önce",
     consentLabel:
-      "Tedavi planımın ve diş röntgenimin seçtiğim kliniklere gönderilmesini, gönderimden sonra en fazla 30 gün boyunca Amerika Birleşik Devletleri'ndeki sunucularda şifreli olarak saklanmasını ve ardından otomatik olarak silinmesini kabul ediyorum.",
+      "Tedavi planımın ve diş röntgenimin seçtiğim kliniklere gönderilmesini, gönderimden sonra en fazla 30 gün boyunca Amerika Birleşik Devletleri'ndeki sunucularda şifreli olarak saklanmasını ve ardından otomatik olarak silinmesini kabul ediyorum. Ayrıca, bir klinik talep ettiğinde, tedavi planımın (röntgenim hariç) Amerika Birleşik Devletleri'ndeki harici bir hizmet sağlayıcı tarafından o kliniğin diline otomatik olarak çevrilmesini de kabul ediyorum.",
     consentReadMore: "Gizlilik politikası",
     consentSaveFailed: "Onayınızı kaydedemedik; lütfen tekrar deneyin",
     saveForLater: "Kaydet ve daha sonra devam et",
@@ -1417,7 +1417,7 @@ const tr: typeof he = {
     updatedLabel: "Son güncelleme:",
     lastUpdated: "Kasım 2026",
     disclaimerShort:
-      "DentalCompare bir klinik değildir ve tıbbi tavsiye vermez. Teklifler ve açıklamalar teşhis değildir; nihai fiyat yalnızca klinikte yapılan muayeneden sonra belirlenir. Tedaviden yalnızca klinik sorumludur.",
+      "DentalCompare bir klinik değildir ve tıbbi tavsiye vermez. Teklifler, çeviriler ve açıklamalar teşhis değildir; nihai fiyat yalnızca klinikte yapılan muayeneden sonra belirlenir. Tedaviden yalnızca klinik sorumludur.",
     disclaimerReadMore: "Tıbbi sorumluluk reddinin tamamı",
   },
 

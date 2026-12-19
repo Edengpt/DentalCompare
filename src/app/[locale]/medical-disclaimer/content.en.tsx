@@ -23,12 +23,16 @@ export default function DisclaimerContentEn() {
         </P>
       </Section>
 
-      <Section heading="2. Automatic (AI) explanation">
+      <Section heading="2. Automatic (AI) translation">
         <P>
-          The Service can give you a plain-language explanation of your treatment plan, generated
-          automatically by artificial intelligence. The explanation may be incomplete, inaccurate or
-          wrong, and it is not based on an examination of you. It is not a diagnosis or a medical
-          opinion. Take any question about your treatment plan to your dentist.
+          The Service can translate automatically, using artificial intelligence: a clinic can have
+          the treatment plan you uploaded translated into its language, and you can have the text
+          and documents a clinic attached to its quote translated into yours. A translation is a
+          reading aid. It may be incomplete, inaccurate or wrong, in tooth numbers, prices and
+          medical details above all, and it is not based on an examination of you. It is not a
+          diagnosis or a medical opinion, and it does not change what you uploaded or what the
+          clinic offered: the original is what counts. Check the original before relying on a
+          translation, and take any question about your treatment plan to your dentist.
         </P>
       </Section>
 
@@ -37,6 +41,7 @@ export default function DisclaimerContentEn() {
           items={[
             "Quotes are set by clinics alone, from the documents you uploaded and without a physical examination.",
             "A clinic may change the treatment plan or the price after examining you. A quote that differs from your original treatment plan is not necessarily better or worse than it.",
+            "A quote you read in translation is the quote the clinic wrote, in the language it wrote it. If a translation and the original differ, the original is what the clinic offered.",
             "The Operator does not check quotes for accuracy, suitability to your condition or reasonableness of price.",
           ]}
         />
@@ -81,7 +86,7 @@ export default function DisclaimerContentEn() {
       <Section heading="8. Limitation of liability">
         <P>
           To the fullest extent permitted by law, the Operator is not liable for any harm arising
-          from reliance on information on the Service, an automatic explanation or a quote, or from
+          from reliance on information on the Service, an automatic translation or a quote, or from
           treatment given by a clinic. See also the limitation of liability in the{" "}
           <DocLink href="/terms">Terms of Use</DocLink>.
         </P>

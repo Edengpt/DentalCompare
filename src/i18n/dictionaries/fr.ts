@@ -307,7 +307,7 @@ const fr: typeof he = {
     required: "Obligatoire",
     consentTitle: "Avant de continuer",
     consentLabel:
-      "J'accepte que mon plan de traitement et ma radio dentaire soient envoyés aux cliniques que je choisis, stockés de manière chiffrée sur des serveurs situés aux États-Unis jusqu'à 30 jours après l'envoi, puis supprimés automatiquement.",
+      "J'accepte que mon plan de traitement et ma radio dentaire soient envoyés aux cliniques que je choisis, stockés de manière chiffrée sur des serveurs situés aux États-Unis jusqu'à 30 jours après l'envoi, puis supprimés automatiquement. J'accepte également que mon plan de traitement (et non ma radio) puisse être traduit automatiquement par un prestataire externe aux États-Unis dans la langue d'une clinique, lorsque celle-ci le demande.",
     consentReadMore: "Politique de confidentialité",
     consentSaveFailed: "Nous n'avons pas pu enregistrer votre consentement — veuillez réessayer",
     saveForLater: "Enregistrer et continuer plus tard",
@@ -1437,7 +1437,7 @@ const fr: typeof he = {
     updatedLabel: "Dernière mise à jour :",
     lastUpdated: "Novembre 2026",
     disclaimerShort:
-      "DentalCompare n’est pas une clinique et ne donne pas de conseil médical. Les devis et explications ne sont pas un diagnostic, et le prix final n’est fixé qu’après un examen à la clinique. Seule la clinique est responsable du traitement.",
+      "DentalCompare n’est pas une clinique et ne donne pas de conseil médical. Les devis, traductions et explications ne sont pas un diagnostic, et le prix final n’est fixé qu’après un examen à la clinique. Seule la clinique est responsable du traitement.",
     disclaimerReadMore: "Avertissement médical complet",
   },
 

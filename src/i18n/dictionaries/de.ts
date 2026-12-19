@@ -306,7 +306,7 @@ const de: typeof he = {
     required: "Pflichtfeld",
     consentTitle: "Bevor Sie fortfahren",
     consentLabel:
-      "Ich bin einverstanden, dass mein Heil- und Kostenplan und mein Röntgenbild an die von mir gewählten Kliniken gesendet, bis zu 30 Tage nach dem Versand verschlüsselt auf Servern in den USA gespeichert und danach automatisch gelöscht werden.",
+      "Ich bin einverstanden, dass mein Heil- und Kostenplan und mein Röntgenbild an die von mir gewählten Kliniken gesendet, bis zu 30 Tage nach dem Versand verschlüsselt auf Servern in den USA gespeichert und danach automatisch gelöscht werden. Ich bin außerdem einverstanden, dass mein Heil- und Kostenplan (nicht das Röntgenbild) auf Anfrage einer Klinik von einem externen Dienstleister in den USA automatisch in die Sprache der Klinik übersetzt werden kann.",
     consentReadMore: "Datenschutzerklärung",
     consentSaveFailed: "Ihre Einwilligung konnte nicht gespeichert werden – bitte erneut versuchen",
     saveForLater: "Speichern und später fortfahren",
@@ -1442,7 +1442,7 @@ const de: typeof he = {
     updatedLabel: "Zuletzt aktualisiert:",
     lastUpdated: "November 2026",
     disclaimerShort:
-      "DentalCompare ist keine Klinik und gibt keine medizinische Beratung. Angebote und Erklärungen sind keine Diagnose; der endgültige Preis wird erst nach einer Untersuchung in der Klinik festgelegt. Für die Behandlung ist allein die Klinik verantwortlich.",
+      "DentalCompare ist keine Klinik und gibt keine medizinische Beratung. Angebote, Übersetzungen und Erklärungen sind keine Diagnose; der endgültige Preis wird erst nach einer Untersuchung in der Klinik festgelegt. Für die Behandlung ist allein die Klinik verantwortlich.",
     disclaimerReadMore: "Vollständiger medizinischer Haftungsausschluss",
   },
 
