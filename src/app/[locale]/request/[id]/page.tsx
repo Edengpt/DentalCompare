@@ -5,6 +5,8 @@ import {
   patientCurrencyFor,
 } from "@/lib/price-display";
 import { QuoteComparison, type ConvertedPrice } from "@/components/request/quote-comparison";
+import { TranslateQuotes } from "@/components/request/translate-quotes";
+import { getQuoteTranslations, quoteTranslationAvailability } from "@/server/quote-translation";
 import { TreatmentCard } from "@/components/request/treatment-card";
 import { CompletionBanner } from "@/components/request/completion-banner";
 import { LocaleLink as Link } from "@/i18n/locale-link";
@@ -204,6 +206,18 @@ export default async function RequestDetailPage({
   const cheapestId = cheapestDentistId(quoteRows, comparable);
   const { responded, total } = responseCounts(quoteRows);
 
+  // What the clinics wrote themselves (notes, hand-typed treatment names,
+  // attached documents), read in this patient's language where they asked for it.
+  const pageLocale = isLocale(locale) ? locale : defaultLocale;
+  const quoteTranslations =
+    responded > 0 && request.status !== "DRAFT"
+      ? await getQuoteTranslations(request.id, pageLocale)
+      : { views: {}, pending: 0 };
+  const quoteTranslationAvail =
+    quoteTranslations.pending > 0
+      ? await quoteTranslationAvailability(user.id)
+      : { configured: false, patientLimitReached: false };
+
   const dateFormatter = new Intl.DateTimeFormat(
     intlLocale[isLocale(locale) ? locale : defaultLocale],
     { day: "numeric", month: "long", year: "numeric" },
@@ -306,6 +320,14 @@ export default async function RequestDetailPage({
                   : format(t.requestDetail.noneYet, { total })}
               </div>
 
+              {responded > 0 &&
+                quoteTranslations.pending > 0 &&
+                (quoteTranslationAvail.configured || quoteTranslationAvail.patientLimitReached) && (
+                  <TranslateQuotes
+                    requestId={request.id}
+                    patientLimitReached={quoteTranslationAvail.patientLimitReached}
+                  />
+                )}
               {responded > 0 && (
                 <QuoteComparison
                   t={t}
@@ -314,6 +336,7 @@ export default async function RequestDetailPage({
                   cheapestId={cheapestId}
                   patientCurrency={patientCurrency}
                   converted={converted}
+                  translations={quoteTranslations.views}
                 />
               )}
               {responded > 0 && <MedicalDisclaimerNote className="mt-4" />}

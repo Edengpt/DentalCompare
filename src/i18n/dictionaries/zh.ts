@@ -1466,6 +1466,27 @@ const zh: typeof he = {
       default: "翻译失败。您仍可查看原始文件。",
     },
   },
+  quoteTranslation: {
+    barTitle: "部分报价包含诊所用其他语言撰写的文字或文件",
+    barText: "您可以用自己的语言阅读。译文会以文字形式显示在对比表中，原始文件保持不变。",
+    cta: "翻译报价",
+    translating: "正在翻译…",
+    limitPatient: "您已达到本月的翻译次数上限，下个月可以继续",
+    limitMonthly: "自动翻译暂时不可用，请稍后再试",
+    unavailable: "自动翻译暂时不可用",
+    notSent: "发送请求后即可使用翻译功能",
+    partialFailed: "部分报价未能翻译，您可以再试一次",
+    busy: "翻译正在进行中，请稍等片刻并刷新页面",
+    genericError: "出了点问题，请重试",
+    translatedLabel: "自动翻译",
+    originalLabel: "原文",
+    documentText: "此文件的译文",
+    docTooLong: "未翻译：文件超过 3 页",
+    docUnreadable: "未翻译：无法读取该文件",
+    docTooLarge: "未翻译：文件太大",
+    docTooMany: "未翻译：文件超过 3 份",
+    disclaimer: "自动翻译。价格和医疗信息请以原文为准",
+  },
 };
 
 export default zh;

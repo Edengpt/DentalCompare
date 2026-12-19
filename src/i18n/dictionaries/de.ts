@@ -1584,6 +1584,32 @@ const de: typeof he = {
       default: "Die Übersetzung ist fehlgeschlagen. Die Originaldatei bleibt verfügbar.",
     },
   },
+  quoteTranslation: {
+    barTitle:
+      "In einigen Angeboten stehen Texte oder Dokumente, die die Klinik in einer anderen Sprache verfasst hat",
+    barText:
+      "Sie können sie in Ihrer Sprache lesen. Die Übersetzung erscheint als Text in der Vergleichstabelle, die Originaldateien bleiben unverändert.",
+    cta: "Angebote übersetzen",
+    translating: "Wird übersetzt…",
+    limitPatient:
+      "Sie haben das Übersetzungslimit für diesen Monat erreicht. Nächsten Monat können Sie weitermachen",
+    limitMonthly:
+      "Die automatische Übersetzung ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut",
+    unavailable: "Die automatische Übersetzung ist derzeit nicht verfügbar",
+    notSent: "Die Übersetzung ist verfügbar, sobald Sie die Anfrage gesendet haben",
+    partialFailed: "Einige Angebote konnten nicht übersetzt werden. Sie können es erneut versuchen",
+    busy: "Die Übersetzung läuft bereits. Warten Sie einen Moment und laden Sie die Seite neu",
+    genericError: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut",
+    translatedLabel: "Automatische Übersetzung",
+    originalLabel: "Original",
+    documentText: "Übersetzter Text dieses Dokuments",
+    docTooLong: "Nicht übersetzt: Das Dokument ist länger als 3 Seiten",
+    docUnreadable: "Nicht übersetzt: Die Datei konnte nicht gelesen werden",
+    docTooLarge: "Nicht übersetzt: Die Dateien sind zu groß",
+    docTooMany: "Nicht übersetzt: Es gibt mehr als 3 Dokumente",
+    disclaimer:
+      "Automatische Übersetzung. Preise und medizinische Angaben bitte am Original prüfen",
+  },
 };
 
 export default de;

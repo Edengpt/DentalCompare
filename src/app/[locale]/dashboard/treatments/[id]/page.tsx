@@ -13,6 +13,7 @@ import { countryName } from "@/lib/country-names";
 import { getPatientTreatment, toQuoteRow } from "@/server/treatments";
 import { TreatmentCard } from "@/components/request/treatment-card";
 import { QuoteComparison } from "@/components/request/quote-comparison";
+import { getQuoteTranslations } from "@/server/quote-translation";
 import { MedicalFileViewer, medicalFileKind } from "@/components/clinics/medical-file-viewer";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +62,10 @@ export default async function TreatmentFilePage({
   return (
     <>
       <Header />
-      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12"
+      >
         <div>
           <Link
             href="/dashboard/treatments"
@@ -120,6 +124,7 @@ export default async function TreatmentFilePage({
             cheapestId={null}
             patientCurrency={q.currency}
             converted={{}}
+            translations={(await getQuoteTranslations(treatment.request.id, locale)).views}
           />
         </section>
 

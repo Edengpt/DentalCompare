@@ -32,7 +32,7 @@ function documentBlock(input: ExtractInput): Anthropic.ContentBlockParam {
 }
 
 /** Maps SDK errors to codes the job understands, most specific first. */
-function classify(err: unknown): ExtractorError {
+export function classifyAnthropicError(err: unknown): ExtractorError {
   if (err instanceof ExtractorError) return err;
   if (err instanceof Anthropic.RateLimitError)
     return new ExtractorError("retryable", "rate_limited");
@@ -91,7 +91,7 @@ export class AnthropicExtractor implements DocumentExtractor {
         })
         .finalMessage();
     } catch (err) {
-      throw classify(err);
+      throw classifyAnthropicError(err);
     }
 
     if (message.stop_reason === "refusal") throw new ExtractorError("refused", "refusal");
