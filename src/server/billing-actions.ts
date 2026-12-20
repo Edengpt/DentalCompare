@@ -7,6 +7,7 @@ import { format } from "@/i18n/format";
 import { db } from "@/lib/db";
 import { createSubscriptionPaymentPage, isPayPlusConfigured } from "@/lib/payplus";
 import { hasCompletedPaymentSetup } from "@/lib/subscription";
+import { getSystemSettings } from "@/lib/system-settings";
 import { asLocale } from "@/i18n/config";
 
 export async function startPayment(
@@ -29,10 +30,17 @@ export async function startPayment(
       isFounding: true,
       regularPriceMinor: true,
       recurringToken: true,
+      billingPaused: true,
       dentist: { select: { clinicName: true, email: true, locale: true } },
     },
   });
   if (!sub) return { ok: false, error: e.invalidLink };
+  // Billing is switched off, or this account is comped: no payment page opens.
+  // Registration and approval do not come through here, so they keep working.
+  if (sub.billingPaused) return { ok: false, error: e.subscriptionAlreadyActive };
+  if (!(await getSystemSettings()).billingLive) {
+    return { ok: false, error: e.paymentsNotConfigured };
+  }
   // hasCompletedPaymentSetup alone would miss an ACTIVE PayPlus row whose
   // recurringToken is null (the return page's own fallback-activation path
   // never receives one, and an admin-created complimentary subscription is

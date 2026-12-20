@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/server/admin";
 import { translateSpecialty, translateInsurer, translateLanguage } from "@/lib/labels";
 import { ToggleActive } from "@/components/admin/toggle-active";
+import { LocaleLink as Link } from "@/i18n/locale-link";
 import { NewDentistForm } from "@/components/admin/new-dentist-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -61,12 +62,13 @@ export default async function AdminDentistsPage({
               <th className="px-4 py-3 text-start font-medium">{t.admin.colLanguages}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colExperience}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colStatus}</th>
+              <th className="px-4 py-3 text-start font-medium">{t.admin.ctlManage}</th>
             </tr>
           </thead>
           <tbody className="divide-border/60 divide-y">
             {dentists.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-muted-foreground px-4 py-8 text-center">
+                <td colSpan={8} className="text-muted-foreground px-4 py-8 text-center">
                   {t.admin.emptyDentists}
                 </td>
               </tr>
@@ -111,6 +113,14 @@ export default async function AdminDentistsPage({
                     </td>
                     <td className="px-4 py-3">
                       <ToggleActive dentistId={d.id} isActive={d.isActive} pending={pending} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/admin/dentists/${d.id}`}
+                        className="text-teal-deep text-sm font-semibold underline-offset-4 hover:underline"
+                      >
+                        {t.admin.ctlManage}
+                      </Link>
                     </td>
                   </tr>
                 );

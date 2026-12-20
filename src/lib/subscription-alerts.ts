@@ -15,5 +15,5 @@ import type { Prisma } from "@/generated/prisma/client";
  * the directory had stopped showing.
  */
 export function needsOperatorAttentionWhere(): Prisma.ClinicSubscriptionWhereInput {
-  return { trialEndedUnbilledAt: { not: null } };
+  return { trialEndedUnbilledAt: { not: null }, billingPaused: false };
 }

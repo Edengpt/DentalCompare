@@ -1,5 +1,6 @@
 "use server";
 
+import { getSystemSettings } from "@/lib/system-settings";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getRequestLocale } from "@/i18n/request-locale";
 import { format } from "@/i18n/format";
@@ -108,6 +109,9 @@ export async function saveRequestDentists(
  */
 export async function submitRequest(requestId: string): Promise<SubmitRequestResult> {
   const e = (await getDictionary(await getRequestLocale())).errors;
+  // Pre-launch: the site is not open to patients yet, whatever the form let them fill in.
+  if ((await getSystemSettings()).preLaunchMode) return { ok: false, error: e.preLaunchRequests };
+
   const { userId: clerkUserId } = await auth();
   if (!clerkUserId) return { ok: false, error: e.signInRequired };
 

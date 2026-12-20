@@ -564,6 +564,9 @@ model ClinicSubscription {
   // regularPriceMinor is the list price it moves to once foundingEndsAt passes.
   // Both frozen at registration/upgrade like every other price field here.
   isFounding              Boolean              @default(false)
+  // Comped / paused by an admin: never charged, never alerted on, never sent to a
+  // payment page. Approval, trials and plan overrides all still work.
+  billingPaused           Boolean              @default(false)
   regularPriceMinor       Int?
   // Set at the first paid charge (PayPlus) or when the processor confirms the
   // subscription: 12 months of discounted billing from there.
@@ -591,6 +594,9 @@ model MonthlyRequestUsage {
   // separate cron job to zero it out.
   yearMonth String
   count     Int     @default(0)
+  // One-off extra requests an admin granted for this month only. It sits on the
+  // month's own row, so it expires with the month and needs no cleanup.
+  bonus     Int     @default(0)
 
   @@id([dentistId, yearMonth])
 }
@@ -779,4 +785,20 @@ model QuoteTranslation {
   @@unique([requestDentistId, language, contentHash], map: "QuoteTranslation_cache_key")
   @@index([createdAt])
   @@index([completedAt])
+}
+
+/// One row (id "singleton"): switches an admin flips at runtime, read on every
+/// request that they govern, so a change applies at once with no deploy.
+model SystemSetting {
+  id             String   @id @default("singleton")
+  // While on, patients cannot send requests and an approved clinic's free trial
+  // is armed but not started. Turning it off starts those trials.
+  preLaunchMode  Boolean  @default(false)
+  // Off: no payment page opens and the renewal cron charges nobody.
+  billingLive    Boolean  @default(false)
+  // How many founding places exist, and whether new ones are being given out.
+  foundingCap    Int      @default(50)
+  foundingPaused Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+  updatedBy      String?
 }

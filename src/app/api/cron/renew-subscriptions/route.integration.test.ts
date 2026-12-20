@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { db as Db } from "@/lib/db";
 import type { visibleSubscriptionFilter as VisFilterFn } from "@/lib/subscription";
@@ -152,6 +152,17 @@ describe.skipIf(!hasDb)("renew-subscriptions cron (integration, real DB)", () =>
     ({ db } = await import("@/lib/db"));
     ({ visibleSubscriptionFilter } = await import("@/lib/subscription"));
     ({ GET } = await import("./route"));
+    // Billing is off until an admin switches it on; these tests are about what
+    // happens once it is.
+    await db.systemSetting.upsert({
+      where: { id: "singleton" },
+      create: { id: "singleton", billingLive: true },
+      update: { billingLive: true },
+    });
+  }, DB_TIMEOUT);
+
+  afterAll(async () => {
+    await db.systemSetting.update({ where: { id: "singleton" }, data: { billingLive: false } });
   }, DB_TIMEOUT);
 
   beforeEach(() => {

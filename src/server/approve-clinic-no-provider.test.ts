@@ -5,7 +5,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  * Tranzila, or any other, is live). Nothing here is a real database or a real
  * mail service: the provider and mail environment is left empty on purpose.
  */
-const { calls, dentistRow, mail } = vi.hoisted(() => ({
+const { calls, dentistRow, mail, settingsRow } = vi.hoisted(() => ({
+  settingsRow: { current: null as null | Record<string, unknown> },
   mail: { setup: vi.fn(async () => true), free: vi.fn(async () => true) },
   calls: { subUpdate: [] as unknown[], dentistUpdate: [] as unknown[] },
   dentistRow: {
@@ -29,6 +30,7 @@ vi.mock("@/lib/db", () => ({
         return a;
       }),
     },
+    systemSetting: { findUnique: vi.fn(async () => settingsRow.current) },
     $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
   },
 }));
@@ -76,6 +78,7 @@ beforeEach(() => {
   }
   calls.subUpdate.length = 0;
   calls.dentistUpdate.length = 0;
+  settingsRow.current = null;
   mail.setup.mockClear();
   mail.free.mockClear();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -113,7 +116,28 @@ describe("approveClinic with no payment provider connected", () => {
     expect(mail.free).not.toHaveBeenCalled();
   });
 
-  it("sends it once the clinic's provider is connected", async () => {
+  it("does not send it while billing is off, even with the provider configured", async () => {
+    process.env.PAYPLUS_API_KEY = "k";
+    process.env.PAYPLUS_SECRET_KEY = "s";
+    process.env.PAYPLUS_PAYMENT_PAGE_UID = "uid";
+    process.env.PAYPLUS_API_BASE = "https://restapidev.payplus.co.il/api/v1.0";
+    dentistRow.current = clinic("BASIC", "PAYPLUS");
+    const { approveClinic } = await import("./admin-actions");
+    expect(await approveClinic("d1")).toEqual({ ok: true });
+    expect(mail.setup).not.toHaveBeenCalled();
+  });
+
+  it("arms the trial instead of starting it while the site is in pre-launch mode", async () => {
+    settingsRow.current = { preLaunchMode: true, billingLive: false, foundingCap: 50, foundingPaused: false };
+    dentistRow.current = clinic("BASIC");
+    const { approveClinic } = await import("./admin-actions");
+    expect(await approveClinic("d1")).toEqual({ ok: true });
+    expect(subData().status).toBe("TRIALING");
+    expect(subData().trialEndsAt).toBeNull();
+  });
+
+  it("sends it once the clinic's provider is connected and billing is live", async () => {
+    settingsRow.current = { preLaunchMode: false, billingLive: true, foundingCap: 50, foundingPaused: false };
     process.env.PAYPLUS_API_KEY = "k";
     process.env.PAYPLUS_SECRET_KEY = "s";
     process.env.PAYPLUS_PAYMENT_PAGE_UID = "uid";

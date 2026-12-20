@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { currentYearMonth } from "@/lib/date";
 import type { PublicDentist } from "@/lib/dentist-public";
+import { effectiveCap } from "@/lib/admin-clinic-rules";
 
 export type PublicDentistWithCapStatus = PublicDentist & { isAtCap: boolean };
 
@@ -38,16 +39,17 @@ export async function attachCapStatus(
     }),
     db.monthlyRequestUsage.findMany({
       where: { dentistId: { in: ids }, yearMonth },
-      select: { dentistId: true, count: true },
+      select: { dentistId: true, count: true, bonus: true },
     }),
   ]);
 
   const capByDentist = new Map(subs.map((s) => [s.dentistId, s.monthlyRequestCap]));
-  const usageByDentist = new Map(usage.map((u) => [u.dentistId, u.count]));
+  const usageByDentist = new Map(usage.map((u) => [u.dentistId, u]));
 
   return dentists.map((d) => {
     const cap = capByDentist.get(d.id) ?? null;
-    const used = usageByDentist.get(d.id) ?? 0;
-    return { ...d, isAtCap: cap !== null && used >= cap };
+    const row = usageByDentist.get(d.id);
+    const limit = effectiveCap(cap, row?.bonus ?? 0);
+    return { ...d, isAtCap: limit !== null && (row?.count ?? 0) >= limit };
   });
 }
