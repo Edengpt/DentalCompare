@@ -9,6 +9,7 @@ import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale, defaultLocale } from "@/i18n/config";
+import { getSystemSettings } from "@/lib/system-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,31 @@ export default async function NewRequestPage({
 }) {
   const { locale } = await params;
   const t = await getDictionary(isLocale(locale) ? locale : defaultLocale);
+
+  // Pre-launch: no request can be started yet. Checked before sign-in so nobody is
+  // sent through a login only to be told the same thing.
+  if ((await getSystemSettings()).preLaunchMode) {
+    return (
+      <>
+        <Header />
+        <main id="main-content" className="flex-1">
+          <div className="mx-auto max-w-md px-6 py-24 text-center">
+            <h1 className="font-display text-foreground text-2xl font-bold">
+              {t.request.preLaunchTitle}
+            </h1>
+            <p className="text-muted-foreground mt-3 text-pretty">{t.request.preLaunchBody}</p>
+            <Link
+              href="/"
+              className="bg-teal-deep text-cream mt-6 inline-flex rounded-lg px-5 py-2.5 text-sm font-semibold"
+            >
+              {t.request.preLaunchHome}
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   const { userId } = await auth();
   if (!userId) redirect(`/${locale}/sign-in?redirect_url=/${locale}/request/new`);

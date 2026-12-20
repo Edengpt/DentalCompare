@@ -22,6 +22,7 @@ import {
 import { audit } from "@/lib/audit";
 import { trialEndFrom } from "@/lib/subscription";
 import { trialStartFor } from "@/lib/launch";
+import { getSystemSettings } from "@/lib/system-settings";
 import { isPayPlusConfigured } from "@/lib/payplus";
 import { isStripeConfigured } from "@/lib/stripe";
 import { getSubscriptionPricing } from "@/lib/subscription-pricing";
@@ -99,6 +100,11 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
   // ahead: nothing is charged, and no trial day is spent, before patients can
   // use the site.
   const trialStart = trialStartFor(approvedAt);
+  // While the site is closed to patients (pre-launch mode) the trial is armed, not
+  // started: the clinic is approved and listed, but trialEndsAt stays empty until
+  // an admin turns pre-launch off (see setPreLaunchMode).
+  const settings = await getSystemSettings();
+  const armTrial = settings.preLaunchMode;
   // The free tier has no trial and nothing to bill: it goes straight to ACTIVE
   // with no token and no period end, which the renewal cron already skips (the
   // same shape as an admin-created complimentary subscription).
@@ -129,7 +135,7 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
         ? { status: "ACTIVE" }
         : {
             status: "TRIALING",
-            trialEndsAt: trialEndFrom(trialStart, dentist.subscription.trialDays),
+            trialEndsAt: armTrial ? null : trialEndFrom(trialStart, dentist.subscription.trialDays),
           },
     }),
   ]);
@@ -147,7 +153,8 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
   if (isFree) {
     await sendFreeClinicLiveEmail(approvalEmail);
   } else if (
-    dentist.subscription.provider === "STRIPE" ? isStripeConfigured() : isPayPlusConfigured()
+    settings.billingLive &&
+    (dentist.subscription.provider === "STRIPE" ? isStripeConfigured() : isPayPlusConfigured())
   ) {
     await sendPaymentSetupEmail({ ...approvalEmail, setupToken: dentist.subscription.setupToken });
   }
@@ -164,9 +171,11 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
     metadata: {
       clinicName: dentist.clinicName,
       tier: dentist.subscription.tier,
-      trialEndsAt: isFree
-        ? null
-        : trialEndFrom(trialStart, dentist.subscription.trialDays).toISOString(),
+      trialEndsAt:
+        isFree || armTrial
+          ? null
+          : trialEndFrom(trialStart, dentist.subscription.trialDays).toISOString(),
+      armedForLaunch: armTrial && !isFree,
     },
   });
 

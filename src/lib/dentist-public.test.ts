@@ -66,6 +66,7 @@ describe("which clinics a patient may see", () => {
     expect(publicDentistWhere()).toEqual({
       isActive: true,
       licenceVerifiedAt: { not: null },
+      country: { isActive: true },
       subscription: visibleSubscriptionFilter(),
     });
   });

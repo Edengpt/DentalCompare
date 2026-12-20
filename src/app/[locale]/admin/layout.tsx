@@ -1,7 +1,7 @@
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale, defaultLocale } from "@/i18n/config";
 import { LocaleLink as Link } from "@/i18n/locale-link";
-import { LayoutGrid, Stethoscope, Building2, Users, FileText, Repeat, Globe } from "lucide-react";
+import { LayoutGrid, Stethoscope, Building2, Users, FileText, Repeat, Globe, SlidersHorizontal } from "lucide-react";
 import { ForwardArrow } from "@/components/ui/forward-arrow";
 import { requireAdmin } from "@/server/admin";
 import { db } from "@/lib/db";
@@ -40,6 +40,7 @@ export default async function AdminLayout({
       badgeKey: "subsNeedingAttention",
     },
     { href: "/admin/countries", label: t.admin.navCountries, icon: Globe },
+    { href: "/admin/system", label: t.admin.navSystem, icon: SlidersHorizontal },
   ] as const;
 
   // A trial that ended unbilled is stuck until a person acts, and until now the

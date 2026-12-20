@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { FOUNDING_PER_COUNTRY, FOUNDING_SLOTS } from "@/lib/founding";
+import { FOUNDING_PER_COUNTRY } from "@/lib/founding";
+import { getSystemSettings } from "@/lib/system-settings";
 
 /**
  * Founding places still open.
@@ -23,13 +24,26 @@ export async function foundingSlotsLeft(
    */
   countryCode?: string,
 ): Promise<number> {
+  // The cap and the pause switch are admin settings, read on every call so a
+  // change applies to the very next registration.
+  const settings = await getSystemSettings(client);
+  if (settings.foundingPaused) return 0;
   const taken = await client.clinicSubscription.count({
     where: { isFounding: true, status: { not: "CANCELED" } },
   });
-  const overall = Math.max(0, FOUNDING_SLOTS - taken);
+  const overall = Math.max(0, settings.foundingCap - taken);
   if (!countryCode) return overall;
   const takenInCountry = await client.clinicSubscription.count({
     where: { isFounding: true, status: { not: "CANCELED" }, dentist: { countryCode } },
   });
   return Math.min(overall, Math.max(0, FOUNDING_PER_COUNTRY - takenInCountry));
+}
+
+/** Founding places already claimed, whatever the cap or the pause switch say. */
+export async function foundingSlotsTaken(
+  client: Prisma.TransactionClient | typeof db = db,
+): Promise<number> {
+  return client.clinicSubscription.count({
+    where: { isFounding: true, status: { not: "CANCELED" } },
+  });
 }

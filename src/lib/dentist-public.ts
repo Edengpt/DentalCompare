@@ -70,6 +70,9 @@ export function publicDentistWhere(): Prisma.DentistWhereInput {
   return {
     isActive: true,
     licenceVerifiedAt: { not: null },
+    // A switched-off country hides its clinics from search and matching, as it
+    // already hides it from the signup picker.
+    country: { isActive: true },
     subscription: visibleSubscriptionFilter(),
   };
 }
