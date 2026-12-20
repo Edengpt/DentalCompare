@@ -4,6 +4,9 @@ import { foundingPriceMinor } from "@/lib/founding";
 import type { db as Db } from "@/lib/db";
 import { requiredDocKinds } from "@/lib/clinic-documents";
 
+const { notify } = vi.hoisted(() => ({ notify: vi.fn(async () => true) }));
+vi.mock("@/server/subscription-notifications", () => ({ sendNewClinicAdminEmail: notify }));
+
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "9.9.9.9" }),
 }));
@@ -68,6 +71,44 @@ describe.skipIf(!hasDb)("registerClinic documents (integration, real DB)", () =>
   afterAll(async () => {
     await db.country.delete({ where: { code: COUNTRY } }).catch(() => {});
   }, DB_TIMEOUT);
+
+  it(
+    "tells the operator about a new registration, once, with the clinic's id",
+    async () => {
+      notify.mockClear();
+      const sfx = randomUUID().slice(0, 8);
+      const fd = baseForm(sfx);
+      for (const kind of ["Licence", "Insurance"]) {
+        fd.append("documentKind", kind);
+        fd.append("documentUrl", `${DOC_URL}?k=${kind}`);
+        fd.append("documentType", "application/pdf");
+      }
+      expect((await registerClinic(fd)).ok).toBe(true);
+      const dentist = await db.dentist.findUnique({ where: { email: `reg_${sfx}@example.com` } });
+      created.push(dentist!.id);
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dentistId: dentist!.id,
+          clinicEmail: `reg_${sfx}@example.com`,
+          countryCode: COUNTRY,
+          documentCount: 2,
+        }),
+      );
+    },
+    DB_TIMEOUT,
+  );
+
+  it(
+    "sends no alert when the registration is refused",
+    async () => {
+      notify.mockClear();
+      const fd = baseForm(randomUUID().slice(0, 8)); // no documents
+      expect((await registerClinic(fd)).ok).toBe(false);
+      expect(notify).not.toHaveBeenCalled();
+    },
+    DB_TIMEOUT,
+  );
 
   it(
     "stores one document row per required kind",

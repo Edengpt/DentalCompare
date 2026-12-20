@@ -384,6 +384,30 @@ export function trialUnbilledAdminEmailHtml(opts: {
   );
 }
 
+/** Internal alert: a clinic registered and is waiting for its documents to be checked. */
+export function newClinicAdminEmailHtml(opts: {
+  locale: Locale;
+  t: EmailStrings;
+  clinicName: string;
+  clinicEmail: string;
+  location: string;
+  planLabel: string;
+  documentCount: number;
+  link: string;
+}): string {
+  const { locale, t, clinicName, clinicEmail, location, planLabel, documentCount, link } = opts;
+  return shell(
+    locale,
+    `    <h2 style="color:#0e2f55;">${t.newClinicHeading}</h2>
+    <p>${format(t.newClinicBody, { clinic: `<strong>${escapeHtml(clinicName)}</strong>` })}</p>
+    <p>${t.newClinicLocationLabel} ${escapeHtml(location)}<br>
+    ${t.newClinicPlanLabel} ${escapeHtml(planLabel)}<br>
+    ${t.newClinicContactLabel} <a href="mailto:${escapeHtml(clinicEmail)}">${escapeHtml(clinicEmail)}</a><br>
+    ${t.newClinicDocsLabel} ${documentCount}</p>
+    <p><a href="${escapeHtml(link)}" style="display:inline-block;background:#0e2f55;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;">${t.newClinicReviewCta}</a></p>`,
+  );
+}
+
 /**
  * "We need a better copy of this document" — sent to a clinic whose
  * registration is otherwise complete.
