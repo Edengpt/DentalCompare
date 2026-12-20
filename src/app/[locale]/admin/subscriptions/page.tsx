@@ -5,8 +5,8 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/server/admin";
 import { PricingSettingsForm } from "@/components/admin/pricing-settings-form";
 import { format } from "@/i18n/format";
-import { FOUNDING_SLOTS } from "@/lib/founding";
-import { foundingSlotsLeft } from "@/server/founding";
+import { getSystemSettings } from "@/lib/system-settings";
+import { foundingSlotsTaken } from "@/server/founding";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -84,7 +84,7 @@ export default async function AdminSubscriptionsPage({
       dentist: { select: { clinicName: true, email: true } },
     },
   });
-  const foundingLeft = await foundingSlotsLeft();
+  const [foundingTaken, settings] = await Promise.all([foundingSlotsTaken(), getSystemSettings()]);
 
   return (
     <div className="space-y-6">
@@ -93,8 +93,8 @@ export default async function AdminSubscriptionsPage({
         <p className="text-muted-foreground mt-1.5 text-sm">{t.admin.subscriptionsSubtitle}</p>
         <p className="text-foreground mt-3 text-sm font-medium">
           {format(t.admin.subsFoundingCount, {
-            taken: FOUNDING_SLOTS - foundingLeft,
-            total: FOUNDING_SLOTS,
+            taken: foundingTaken,
+            total: settings.foundingCap,
           })}
         </p>
       </header>

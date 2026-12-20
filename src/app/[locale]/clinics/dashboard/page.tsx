@@ -1,3 +1,4 @@
+import { effectiveCap } from "@/lib/admin-clinic-rules";
 import { currentUser } from "@clerk/nextjs/server";
 import { CheckCircle2, Clock, AlertTriangle, FileText } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -124,7 +125,7 @@ export default async function ClinicDashboardPage({
     // dropping out of the results can never disagree.
     db.monthlyRequestUsage.findUnique({
       where: { dentistId_yearMonth: { dentistId: clinic.id, yearMonth: currentYearMonth() } },
-      select: { count: true },
+      select: { count: true, bonus: true },
     }),
   ]);
 
@@ -135,8 +136,9 @@ export default async function ClinicDashboardPage({
   const perRequest = isPaid
     ? costPerRequestMinor(subscription.priceMinor, subscription.plan, requestsThisMonth)
     : null;
-  const atCap =
-    subscription?.monthlyRequestCap != null && requestsThisMonth >= subscription.monthlyRequestCap;
+  // The plan's cap plus any one-off bonus an admin granted for this month.
+  const monthLimit = effectiveCap(subscription?.monthlyRequestCap ?? null, usage?.bonus ?? 0);
+  const atCap = monthLimit !== null && requestsThisMonth >= monthLimit;
 
   // What upgrading would cost, read live: a free clinic has no paid price
   // frozen on its row yet, and the offer it sees is the one it would get today.

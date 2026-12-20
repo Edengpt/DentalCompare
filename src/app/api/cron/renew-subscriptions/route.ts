@@ -1,3 +1,4 @@
+import { getSystemSettings } from "@/lib/system-settings";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
@@ -67,7 +68,10 @@ export async function GET(req: Request) {
   // production has never had PayPlus configured — so a trialing clinic got no
   // warning emails, no charge and no expiry: free forever, with nothing anywhere
   // saying so. The trial clock is ours and runs regardless of who takes the money.
-  const payplusConfigured = isPayPlusConfigured();
+  //
+  // "Configured" also means an admin has switched billing live. Off, the job takes
+  // exactly the no-provider path: clocks run, nothing is charged, nothing lapses.
+  const payplusConfigured = isPayPlusConfigured() && (await getSystemSettings()).billingLive;
 
   const now = new Date();
 
@@ -75,7 +79,13 @@ export async function GET(req: Request) {
   // Handled separately from renewals because a trialing subscription has no
   // currentPeriodEnd yet — its clock is trialEndsAt.
   const trials = await db.clinicSubscription.findMany({
-    where: { status: "TRIALING", trialEndsAt: { not: null }, provider: "PAYPLUS" },
+    // billingPaused: a comped account is never charged, warned or flagged.
+    where: {
+      status: "TRIALING",
+      trialEndsAt: { not: null },
+      provider: "PAYPLUS",
+      billingPaused: false,
+    },
     select: {
       id: true,
       plan: true,
@@ -168,6 +178,7 @@ export async function GET(req: Request) {
           recurringToken: { not: null },
           currentPeriodEnd: { not: null },
           provider: "PAYPLUS",
+          billingPaused: false,
         },
         select: {
           id: true,
@@ -298,6 +309,7 @@ export async function GET(req: Request) {
   const foundingCandidates = await db.clinicSubscription.findMany({
     where: {
       isFounding: true,
+      billingPaused: false,
       foundingNoticeSentAt: null,
       foundingEndsAt: { not: null },
       regularPriceMinor: { not: null },
