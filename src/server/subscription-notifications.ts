@@ -9,6 +9,7 @@ import {
   clinicRejectedEmailHtml,
   freeClinicLiveEmailHtml,
   foundingEndingEmailHtml,
+  newClinicAdminEmailHtml,
 } from "@/server/emails/templates";
 import { appUrl } from "@/lib/app-url";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -262,6 +263,57 @@ export async function sendTrialUnbilledAdminEmail(args: {
     return true;
   } catch (err) {
     console.error("Failed to send trial-unbilled admin alert:", err);
+    return false;
+  }
+}
+
+/**
+ * Tells the operator that a clinic registered and is waiting for review.
+ *
+ * Never throws and never blocks the registration: the clinic has already been
+ * saved, and the admin clinics list shows the same fact from the database. Sent
+ * in the operator's own language.
+ */
+export async function sendNewClinicAdminEmail(args: {
+  dentistId: string;
+  clinicName: string;
+  clinicEmail: string;
+  city: string;
+  countryCode: string;
+  planLabel: string;
+  documentCount: number;
+}): Promise<boolean> {
+  const recipients = adminEmails();
+  if (recipients.length === 0) {
+    console.error("No ADMIN_EMAILS configured; new-clinic alert not sent", {
+      clinic: args.clinicName,
+    });
+    return false;
+  }
+  try {
+    const t = (await getDictionary(defaultLocale)).emails;
+    const { error } = await getResend().emails.send({
+      from: fromAddress(),
+      to: recipients,
+      subject: t.subjectNewClinic,
+      html: newClinicAdminEmailHtml({
+        locale: defaultLocale,
+        t,
+        clinicName: args.clinicName,
+        clinicEmail: args.clinicEmail,
+        location: `${args.city}, ${args.countryCode}`,
+        planLabel: args.planLabel,
+        documentCount: args.documentCount,
+        link: `${appUrl()}/${defaultLocale}/admin/clinics/${args.dentistId}`,
+      }),
+    });
+    if (error) {
+      console.error("Resend error for new-clinic admin alert:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Failed to send new-clinic admin alert:", err);
     return false;
   }
 }

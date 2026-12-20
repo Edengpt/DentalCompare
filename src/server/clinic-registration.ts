@@ -23,6 +23,7 @@ import { providerForCountry } from "@/lib/subscription";
 import { foundingSlotsLeft } from "@/server/founding";
 import { requiredDocKinds, missingDocKinds, isClinicDocumentBlobUrl } from "@/lib/clinic-documents";
 import { isOwnBlobUrl } from "@/lib/blob-store";
+import { sendNewClinicAdminEmail } from "@/server/subscription-notifications";
 import {
   clinicRegistrationSchema,
   readRegistrationFields,
@@ -154,7 +155,7 @@ export async function registerClinic(formData: FormData): Promise<RegisterClinic
 
   // Both writes must succeed or fail together: an orphaned Dentist with no
   // subscription would prevent the clinic from ever re-registering.
-  await db.$transaction(async (tx) => {
+  const dentistId = await db.$transaction(async (tx) => {
     const dentist = await tx.dentist.create({
       data: {
         clinicName,
@@ -217,6 +218,19 @@ export async function registerClinic(formData: FormData): Promise<RegisterClinic
         contentType: d.contentType,
       })),
     });
+    return dentist.id;
+  });
+
+  // Tell the operator, so a clinic is not left waiting for someone to look. It
+  // cannot fail the registration: the clinic is already saved.
+  await sendNewClinicAdminEmail({
+    dentistId,
+    clinicName,
+    clinicEmail: email,
+    city,
+    countryCode: country.code,
+    planLabel: tier === "FREE" ? "Free" : `${tier} (${billingPlan})`,
+    documentCount: documents.length,
   });
 
   return { ok: true };
