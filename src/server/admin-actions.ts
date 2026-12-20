@@ -21,6 +21,9 @@ import {
 } from "@/server/subscription-notifications";
 import { audit } from "@/lib/audit";
 import { trialEndFrom } from "@/lib/subscription";
+import { trialStartFor } from "@/lib/launch";
+import { isPayPlusConfigured } from "@/lib/payplus";
+import { isStripeConfigured } from "@/lib/stripe";
 import { getSubscriptionPricing } from "@/lib/subscription-pricing";
 import { documentTokenExpiry, isClinicDocumentBlobUrl } from "@/lib/clinic-documents";
 
@@ -67,7 +70,14 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
       clinicName: true,
       locale: true,
       subscription: {
-        select: { id: true, setupToken: true, status: true, trialDays: true, tier: true },
+        select: {
+          id: true,
+          setupToken: true,
+          status: true,
+          trialDays: true,
+          tier: true,
+          provider: true,
+        },
       },
     },
   });
@@ -85,6 +95,10 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
   // registration: the clinic can't evaluate lead quality until it's actually
   // live in the directory, so trial days before approval would be worthless.
   const approvedAt = new Date();
+  // The trial begins at approval, or at the patient launch if that is still
+  // ahead: nothing is charged, and no trial day is spent, before patients can
+  // use the site.
+  const trialStart = trialStartFor(approvedAt);
   // The free tier has no trial and nothing to bill: it goes straight to ACTIVE
   // with no token and no period end, which the renewal cron already skips (the
   // same shape as an admin-created complimentary subscription).
@@ -115,7 +129,7 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
         ? { status: "ACTIVE" }
         : {
             status: "TRIALING",
-            trialEndsAt: trialEndFrom(approvedAt, dentist.subscription.trialDays),
+            trialEndsAt: trialEndFrom(trialStart, dentist.subscription.trialDays),
           },
     }),
   ]);
@@ -132,9 +146,15 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
   };
   if (isFree) {
     await sendFreeClinicLiveEmail(approvalEmail);
-  } else {
+  } else if (
+    dentist.subscription.provider === "STRIPE" ? isStripeConfigured() : isPayPlusConfigured()
+  ) {
     await sendPaymentSetupEmail({ ...approvalEmail, setupToken: dentist.subscription.setupToken });
   }
+  // else: the clinic's payment provider is not connected yet, so the "set up
+  // your payment" email would send it to a page that cannot take payment. The
+  // approval itself has already happened; the email goes out for clinics
+  // approved once a provider is live.
 
   await audit({
     actor: admin.email,
@@ -146,7 +166,7 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
       tier: dentist.subscription.tier,
       trialEndsAt: isFree
         ? null
-        : trialEndFrom(approvedAt, dentist.subscription.trialDays).toISOString(),
+        : trialEndFrom(trialStart, dentist.subscription.trialDays).toISOString(),
     },
   });
 

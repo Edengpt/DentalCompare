@@ -2,9 +2,14 @@ import { toMajor, toMinor } from "./money";
 import { addMonths } from "./subscription";
 
 /**
- * The founding offer: the first FOUNDING_SLOTS clinics on a paid plan pay a
- * third less for their first FOUNDING_MONTHS of billing, then move to the list
- * price automatically, with a notice FOUNDING_NOTICE_DAYS beforehand.
+ * The founding offer: the first FOUNDING_SLOTS clinics on a paid plan (at most
+ * FOUNDING_PER_COUNTRY from any one country) pay FOUNDING_DISCOUNT_PERCENT less
+ * for their first FOUNDING_MONTHS of billing, then move to the list price
+ * automatically, with a notice FOUNDING_NOTICE_DAYS beforehand.
+ *
+ * The list price is a price lock: it is snapshotted as `regularPriceMinor` at
+ * registration, so the second year is billed at the price the clinic saw when it
+ * joined, not at whatever the list price has become by then.
  *
  * It exists because the first clinics join an empty marketplace. A price that
  * rewards going first, with a visible countdown of places, gives them a reason
@@ -14,13 +19,16 @@ import { addMonths } from "./subscription";
  * src/server/founding.ts.
  */
 export const FOUNDING_SLOTS = 50;
+/** No single country takes more than this many of the founding places. */
+export const FOUNDING_PER_COUNTRY = 10;
+export const FOUNDING_DISCOUNT_PERCENT = 35;
 export const FOUNDING_MONTHS = 12;
 export const FOUNDING_NOTICE_DAYS = 30;
 
-/** A third off, rounded to a whole unit of the currency: ₪299 → ₪199, $79 → $53. */
+/** 35% off, rounded to a whole unit of the currency: ₪289 → ₪188, $79 → $51. */
 export function foundingPriceMinor(regularMinor: number, currency: string): number {
   const major = toMajor(regularMinor, currency);
-  return toMinor(Math.round((major * 2) / 3), currency);
+  return toMinor(Math.round((major * (100 - FOUNDING_DISCOUNT_PERCENT)) / 100), currency);
 }
 
 /** Twelve months of discounted billing, counted from the first real charge. */

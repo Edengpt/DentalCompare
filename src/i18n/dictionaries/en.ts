@@ -960,15 +960,16 @@ const en: typeof he = {
     pendingFixIntro:
       "Almost there. To be listed, replace the document marked below — there is no need to fill in the form again.",
     pendingFixByEmail: "The link to upload it was sent to you by email.",
-    pendingStepLiveNote: "Your {trialDays}-day free trial starts on the day you are approved.",
+    pendingStepLiveNote:
+      "Your {trialDays}-day free trial starts once you are approved and the site opens to patients.",
     pendingEmail:
       "We'll email {email} as soon as we're done. If a document is missing or a photo is unreadable, we'll send a link to upload it again — no need to fill in the form afresh.",
     terms: [
-      "The clinic chooses a subscription plan for appearing in the DentalCompare directory and receiving patient enquiries: Basic at {basicMonthly} per month or {basicYearly} per year, or Pro at {proMonthly} per month or {proYearly} per year. The plans differ only in the number of requests a month; neither changes a clinic's position in search results.",
+      "Registering as a founding clinic sets up the clinic's profile. The planned subscription plans are: Basic at {basicMonthly} per month or {basicYearly} per year, or Pro at {proMonthly} per month or {proYearly} per year. The plans differ in the number of requests a month and in extra profile features; neither changes a clinic's position in search results. These are planned prices, not a binding commercial contract: the commercial terms and billing take effect once DentalCompare's legal and payment setup is live.",
       "Free plan: the clinic appears in the directory and receives up to {freeCap} requests a month, with no charge and no payment method. Once a month's requests are used, the clinic is not shown to patients until the next month begins. The clinic may upgrade to a paid subscription at any time.",
-      "Founding offer: a clinic that took a founding place on a paid plan pays a third less than the list price for the 12 months beginning with its first charge. After that the subscription continues at the list price, with an email notice about 30 days in advance.",
-      "The clinic receives a free {trialDays}-day trial, beginning when the DentalCompare team approves it. During that period the clinic appears in the directory and receives enquiries at no charge, however many arrive.",
-      "A payment method is stored at registration, and the first charge is taken automatically when the {trialDays}-day trial ends. An email notice is sent before that first charge.",
+      "Founding offer: the first 50 founding clinics approved (up to 10 per country) that choose a paid plan pay 35% less than the list price for their first 12 months of billing. The list price is locked for the second year: it is the price shown when the clinic registered. A notice is emailed about 30 days before the discount ends.",
+      "The clinic receives a free {trialDays}-day trial, beginning when the DentalCompare team approves it, or when the site opens to patients if that is later. During that period the clinic appears in the directory and receives enquiries at no charge, however many arrive.",
+      "Nothing is charged before the trial ends. The clinic is asked to add a payment method before then; if it does not, it continues on the free plan. An email notice is sent before any first charge.",
       "The subscription can be cancelled at any point during the trial, in which case nothing is charged.",
       "The subscription renews automatically at the end of each period using the stored payment method, until the clinic cancels.",
       "The subscription can be cancelled at any time; cancellation takes effect at the end of the period already paid for. No pro-rata refund is given.",
@@ -1040,7 +1041,16 @@ const en: typeof he = {
     planCapLine: "Up to {cap} requests a month",
     planFoundingBadge: "Founding price for 12 months",
     foundingBanner:
-      "Founding offer: the first clinics to choose a paid plan pay a third less for their first 12 months. {left} places left.",
+      "Founding offer: 35% off your first 12 months, and your regular price is locked for year two. Limited to the first 50 founding clinics approved (up to 10 per country). {left} places left.",
+    foundingQuota:
+      "The offer is limited to the first 50 founding clinics approved (up to 10 leading clinics per country).",
+    foundingCta: "Claim Founding Clinic Spot – Free Until Launch",
+    foundingCtaNote:
+      "Set up your profile in 3 minutes. No credit card. The free trial ({days} days) and the founding discount start only after your clinic is approved and the site opens to patients.",
+    regPreLaunchNote:
+      "This is founding-clinic registration and initial profile setup. The prices below are the planned list prices. Commercial terms and billing take effect only once our legal and payment setup is live; nothing is charged before then, and you will be asked to confirm before any billing starts.",
+    planProPerks: ["Verified Clinic badge on your profile and quotes", "Before/after case gallery and an intro video on your profile", "Monthly demand insights: top requested treatments and source countries"],
+    planPerksSoon: "Coming after launch",
     pendingStepLiveNoteFree:
       "On the free plan your clinic appears in the directory as soon as it's approved.",
     dashNoClinicTitle: "No clinic found for this account",
@@ -1470,7 +1480,7 @@ const en: typeof he = {
     rowListed: "Listed in the clinic directory",
     rowPosition: "Position in results is the same on every plan",
     priceNote:
-      "A plan is billed at the price shown when you join, in the currency you'll be charged in.",
+      "Prices shown are the planned list prices, in the currency you'll be charged in. Commercial terms and billing take effect once our legal and payment setup is live; nothing is charged before then.",
     faqHeading: "Frequently asked questions",
     faqTrialQ: "How does the free trial work?",
     faqTrialA:
@@ -1483,7 +1493,7 @@ const en: typeof he = {
       "A request is a patient who chose your clinic and sent you their treatment plan and x-ray to get a written quote.",
     faqFoundingQ: "What is the founding price?",
     faqFoundingA:
-      "The first clinics on a paid plan pay a third less for their first 12 months, then move to the full price automatically, with 30 days' notice.",
+      "The first 50 founding clinics approved (up to 10 per country) on a paid plan pay 35% less for their first 12 months, with the regular price locked for the second year. Nothing is charged before the site opens to patients.",
     refundsLink: "Cancellation and refund policy",
     finalTitle: "Ready to start?",
     finalBody:

@@ -57,6 +57,12 @@ export default async function ClinicJoinPage({
             <p className="text-muted-foreground mt-2 max-w-2xl text-sm text-pretty sm:mt-4 sm:text-lg">
               {t.clinics.joinSubtitle}
             </p>
+            <p className="text-foreground mt-3 max-w-2xl text-sm font-medium">
+              {format(t.clinics.foundingCtaNote, { days: pricing.STRIPE.trialDays })}
+            </p>
+            <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
+              {t.clinics.foundingQuota}
+            </p>
           </div>
         </section>
 
