@@ -10,7 +10,7 @@ describe.skipIf(!hasDb)("SubscriptionPricing seed rows", () => {
   }, 60_000);
 
   // The 2026-12-20 prices: Basic and Pro sold monthly or yearly, a year
-  // costing ten months, and a 100-day trial on every row.
+  // costing ten months, and a 30-day trial on every row.
   it.each([
     ["PAYPLUS", "BASIC", "ILS", 28900, 10],
     ["PAYPLUS", "PRO", "ILS", 46900, 30],
@@ -25,7 +25,7 @@ describe.skipIf(!hasDb)("SubscriptionPricing seed rows", () => {
       expect(row.currency).toBe(currency);
       expect(row.monthlyPriceMinor).toBe(monthly);
       expect(row.yearlyPriceMinor).toBe(monthly * 10);
-      expect(row.trialDays).toBe(100);
+      expect(row.trialDays).toBe(30);
       expect(row.monthlyRequestCap).toBe(cap);
     },
   );
