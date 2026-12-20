@@ -29,10 +29,9 @@ async function save(
 }
 
 /**
- * Pre-launch mode. On: patients cannot send requests, and a clinic approved from
- * now on is armed (listed, trial not started). Off: the site is open, and every
- * armed trial starts today — a clinic gets its full trial days from the launch,
- * not from an approval that happened to a closed site.
+ * Pre-launch mode. On: patients cannot send requests. Off: the site is open.
+ * A clinic's trial runs from its approval either way; turning this off also
+ * starts any trial that was left waiting with no end date (older approvals).
  */
 export async function setPreLaunchMode(on: boolean): Promise<SystemActionResult> {
   const e = (await getDictionary(await getRequestLocale())).errors;

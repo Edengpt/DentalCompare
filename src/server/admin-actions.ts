@@ -21,7 +21,6 @@ import {
 } from "@/server/subscription-notifications";
 import { audit } from "@/lib/audit";
 import { trialEndFrom } from "@/lib/subscription";
-import { trialStartFor } from "@/lib/launch";
 import { getSystemSettings } from "@/lib/system-settings";
 import { isPayPlusConfigured } from "@/lib/payplus";
 import { getSubscriptionPricing } from "@/lib/subscription-pricing";
@@ -95,15 +94,9 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
   // registration: the clinic can't evaluate lead quality until it's actually
   // live in the directory, so trial days before approval would be worthless.
   const approvedAt = new Date();
-  // The trial begins at approval, or at the patient launch if that is still
-  // ahead: nothing is charged, and no trial day is spent, before patients can
-  // use the site.
-  const trialStart = trialStartFor(approvedAt);
-  // While the site is closed to patients (pre-launch mode) the trial is armed, not
-  // started: the clinic is approved and listed, but trialEndsAt stays empty until
-  // an admin turns pre-launch off (see setPreLaunchMode).
+  // The trial runs from the day of approval, whatever else is going on: that is
+  // the date the clinic is told, and the one an admin can count from.
   const settings = await getSystemSettings();
-  const armTrial = settings.preLaunchMode;
   // The free tier has no trial and nothing to bill: it goes straight to ACTIVE
   // with no token and no period end, which the renewal cron already skips (the
   // same shape as an admin-created complimentary subscription).
@@ -134,7 +127,7 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
         ? { status: "ACTIVE" }
         : {
             status: "TRIALING",
-            trialEndsAt: armTrial ? null : trialEndFrom(trialStart, dentist.subscription.trialDays),
+            trialEndsAt: trialEndFrom(approvedAt, dentist.subscription.trialDays),
           },
     }),
   ]);
@@ -171,11 +164,9 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
     metadata: {
       clinicName: dentist.clinicName,
       tier: dentist.subscription.tier,
-      trialEndsAt:
-        isFree || armTrial
-          ? null
-          : trialEndFrom(trialStart, dentist.subscription.trialDays).toISOString(),
-      armedForLaunch: armTrial && !isFree,
+      trialEndsAt: isFree
+        ? null
+        : trialEndFrom(approvedAt, dentist.subscription.trialDays).toISOString(),
     },
   });
 

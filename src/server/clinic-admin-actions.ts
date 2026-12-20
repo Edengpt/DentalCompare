@@ -6,9 +6,11 @@ import { requireAdmin } from "@/server/admin";
 import { audit } from "@/lib/audit";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getRequestLocale } from "@/i18n/request-locale";
+import { del } from "@vercel/blob";
+import { quoteAttachmentDir } from "@/lib/quote-attachments";
+import { blobUrlsUnder } from "@/server/blob-sweep";
 import { currentYearMonth } from "@/lib/date";
 import { getSubscriptionPricing } from "@/lib/subscription-pricing";
-import { getSystemSettings } from "@/lib/system-settings";
 import { foundingPriceMinor } from "@/lib/founding";
 import { trialEndFrom } from "@/lib/subscription";
 import { fallBackToFree } from "@/server/subscriptions";
@@ -18,7 +20,7 @@ import {
   foundingOff,
   foundingOn,
   isOverridableTier,
-  isTrialExtension,
+  adjustedTrialDays,
 } from "@/lib/admin-clinic-rules";
 
 export type ClinicActionResult = { ok: true } | { ok: false; error: string };
@@ -169,7 +171,6 @@ export async function overrideClinicPlan(dentistId: string, tier: string): Promi
     const { row, list } = await listPrice(sub, tier);
     const founding = sub.isFounding && sub.regularPriceMinor !== null;
     const wasFree = sub.tier === "FREE";
-    const settings = await getSystemSettings();
     await db.clinicSubscription.update({
       where: { id: sub.id },
       data: {
@@ -177,12 +178,11 @@ export async function overrideClinicPlan(dentistId: string, tier: string): Promi
         monthlyRequestCap: row.monthlyRequestCap,
         priceMinor: founding ? foundingPriceMinor(list, sub.currency) : list,
         regularPriceMinor: founding ? list : null,
-        // A clinic coming up from Free has no trial running: it gets one, armed
-        // when the site is still closed to patients.
+        // A clinic coming up from Free has no trial running: it gets one, from today.
         ...(wasFree
           ? {
               status: "TRIALING" as const,
-              trialEndsAt: settings.preLaunchMode ? null : trialEndFrom(new Date(), sub.trialDays),
+              trialEndsAt: trialEndFrom(new Date(), sub.trialDays),
               trialEndedUnbilledAt: null,
             }
           : {}),
@@ -199,12 +199,21 @@ export async function overrideClinicPlan(dentistId: string, tier: string): Promi
   return done(dentistId);
 }
 
-/** Add 14 or 30 days to a clinic's free trial, restarting a lapsed one from today. */
-export async function extendClinicTrial(dentistId: string, days: number): Promise<ClinicActionResult> {
+/**
+ * Add (positive) or remove (negative) days of a clinic's free period. The total
+ * stays between 0 and 360. A running trial keeps its start and moves its end by
+ * the same number of days, so removing days can end it today; one that has
+ * already lapsed can only be given days, and gets them counted from today.
+ */
+export async function adjustClinicTrialDays(
+  dentistId: string,
+  delta: number,
+): Promise<ClinicActionResult> {
   const { e, admin, dentist } = await load(dentistId);
-  if (!isTrialExtension(days)) return { ok: false, error: e.adminInvalidInput };
   const sub = dentist?.subscription;
   if (!dentist || !sub) return { ok: false, error: e.clinicNoSubscription };
+  const total = adjustedTrialDays(sub.trialDays, delta);
+  if (total === null) return { ok: false, error: e.adminTrialDaysRange };
   if (sub.status === "PENDING") return { ok: false, error: e.adminNotApprovedYet };
   if (sub.tier === "FREE") return { ok: false, error: e.adminNeedsPaidPlan };
   // A clinic with a saved card is a paying customer, not a trial.
@@ -212,18 +221,25 @@ export async function extendClinicTrial(dentistId: string, days: number): Promis
     return { ok: false, error: e.adminClinicAlreadyBilling };
   }
 
+  const now = new Date();
+  const running = sub.status === "TRIALING" && sub.trialEndsAt && sub.trialEndsAt.getTime() > now.getTime();
   if (sub.status === "TRIALING" && sub.trialEndsAt === null) {
-    // Armed and waiting for launch: the trial has no end date yet, so it gets longer.
+    // A trial with no end date yet (from before approval started the clock).
+    await db.clinicSubscription.update({ where: { id: sub.id }, data: { trialDays: total } });
+  } else if (running) {
+    const end = new Date(sub.trialEndsAt!.getTime() + delta * 24 * 60 * 60 * 1000);
     await db.clinicSubscription.update({
       where: { id: sub.id },
-      data: { trialDays: sub.trialDays + days },
+      data: { trialDays: total, trialEndsAt: end },
     });
   } else {
+    if (delta < 0) return { ok: false, error: e.adminTrialDaysRange };
     await db.clinicSubscription.update({
       where: { id: sub.id },
       data: {
+        trialDays: total,
         status: "TRIALING",
-        trialEndsAt: extendedTrialEnd(new Date(), sub.trialEndsAt, days),
+        trialEndsAt: extendedTrialEnd(now, sub.trialEndsAt, delta),
         trialEndedUnbilledAt: null,
         canceledAt: null,
       },
@@ -231,12 +247,83 @@ export async function extendClinicTrial(dentistId: string, days: number): Promis
   }
   await audit({
     actor: admin.email,
-    action: "clinic.extend_trial",
+    action: "clinic.adjust_trial_days",
     entity: "ClinicSubscription",
     entityId: sub.id,
-    metadata: { dentistId, days },
+    metadata: { dentistId, delta, from: sub.trialDays, to: total },
   });
   return done(dentistId);
+}
+
+/**
+ * Permanently delete a clinic and everything that hangs off it.
+ *
+ * The admin has to type the clinic's name, because this cannot be undone and the
+ * quotes the clinic sent to patients go with it. Its files are removed from the
+ * private store first (licences, quote documents, logo): a deleted row would
+ * leave them behind with nothing pointing at them. If any cannot be removed
+ * nothing is deleted, so a retry is safe.
+ *
+ * A clinic with a saved card is refused: with no processor connected here there
+ * is no way to stop the recurring charge, and deleting the record would hide it.
+ */
+export async function deleteClinic(dentistId: string, confirmName: string): Promise<ClinicActionResult> {
+  const { e, admin, dentist } = await load(dentistId);
+  if (!dentist) return { ok: false, error: e.clinicNotFound };
+  const detail = await db.dentist.findUnique({
+    where: { id: dentistId },
+    select: {
+      clinicName: true,
+      email: true,
+      profileImageUrl: true,
+      documents: { select: { blobUrl: true } },
+      requestDentists: {
+        select: { id: true, requestId: true, attachments: { select: { blobUrl: true } } },
+      },
+    },
+  });
+  if (!detail) return { ok: false, error: e.clinicNotFound };
+  if (typeof confirmName !== "string" || confirmName.trim() !== detail.clinicName.trim()) {
+    return { ok: false, error: e.adminDeleteNameMismatch };
+  }
+  if (dentist.subscription?.recurringToken) return { ok: false, error: e.adminDeleteBilling };
+
+  try {
+    const swept = (
+      await Promise.all(
+        detail.requestDentists.map((rd) => blobUrlsUnder(quoteAttachmentDir(rd.requestId, rd.id))),
+      )
+    ).flat();
+    const blobUrls = [
+      ...new Set([
+        ...detail.documents.map((d) => d.blobUrl),
+        ...detail.requestDentists.flatMap((rd) => rd.attachments.map((a) => a.blobUrl)),
+        ...(detail.profileImageUrl ? [detail.profileImageUrl] : []),
+        ...swept,
+      ]),
+    ];
+    for (const blobUrl of blobUrls) await del(blobUrl);
+  } catch (err) {
+    console.error(`deleteClinic: could not remove files for ${dentistId}:`, err);
+    return { ok: false, error: e.deleteFailed };
+  }
+
+  await db.dentist.delete({ where: { id: dentistId } });
+  await audit({
+    actor: admin.email,
+    action: "clinic.delete",
+    entity: "Dentist",
+    entityId: dentistId,
+    metadata: {
+      clinicName: detail.clinicName,
+      email: detail.email,
+      quotesRemoved: detail.requestDentists.length,
+    },
+  });
+  revalidatePath("/admin/clinics");
+  revalidatePath("/admin/dentists");
+  revalidatePath("/admin");
+  return { ok: true };
 }
 
 /** One-off extra requests for the current month only. */

@@ -8,12 +8,20 @@ export function isOverridableTier(value: unknown): value is OverridableTier {
   return typeof value === "string" && (OVERRIDABLE_TIERS as readonly string[]).includes(value);
 }
 
-/** The only trial extensions offered, so a typo cannot hand out a year. */
-export const TRIAL_EXTENSION_DAYS = [14, 30] as const;
-export type TrialExtensionDays = (typeof TRIAL_EXTENSION_DAYS)[number];
+/** A clinic's whole free period may be anything from none to a year (less five days). */
+export const MIN_TRIAL_DAYS = 0;
+export const MAX_TRIAL_DAYS = 360;
 
-export function isTrialExtension(value: unknown): value is TrialExtensionDays {
-  return value === 14 || value === 30;
+/**
+ * The new total after adding (positive) or removing (negative) days, or null
+ * when the change is not a whole number of days or would leave the total
+ * outside 0-360. Zero is not a change.
+ */
+export function adjustedTrialDays(current: number, delta: unknown): number | null {
+  if (typeof delta !== "number" || !Number.isInteger(delta) || delta === 0) return null;
+  if (!Number.isInteger(current)) return null;
+  const next = current + delta;
+  return next >= MIN_TRIAL_DAYS && next <= MAX_TRIAL_DAYS ? next : null;
 }
 
 /** One-off requests added by "+5 bonus". */
