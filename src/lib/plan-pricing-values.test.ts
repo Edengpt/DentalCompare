@@ -23,20 +23,20 @@ const EXPECTED = [
 ] as const;
 
 describe("seed prices", () => {
-  it.each(EXPECTED)("$provider/$tier monthly, yearly = ten months, 30-day trial", (row) => {
+  it.each(EXPECTED)("$provider/$tier monthly, yearly = ten months, 100-day trial", (row) => {
     const line = seed
       .split("\n")
       .find((l) => l.includes(`provider: "${row.provider}", tier: "${row.tier}"`));
     expect(line, "seed row exists").toBeDefined();
     expect(line).toContain(`monthlyPriceMinor: ${row.monthly}`);
     expect(line).toContain(`yearlyPriceMinor: ${row.monthly * 10}`);
-    expect(line).toContain("trialDays: 30");
+    expect(line).toContain("trialDays: 100");
   });
 
-  it("gives every seeded row a 30-day trial", () => {
+  it("gives every seeded row a 100-day trial", () => {
     const rows = seed.split("\n").filter((l) => /provider: "(PAYPLUS|STRIPE)", tier:/.test(l));
     expect(rows).toHaveLength(8);
-    for (const r of rows) expect(r).toContain("trialDays: 30");
+    for (const r of rows) expect(r).toContain("trialDays: 100");
   });
 });
 

@@ -7,7 +7,8 @@ import { useT } from "@/i18n/provider";
 import { format } from "@/i18n/format";
 import { ConfirmDialog } from "@/components/request/confirm-dialog";
 import {
-  extendClinicTrial,
+  adjustClinicTrialDays,
+  deleteClinic,
   grantBonusRequests,
   overrideClinicPlan,
   resetMonthlyRequests,
@@ -28,6 +29,7 @@ export type ClinicControlState = {
   billingPaused: boolean;
   hasSubscription: boolean;
   tier: Tier | null;
+  trialDays: number;
 };
 
 const SELECTABLE: Array<Exclude<Tier, "FEATURED">> = ["FREE", "BASIC", "PRO"];
@@ -119,6 +121,7 @@ export function ClinicControlPanel({
     BASIC: t.tierBasic,
     PRO: t.tierPro,
   };
+  const [days, setDays] = useState("14");
   const paidPlan = state.tier === "BASIC" || state.tier === "PRO";
   const sub = state.hasSubscription;
 
@@ -184,16 +187,41 @@ export function ClinicControlPanel({
       </Section>
 
       <Section title={t.ctlTrialHeading}>
-        {([14, 30] as const).map((days) => (
-          <Action
-            key={days}
-            label={days === 14 ? t.ctlTrialAdd14 : t.ctlTrialAdd30}
-            title={format(t.ctlTrialTitle, { clinic: clinicName, days })}
-            body={t.ctlTrialBody}
-            disabled={!sub || !paidPlan}
-            run={() => extendClinicTrial(dentistId, days)}
+        <p className="text-muted-foreground w-full text-sm">
+          {format(t.ctlTrialTotal, { days: state.trialDays })}
+        </p>
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-muted-foreground">{t.ctlTrialDaysLabel}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={360}
+            step={1}
+            value={days}
+            onChange={(ev) => setDays(ev.target.value)}
+            className="border-border/60 bg-background h-10 w-24 rounded-lg border px-3 text-sm"
           />
-        ))}
+        </label>
+        {([1, -1] as const).map((sign) => {
+          const n = Number(days);
+          const total = state.trialDays + sign * n;
+          const valid = Number.isInteger(n) && n > 0 && total >= 0 && total <= 360;
+          return (
+            <Action
+              key={sign}
+              label={sign === 1 ? t.ctlTrialAddBtn : t.ctlTrialRemoveBtn}
+              title={format(t.ctlTrialTitle, {
+                verb: sign === 1 ? t.ctlTrialVerbAdd : t.ctlTrialVerbRemove,
+                days: n,
+                clinic: clinicName,
+              })}
+              body={format(t.ctlTrialBody, { total })}
+              disabled={!sub || !paidPlan || !valid}
+              run={() => adjustClinicTrialDays(dentistId, sign * n)}
+            />
+          );
+        })}
       </Section>
 
       <Section title={t.ctlQuotaHeading}>
@@ -222,6 +250,65 @@ export function ClinicControlPanel({
           run={() => setBillingPaused(dentistId, !state.billingPaused)}
         />
       </Section>
+
+      <Section title={t.ctlDeleteHeading}>
+        <DeleteClinic dentistId={dentistId} clinicName={clinicName} />
+      </Section>
     </div>
+  );
+}
+
+function DeleteClinic({ dentistId, clinicName }: { dentistId: string; clinicName: string }) {
+  const t = useT().admin;
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [pending, start] = useTransition();
+  const matches = typed.trim() === clinicName.trim();
+
+  const confirm = () =>
+    start(async () => {
+      const result = await deleteClinic(dentistId, typed);
+      if (!result.ok) return void toast.error(result.error);
+      toast.success(t.ctlDone);
+      router.push("/admin/dentists");
+      router.refresh();
+    });
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setTyped("");
+          setOpen(true);
+        }}
+        className="inline-flex h-10 items-center rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
+      >
+        {t.ctlDelete}
+      </button>
+      <ConfirmDialog
+        open={open}
+        onCancel={() => setOpen(false)}
+        onConfirm={confirm}
+        pending={pending}
+        title={format(t.ctlDeleteTitle, { clinic: clinicName })}
+        confirmLabel={t.ctlDeleteConfirm}
+        tone="danger"
+        confirmDisabled={!matches}
+      >
+        <p>{t.ctlDeleteBody}</p>
+        <label className="mt-3 block text-sm">
+          <span className="text-foreground font-medium">{t.ctlDeleteTypeLabel}</span>
+          <input
+            type="text"
+            value={typed}
+            onChange={(ev) => setTyped(ev.target.value)}
+            autoComplete="off"
+            className="border-border/60 bg-background mt-1 h-10 w-full rounded-lg border px-3 text-sm"
+          />
+        </label>
+      </ConfirmDialog>
+    </>
   );
 }

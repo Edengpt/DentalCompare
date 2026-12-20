@@ -5,7 +5,7 @@ import {
   foundingOff,
   foundingOn,
   isOverridableTier,
-  isTrialExtension,
+  adjustedTrialDays,
 } from "./admin-clinic-rules";
 
 describe("admin clinic rules", () => {
@@ -16,10 +16,19 @@ describe("admin clinic rules", () => {
     for (const t of ["FREE", "BASIC", "PRO"]) expect(isOverridableTier(t)).toBe(true);
   });
 
-  it("accepts only +14 and +30 trial days", () => {
-    expect(isTrialExtension(14)).toBe(true);
-    expect(isTrialExtension(30)).toBe(true);
-    for (const n of [0, 1, 15, 365, -14, "14", null]) expect(isTrialExtension(n)).toBe(false);
+  it("keeps the free-day total between 0 and 360", () => {
+    expect(adjustedTrialDays(100, 50)).toBe(150);
+    expect(adjustedTrialDays(100, -100)).toBe(0);
+    expect(adjustedTrialDays(100, 260)).toBe(360);
+    expect(adjustedTrialDays(100, 261)).toBeNull();
+    expect(adjustedTrialDays(100, -101)).toBeNull();
+    expect(adjustedTrialDays(0, -1)).toBeNull();
+  });
+
+  it("rejects a zero, fractional or non-numeric change", () => {
+    for (const d of [0, 1.5, NaN, Infinity, "10", null, undefined]) {
+      expect(adjustedTrialDays(100, d)).toBeNull();
+    }
   });
 
   it("extends from the later of now and the current end", () => {

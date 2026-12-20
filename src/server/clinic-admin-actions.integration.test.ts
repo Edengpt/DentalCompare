@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
 import { randomUUID } from "node:crypto";
 import type { db as Db } from "@/lib/db";
 
+const { blobDel } = vi.hoisted(() => ({ blobDel: vi.fn(async () => undefined) }));
+vi.mock("@vercel/blob", () => ({ del: blobDel }));
+vi.mock("@/server/blob-sweep", () => ({ blobUrlsUnder: vi.fn(async () => []) }));
 vi.mock("@/server/admin", () => ({
   requireAdmin: vi.fn(async () => ({ id: "u1", email: "admin@example.com" })),
 }));
@@ -59,6 +62,7 @@ describe.skipIf(!hasDb)("admin per-clinic controls (real DB)", () => {
     system = await import("@/server/system-actions");
   }, T);
   afterEach(async () => {
+    blobDel.mockClear();
     for (const id of created) await db.dentist.delete({ where: { id } }).catch(() => {});
     created.length = 0;
     await db.systemSetting.update({
@@ -82,21 +86,54 @@ describe.skipIf(!hasDb)("admin per-clinic controls (real DB)", () => {
     expect(sub?.tier).toBe("PRO");
   }, T);
 
-  it("extends a trial by exactly 14 days and rejects other amounts", async () => {
+  it("adds and removes free days, keeping the total between 0 and 360", async () => {
     const end = new Date(Date.now() + 5 * 86400000);
-    const { d } = await seed({ trialEndsAt: end });
-    expect((await actions.extendClinicTrial(d.id, 7)).ok).toBe(false);
-    expect((await actions.extendClinicTrial(d.id, 14)).ok).toBe(true);
-    const sub = await db.clinicSubscription.findUnique({ where: { dentistId: d.id } });
+    const { d } = await seed({ trialEndsAt: end }); // trialDays 30
+    expect((await actions.adjustClinicTrialDays(d.id, 0)).ok).toBe(false);
+    expect((await actions.adjustClinicTrialDays(d.id, 331)).ok).toBe(false); // 361
+    expect((await actions.adjustClinicTrialDays(d.id, -31)).ok).toBe(false); // -1
+    expect((await actions.adjustClinicTrialDays(d.id, 14)).ok).toBe(true);
+    let sub = await db.clinicSubscription.findUnique({ where: { dentistId: d.id } });
+    expect(sub!.trialDays).toBe(44);
     expect(sub!.trialEndsAt!.getTime() - end.getTime()).toBe(14 * 86400000);
+    expect((await actions.adjustClinicTrialDays(d.id, -44)).ok).toBe(true);
+    sub = await db.clinicSubscription.findUnique({ where: { dentistId: d.id } });
+    expect(sub!.trialDays).toBe(0);
+    expect(sub!.trialEndsAt!.getTime()).toBe(end.getTime() - 30 * 86400000);
   }, T);
 
-  it("extending an armed trial lengthens it instead of starting it", async () => {
-    const { d } = await seed({ trialEndsAt: null });
-    expect((await actions.extendClinicTrial(d.id, 30)).ok).toBe(true);
+  it("gives a lapsed trial days from today, and cannot remove from it", async () => {
+    const { d } = await seed({ trialEndsAt: new Date(Date.now() - 3 * 86400000) });
+    expect((await actions.adjustClinicTrialDays(d.id, -5)).ok).toBe(false);
+    expect((await actions.adjustClinicTrialDays(d.id, 10)).ok).toBe(true);
     const sub = await db.clinicSubscription.findUnique({ where: { dentistId: d.id } });
-    expect(sub?.trialEndsAt).toBeNull();
-    expect(sub?.trialDays).toBe(60);
+    expect(sub!.trialEndsAt!.getTime()).toBeGreaterThan(Date.now() + 9 * 86400000);
+    expect(sub!.status).toBe("TRIALING");
+  }, T);
+
+  it("deletes a clinic only when its exact name is typed, and takes its data with it", async () => {
+    const { d, sub } = await seed();
+    expect((await actions.deleteClinic(d.id, "wrong")).ok).toBe(false);
+    expect(await db.dentist.findUnique({ where: { id: d.id } })).not.toBeNull();
+    expect((await actions.deleteClinic(d.id, d.clinicName)).ok).toBe(true);
+    expect(await db.dentist.findUnique({ where: { id: d.id } })).toBeNull();
+    expect(await db.clinicSubscription.findUnique({ where: { id: sub.id } })).toBeNull();
+    expect(blobDel).not.toHaveBeenCalled(); // seeded clinic had no files
+  }, T);
+
+  it("removes a clinic's files from storage when it is deleted", async () => {
+    const { d } = await seed();
+    await db.clinicDocument.create({
+      data: { dentistId: d.id, kind: "Licence", blobUrl: "https://x.blob.vercel-storage.com/c/a.pdf", contentType: "application/pdf" },
+    });
+    expect((await actions.deleteClinic(d.id, d.clinicName)).ok).toBe(true);
+    expect(blobDel).toHaveBeenCalledWith("https://x.blob.vercel-storage.com/c/a.pdf");
+  }, T);
+
+  it("refuses to delete a clinic that has a saved card", async () => {
+    const { d } = await seed({ token: "tok_9" });
+    expect((await actions.deleteClinic(d.id, d.clinicName)).ok).toBe(false);
+    expect(await db.dentist.findUnique({ where: { id: d.id } })).not.toBeNull();
   }, T);
 
   it("adds a +5 bonus and resets the monthly counter", async () => {

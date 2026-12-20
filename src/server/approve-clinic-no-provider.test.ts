@@ -127,13 +127,17 @@ describe("approveClinic with no payment provider connected", () => {
     expect(mail.setup).not.toHaveBeenCalled();
   });
 
-  it("arms the trial instead of starting it while the site is in pre-launch mode", async () => {
+  it("runs the trial from the approval date even while the site is in pre-launch mode", async () => {
     settingsRow.current = { preLaunchMode: true, billingLive: false, foundingCap: 50, foundingPaused: false };
+    process.env.PATIENT_LAUNCH_AT = new Date(Date.now() + 90 * DAY).toISOString();
     dentistRow.current = clinic("BASIC");
     const { approveClinic } = await import("./admin-actions");
+    const before = Date.now();
     expect(await approveClinic("d1")).toEqual({ ok: true });
     expect(subData().status).toBe("TRIALING");
-    expect(subData().trialEndsAt).toBeNull();
+    const ends = new Date(subData().trialEndsAt!).getTime();
+    expect(ends - before).toBeGreaterThanOrEqual(30 * DAY - 5000);
+    expect(ends - before).toBeLessThanOrEqual(30 * DAY + 5000);
   });
 
   it("sends it once the clinic's provider is connected and billing is live", async () => {
@@ -160,14 +164,5 @@ describe("approveClinic with no payment provider connected", () => {
     const { approveClinic } = await import("./admin-actions");
     expect(await approveClinic("d1")).toEqual({ ok: true });
     expect(subData()).toEqual({ status: "ACTIVE" });
-  });
-
-  it("starts the trial at the launch when the launch is still ahead", async () => {
-    const launch = new Date(Date.now() + 40 * DAY);
-    process.env.PATIENT_LAUNCH_AT = launch.toISOString();
-    dentistRow.current = clinic("BASIC");
-    const { approveClinic } = await import("./admin-actions");
-    expect(await approveClinic("d1")).toEqual({ ok: true });
-    expect(new Date(subData().trialEndsAt!).getTime()).toBe(launch.getTime() + 30 * DAY);
   });
 });

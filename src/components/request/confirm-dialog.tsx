@@ -19,6 +19,7 @@ export function ConfirmDialog({
   confirmLabel,
   tone = "primary",
   irreversible = true,
+  confirmDisabled = false,
 }: {
   open: boolean;
   onCancel: () => void;
@@ -33,6 +34,8 @@ export function ConfirmDialog({
    */
   tone?: "primary" | "quiet" | "approve" | "danger";
   irreversible?: boolean;
+  /** Holds the confirm button until something else (a typed name) is right. */
+  confirmDisabled?: boolean;
 }) {
   const t = useT().requestDetail;
   return (
@@ -70,7 +73,7 @@ export function ConfirmDialog({
             </AlertDialog.Close>
             <button
               type="button"
-              disabled={pending}
+              disabled={pending || confirmDisabled}
               onClick={onConfirm}
               className={cn(
                 "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold disabled:opacity-70",

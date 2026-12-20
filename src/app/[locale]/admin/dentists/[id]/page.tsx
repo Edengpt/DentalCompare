@@ -41,6 +41,7 @@ export default async function AdminClinicControlsPage({
           billingPaused: true,
           trialEndsAt: true,
           monthlyRequestCap: true,
+          trialDays: true,
         },
       },
       monthlyRequestUsage: {
@@ -128,6 +129,7 @@ export default async function AdminClinicControlsPage({
           billingPaused: sub?.billingPaused ?? false,
           hasSubscription: sub !== null,
           tier: sub?.tier ?? null,
+          trialDays: sub?.trialDays ?? 0,
         }}
       />
     </div>
