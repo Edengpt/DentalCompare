@@ -152,47 +152,11 @@ describe("billingBlocker", () => {
 });
 
 describe("hasCompletedPaymentSetup", () => {
-  it("is true for STRIPE once stripeSubscriptionId is set", () => {
-    expect(
-      hasCompletedPaymentSetup({
-        provider: "STRIPE",
-        recurringToken: null,
-        stripeSubscriptionId: "sub_123",
-      }),
-    ).toBe(true);
+  it("is true once recurringToken is set", () => {
+    expect(hasCompletedPaymentSetup({ recurringToken: "rtok_1" })).toBe(true);
   });
 
-  it("is false for STRIPE with no stripeSubscriptionId, even if recurringToken is set", () => {
-    // recurringToken is always null for STRIPE rows in practice, but a STRIPE
-    // row must never be considered "set up" via the PayPlus field.
-    expect(
-      hasCompletedPaymentSetup({
-        provider: "STRIPE",
-        recurringToken: "rtok_1",
-        stripeSubscriptionId: null,
-      }),
-    ).toBe(false);
-  });
-
-  it("is true for PAYPLUS once recurringToken is set", () => {
-    expect(
-      hasCompletedPaymentSetup({
-        provider: "PAYPLUS",
-        recurringToken: "rtok_1",
-        stripeSubscriptionId: null,
-      }),
-    ).toBe(true);
-  });
-
-  it("is false for PAYPLUS with no recurringToken, even if stripeSubscriptionId is set", () => {
-    // stripeSubscriptionId is always null for PAYPLUS rows in practice, but a
-    // PAYPLUS row must never be considered "set up" via the Stripe field.
-    expect(
-      hasCompletedPaymentSetup({
-        provider: "PAYPLUS",
-        recurringToken: null,
-        stripeSubscriptionId: "sub_123",
-      }),
-    ).toBe(false);
+  it("is false while there is no recurringToken", () => {
+    expect(hasCompletedPaymentSetup({ recurringToken: null })).toBe(false);
   });
 });

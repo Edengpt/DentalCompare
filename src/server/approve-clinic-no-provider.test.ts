@@ -53,8 +53,6 @@ const PROVIDER_ENV = [
   "PAYPLUS_SECRET_KEY",
   "PAYPLUS_PAYMENT_PAGE_UID",
   "PAYPLUS_WEBHOOK_SECRET",
-  "STRIPE_SECRET_KEY",
-  "STRIPE_WEBHOOK_SECRET",
   "TRANZILA_TERMINAL",
   "RESEND_API_KEY",
   "PAYPLUS_API_BASE",
@@ -62,7 +60,7 @@ const PROVIDER_ENV = [
 ];
 const saved: Record<string, string | undefined> = {};
 
-function clinic(tier: "FREE" | "BASIC" | "PRO", provider: "PAYPLUS" | "STRIPE" = "STRIPE") {
+function clinic(tier: "FREE" | "BASIC" | "PRO", provider: "PAYPLUS" | "STRIPE" = "PAYPLUS") {
   return {
     id: "d1",
     email: "clinic@example.com",
@@ -111,7 +109,7 @@ describe("approveClinic with no payment provider connected", () => {
   });
 
   it("does not send the payment-setup email while no provider is connected", async () => {
-    dentistRow.current = clinic("BASIC", "STRIPE");
+    dentistRow.current = clinic("BASIC", "PAYPLUS");
     const { approveClinic } = await import("./admin-actions");
     expect(await approveClinic("d1")).toEqual({ ok: true });
     expect(mail.setup).not.toHaveBeenCalled();
@@ -123,7 +121,7 @@ describe("approveClinic with no payment provider connected", () => {
     process.env.PAYPLUS_SECRET_KEY = "s";
     process.env.PAYPLUS_PAYMENT_PAGE_UID = "uid";
     process.env.PAYPLUS_API_BASE = "https://restapidev.payplus.co.il/api/v1.0";
-    dentistRow.current = clinic("BASIC", "STRIPE");
+    dentistRow.current = clinic("BASIC", "PAYPLUS");
     const { approveClinic } = await import("./admin-actions");
     expect(await approveClinic("d1")).toEqual({ ok: true });
     expect(mail.setup).not.toHaveBeenCalled();
@@ -140,9 +138,11 @@ describe("approveClinic with no payment provider connected", () => {
 
   it("sends it once the clinic's provider is connected and billing is live", async () => {
     settingsRow.current = { preLaunchMode: false, billingLive: true, foundingCap: 50, foundingPaused: false };
-    process.env.STRIPE_SECRET_KEY = "sk_test_x";
-    process.env.STRIPE_WEBHOOK_SECRET = "whsec_x";
-    dentistRow.current = clinic("BASIC", "STRIPE");
+    process.env.PAYPLUS_API_KEY = "k";
+    process.env.PAYPLUS_SECRET_KEY = "s";
+    process.env.PAYPLUS_PAYMENT_PAGE_UID = "uid";
+    process.env.PAYPLUS_API_BASE = "https://restapidev.payplus.co.il/api/v1.0";
+    dentistRow.current = clinic("BASIC", "PAYPLUS");
     const { approveClinic } = await import("./admin-actions");
     expect(await approveClinic("d1")).toEqual({ ok: true });
     expect(mail.setup).toHaveBeenCalledTimes(1);

@@ -43,7 +43,7 @@ export function PricingSettingsForm({ rows }: { rows: PricingRow[] }) {
           if (providerRows.length === 0) return null;
 
           const providerLabel =
-            provider === "PAYPLUS" ? t.admin.pricingProviderPayPlus : t.admin.pricingProviderStripe;
+            provider === "PAYPLUS" ? t.admin.pricingProviderPayPlus : t.admin.pricingProviderInternational;
 
           return (
             <div key={provider}>

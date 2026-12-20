@@ -482,7 +482,7 @@ model ClinicSubscription {
   currency                String
   // Which payment provider this clinic is billed through, decided once at
   // registration from Dentist.countryCode (IL -> PAYPLUS, else STRIPE) and
-  // never re-derived. PayPlus's cron-driven renewal engine and Stripe's own
+  // never re-derived. PayPlus's cron-driven renewal engine and the (not yet connected) international processor's own
   // webhook-driven one are completely separate — this field is how every
   // query and cron tells them apart.
   //
@@ -533,7 +533,8 @@ model ClinicSubscription {
   recurringToken          String? // PayPlus stored-card token uid (set after first paid charge)
   payplusCustomerUid      String?
   pageRequestUid          String? // PayPlus page_request_uid of the setup charge, for return-page verification
-  // Stripe's own identifiers for this subscription. Set once, from the first
+  // UNUSED since 2026-12-20: Stripe's identifiers, kept so no production migration
+  // is needed. Originally set once, from the first
   // webhook event (checkout.session.completed) that confirms Checkout finished.
   stripeCustomerId        String?
   stripeSubscriptionId    String?              @unique
@@ -567,7 +568,7 @@ model ClinicSubscription {
   // payment page. Approval, trials and plan overrides all still work.
   billingPaused           Boolean              @default(false)
   regularPriceMinor       Int?
-  // Set at the first paid charge (PayPlus) or when Stripe confirms the
+  // Set at the first paid charge (PayPlus) or when the processor confirms the
   // subscription: 12 months of discounted billing from there.
   foundingEndsAt          DateTime?
   // The "your price is going up" notice, sent once ~30 days before foundingEndsAt.

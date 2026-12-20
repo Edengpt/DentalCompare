@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Which market a clinic is in, decided once from its country: PayPlus for
- * Israel, Stripe everywhere else. Shared by registration (which records it) and the
+ * Israel, the international (USD) price list everywhere else. Shared by registration (which records it) and the
  * join page (which has to show the price in the currency that will be charged).
  */
 export function providerForCountry(countryCode: string): "PAYPLUS" | "STRIPE" {
@@ -167,18 +167,11 @@ export function billingBlocker(args: {
 /**
  * Has this clinic actually completed payment setup with its provider — as
  * opposed to merely being approved (which sets TRIALING before any payment
- * attempt exists)? Unlike status, this is unambiguous for both providers:
- * PayPlus only ever stores a recurringToken after a real completed charge;
- * Stripe only ever links stripeSubscriptionId after a real completed
- * Checkout session. Use this — never `status` alone — anywhere that needs
+ * attempt exists)? PayPlus only ever stores a recurringToken after a real
+ * completed charge. Use this — never `status` alone — anywhere that needs
  * to tell "approved, nothing attempted yet" apart from "trial genuinely
  * started."
  */
-export function hasCompletedPaymentSetup(sub: {
-  provider: SubscriptionProvider;
-  recurringToken: string | null;
-  stripeSubscriptionId: string | null;
-}): boolean {
-  if (sub.provider === "STRIPE") return sub.stripeSubscriptionId !== null;
+export function hasCompletedPaymentSetup(sub: { recurringToken: string | null }): boolean {
   return sub.recurringToken !== null;
 }

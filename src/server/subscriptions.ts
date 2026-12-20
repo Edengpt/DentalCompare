@@ -7,8 +7,6 @@ import type { SubscriptionProvider, SubscriptionTier } from "@/generated/prisma/
 import type { SubscriptionPlanType } from "@/lib/constants";
 import { nextPeriodEnd } from "@/lib/subscription";
 import { foundingEndFrom } from "@/lib/founding";
-import { mapStripeSubscriptionStatus } from "@/lib/stripe";
-import type Stripe from "stripe";
 import { billingBlocker } from "@/lib/subscription";
 import { chargeByToken } from "@/lib/payplus";
 import { audit } from "@/lib/audit";
@@ -401,98 +399,4 @@ export async function cancelSubscription(subscriptionId: string): Promise<void> 
     where: { id: subscriptionId },
     data: { status: "CANCELED", canceledAt: new Date() },
   });
-}
-
-/**
- * The single write path for everything a Stripe webhook learns about a
- * subscription's status. Finds the row by stripeSubscriptionId once it's
- * linked; falls back to setupToken for the very first sync (checkout.session.
- * completed), before the link exists yet. Links stripeSubscriptionId/
- * stripeCustomerId on that first call and leaves them alone afterward.
- */
-export async function syncStripeSubscription(args: {
-  stripeSubscriptionId: string;
-  stripeCustomerId: string;
-  status: Stripe.Subscription.Status;
-  currentPeriodEnd?: Date | null;
-  trialEndsAt?: Date | null;
-  setupToken?: string;
-}): Promise<{ ok: true; subscriptionId: string } | { ok: false; error: string }> {
-  const existing = await db.clinicSubscription.findUnique({
-    where: { stripeSubscriptionId: args.stripeSubscriptionId },
-    select: { id: true },
-  });
-
-  const target =
-    existing ??
-    (args.setupToken
-      ? await db.clinicSubscription.findUnique({
-          where: { setupToken: args.setupToken },
-          select: { id: true },
-        })
-      : null);
-
-  if (!target) return { ok: false, error: "subscription not found for Stripe sync" };
-
-  await db.clinicSubscription.update({
-    where: { id: target.id },
-    data: {
-      status: mapStripeSubscriptionStatus(args.status),
-      stripeSubscriptionId: args.stripeSubscriptionId,
-      stripeCustomerId: args.stripeCustomerId,
-      ...(args.currentPeriodEnd !== undefined ? { currentPeriodEnd: args.currentPeriodEnd } : {}),
-      ...(args.trialEndsAt !== undefined ? { trialEndsAt: args.trialEndsAt } : {}),
-    },
-  });
-  return { ok: true, subscriptionId: target.id };
-}
-
-/** Records a Stripe invoice as a PAID charge. Idempotent on stripeInvoiceId — a webhook Stripe retries must not double-record the same invoice. */
-export async function recordStripeCharge(args: {
-  subscriptionId: string;
-  stripeInvoiceId: string;
-  amountMinor: number;
-  currency: string;
-  periodStart: Date;
-  periodEnd: Date;
-}): Promise<void> {
-  const existing = await db.subscriptionCharge.findUnique({
-    where: { stripeInvoiceId: args.stripeInvoiceId },
-    select: { id: true },
-  });
-  if (existing) return;
-
-  const founding = await db.clinicSubscription.findUnique({
-    where: { id: args.subscriptionId },
-    select: { isFounding: true, foundingEndsAt: true },
-  });
-  const startsFoundingYear =
-    founding?.isFounding === true && !founding.foundingEndsAt && args.amountMinor > 0;
-
-  const now = new Date();
-  await db.$transaction([
-    db.clinicSubscription.update({
-      where: { id: args.subscriptionId },
-      data: {
-        status: "ACTIVE",
-        currentPeriodEnd: args.periodEnd,
-        lastChargeAt: now,
-        paymentFailedNotifiedAt: null,
-        // Stripe's coupon ends on its own; this date is only for our notice.
-        ...(startsFoundingYear ? { foundingEndsAt: foundingEndFrom(args.periodStart) } : {}),
-      },
-    }),
-    db.subscriptionCharge.create({
-      data: {
-        subscriptionId: args.subscriptionId,
-        amountMinor: args.amountMinor,
-        currency: args.currency,
-        status: "PAID",
-        stripeInvoiceId: args.stripeInvoiceId,
-        periodStart: args.periodStart,
-        periodEnd: args.periodEnd,
-        paidAt: now,
-      },
-    }),
-  ]);
 }

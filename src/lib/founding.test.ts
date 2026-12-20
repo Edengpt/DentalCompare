@@ -4,7 +4,6 @@ import {
   foundingEndFrom,
   isFoundingNoticeDue,
   effectivePriceMinor,
-  stripeCouponMonths,
 } from "./founding";
 
 describe("foundingPriceMinor", () => {
@@ -68,13 +67,5 @@ describe("effectivePriceMinor", () => {
         new Date(),
       ),
     ).toBe(29900);
-  });
-});
-
-describe("stripeCouponMonths", () => {
-  it("covers the trial plus twelve monthly invoices, or the first yearly one", () => {
-    expect(stripeCouponMonths(60, "MONTHLY")).toBe(14);
-    expect(stripeCouponMonths(60, "YEARLY")).toBe(3);
-    expect(stripeCouponMonths(7, "MONTHLY")).toBe(13);
   });
 });

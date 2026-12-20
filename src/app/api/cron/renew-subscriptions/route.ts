@@ -304,8 +304,7 @@ export async function GET(req: Request) {
   }
 
   // ── Pass 3: founding price-rise notices ────────────────────────────────────
-  // Every provider: Stripe ends the discount by itself, but the clinic still
-  // deserves the same month's warning a PayPlus clinic gets.
+  // Every provider: the clinic deserves a month's warning before the price rises.
   const foundingCandidates = await db.clinicSubscription.findMany({
     where: {
       isFounding: true,

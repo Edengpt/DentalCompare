@@ -24,7 +24,6 @@ import { trialEndFrom } from "@/lib/subscription";
 import { trialStartFor } from "@/lib/launch";
 import { getSystemSettings } from "@/lib/system-settings";
 import { isPayPlusConfigured } from "@/lib/payplus";
-import { isStripeConfigured } from "@/lib/stripe";
 import { getSubscriptionPricing } from "@/lib/subscription-pricing";
 import { documentTokenExpiry, isClinicDocumentBlobUrl } from "@/lib/clinic-documents";
 
@@ -154,7 +153,8 @@ export async function approveClinic(dentistId: string): Promise<ActionResult> {
     await sendFreeClinicLiveEmail(approvalEmail);
   } else if (
     settings.billingLive &&
-    (dentist.subscription.provider === "STRIPE" ? isStripeConfigured() : isPayPlusConfigured())
+    dentist.subscription.provider === "PAYPLUS" &&
+    isPayPlusConfigured()
   ) {
     await sendPaymentSetupEmail({ ...approvalEmail, setupToken: dentist.subscription.setupToken });
   }
