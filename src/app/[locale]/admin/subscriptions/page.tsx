@@ -153,7 +153,7 @@ export default async function AdminSubscriptionsPage({
                     )}
                   </td>
                   <td className="text-muted-foreground px-4 py-3 text-xs">
-                    {s.provider === "STRIPE" ? t.admin.providerStripe : t.admin.providerPayPlus}
+                    {s.provider === "STRIPE" ? t.admin.providerInternational : t.admin.providerPayPlus}
                   </td>
                   <td className="text-muted-foreground px-4 py-3">
                     {validUntil(s) ? dateFmt.format(validUntil(s)!) : "—"}

@@ -114,7 +114,7 @@ describe.skipIf(!hasDb)("recordVerifiedRequest", () => {
     expect(sub.verifiedRequestCount).toBe(6);
   });
 
-  it("Stripe: requests past the old trial threshold never end the trial early", async () => {
+  it("non-PayPlus provider: requests past the old trial threshold never end the trial early", async () => {
     const dentistId = await seedTrialing({
       provider: "STRIPE",
       trialRequestCap: 1,

@@ -2,12 +2,10 @@
 
 import { getDictionary } from "@/i18n/get-dictionary";
 import { periodName, tierName } from "@/lib/plan-names";
-import { stripeCouponMonths } from "@/lib/founding";
 import { getRequestLocale } from "@/i18n/request-locale";
 import { format } from "@/i18n/format";
 import { db } from "@/lib/db";
 import { createSubscriptionPaymentPage, isPayPlusConfigured } from "@/lib/payplus";
-import { createSubscriptionCheckoutSession, isStripeConfigured } from "@/lib/stripe";
 import { hasCompletedPaymentSetup } from "@/lib/subscription";
 import { asLocale } from "@/i18n/config";
 
@@ -31,7 +29,6 @@ export async function startPayment(
       isFounding: true,
       regularPriceMinor: true,
       recurringToken: true,
-      stripeSubscriptionId: true,
       dentist: { select: { clinicName: true, email: true, locale: true } },
     },
   });
@@ -66,36 +63,13 @@ export async function startPayment(
     plan: periodName(clinicT, sub.plan),
   });
 
-  if (sub.provider === "STRIPE") {
-    if (!isStripeConfigured()) {
-      return { ok: false, error: e.paymentsNotConfigured };
-    }
-    try {
-      const founding = sub.isFounding && sub.regularPriceMinor !== null;
-      const { url } = await createSubscriptionCheckoutSession({
-        setupToken,
-        amountMinor: founding ? sub.regularPriceMinor! : sub.priceMinor,
-        discount: founding
-          ? {
-              amountOffMinor: sub.regularPriceMinor! - sub.priceMinor,
-              months: stripeCouponMonths(sub.trialDays, sub.plan),
-            }
-          : undefined,
-        currency: sub.currency,
-        trialDays: sub.trialDays,
-        intervalMonths: sub.plan === "MONTHLY" ? 1 : 12,
-        clinicName: sub.dentist.clinicName,
-        email: sub.dentist.email,
-        itemName,
-      });
-      return { ok: true, url };
-    } catch (err) {
-      console.error("startPayment (Stripe) failed:", err);
-      return { ok: false, error: e.paymentPageFailed };
-    }
+  // Only PayPlus can take a payment today. A subscription on the international
+  // (USD) price list has no processor connected yet, so it gets the same soft
+  // error as an unconfigured one.
+  if (sub.provider !== "PAYPLUS") {
+    return { ok: false, error: e.paymentsNotConfigured };
   }
 
-  // provider === "PAYPLUS" — existing behavior, unchanged.
   if (!isPayPlusConfigured()) {
     return { ok: false, error: e.paymentsNotConfigured };
   }

@@ -44,7 +44,6 @@ const FEATURES: Record<string, readonly string[]> = {
     "PAYPLUS_PAYMENT_PAGE_UID",
     "PAYPLUS_WEBHOOK_SECRET",
   ],
-  "Stripe payments (international clinics)": ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
   "AI treatment explanation and treatment-plan translation": ["ANTHROPIC_API_KEY"],
   "Sentry error monitoring": ["NEXT_PUBLIC_SENTRY_DSN"],
 };
@@ -90,9 +89,6 @@ export function checkEnv(env: Env, production: boolean): EnvReport {
     }
     if (env.PAYPLUS_API_BASE?.includes("restapidev")) {
       warnings.push("PAYPLUS_API_BASE points at the PayPlus sandbox in production");
-    }
-    if (env.STRIPE_SECRET_KEY?.startsWith("sk_test_")) {
-      warnings.push("STRIPE_SECRET_KEY is a test key in production");
     }
   }
 

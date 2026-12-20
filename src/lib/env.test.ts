@@ -38,18 +38,17 @@ describe("checkEnv", () => {
   });
 
   it("warns about a half-configured feature but not an error", () => {
-    const r = checkEnv({ ...CORE_OK, STRIPE_SECRET_KEY: "sk_live_x" }, true);
+    const r = checkEnv({ ...CORE_OK, PAYPLUS_API_KEY: "k" }, true);
     expect(r.errors).toEqual([]);
     expect(r.warnings).toContain(
-      "Stripe payments (international clinics) is half-configured: missing STRIPE_WEBHOOK_SECRET",
+      "PayPlus payments (Israeli clinics) is half-configured: missing PAYPLUS_SECRET_KEY, PAYPLUS_PAYMENT_PAGE_UID, PAYPLUS_WEBHOOK_SECRET",
     );
   });
 
   it("flags sandbox/test credentials only in production", () => {
-    const env = { ...CORE_OK, STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "w" };
-    expect(checkEnv(env, true).warnings).toContain("STRIPE_SECRET_KEY is a test key in production");
-    expect(checkEnv(env, false).warnings).not.toContain(
-      "STRIPE_SECRET_KEY is a test key in production",
-    );
+    const env = { ...CORE_OK, PAYPLUS_API_BASE: "https://restapidev.payplus.co.il/api/v1.0" };
+    const msg = "PAYPLUS_API_BASE points at the PayPlus sandbox in production";
+    expect(checkEnv(env, true).warnings).toContain(msg);
+    expect(checkEnv(env, false).warnings).not.toContain(msg);
   });
 });

@@ -34,7 +34,6 @@ export default async function BillingSetupPage({
       status: true,
       provider: true,
       recurringToken: true,
-      stripeSubscriptionId: true,
       dentist: { select: { clinicName: true } },
     },
   });

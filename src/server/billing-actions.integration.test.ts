@@ -3,17 +3,6 @@ import { randomUUID } from "node:crypto";
 import type { db as Db } from "@/lib/db";
 import type { startPayment as StartPaymentFn } from "@/server/billing-actions";
 
-vi.mock("@/lib/stripe", async (orig) => {
-  const actual = await orig<typeof import("@/lib/stripe")>();
-  return {
-    ...actual,
-    isStripeConfigured: () => true,
-    createSubscriptionCheckoutSession: vi.fn(async () => ({
-      url: "https://checkout.stripe.com/test-session",
-    })),
-  };
-});
-
 vi.mock("@/lib/payplus", async (orig) => {
   const actual = await orig<typeof import("@/lib/payplus")>();
   return {
@@ -35,10 +24,8 @@ async function seedPendingSubscription(
   provider: "PAYPLUS" | "STRIPE",
   overrides: {
     status?: "PENDING" | "TRIALING" | "ACTIVE";
-    stripeSubscriptionId?: string;
     recurringToken?: string | null;
     free?: boolean;
-    founding?: boolean;
   } = {},
 ) {
   const sfx = randomUUID().slice(0, 8);
@@ -67,12 +54,8 @@ async function seedPendingSubscription(
       provider,
       setupToken,
       status: overrides.status ?? "PENDING",
-      stripeSubscriptionId: overrides.stripeSubscriptionId,
       recurringToken: overrides.recurringToken,
       ...(overrides.free ? { tier: "FREE" as const, priceMinor: 0 } : {}),
-      ...(overrides.founding
-        ? { isFounding: true, priceMinor: 5300, regularPriceMinor: 7900 }
-        : {}),
     },
   });
   return setupToken;
@@ -100,49 +83,22 @@ describe.skipIf(!hasDb)("startPayment provider branching", () => {
     expect(createSubscriptionPaymentPage).not.toHaveBeenCalled();
   });
 
-  it("bills a founding STRIPE clinic the list price with a coupon for the difference", async () => {
-    const { createSubscriptionCheckoutSession } = await import("@/lib/stripe");
-    const setupToken = await seedPendingSubscription("STRIPE", { founding: true });
-    const result = await startPayment(setupToken);
-    expect(result.ok).toBe(true);
-    const args = vi.mocked(createSubscriptionCheckoutSession).mock.calls[0][0];
-    expect(args.amountMinor).toBe(7900);
-    expect(args.discount).toEqual({ amountOffMinor: 2600, months: 14 });
-  });
-
-  it("routes a STRIPE subscription to createSubscriptionCheckoutSession, not PayPlus", async () => {
+  it("returns the soft not-configured error for an international (USD) subscription: no processor is connected yet", async () => {
     const { createSubscriptionPaymentPage } = await import("@/lib/payplus");
     const setupToken = await seedPendingSubscription("STRIPE");
     const result = await startPayment(setupToken);
-    expect(result.ok).toBe(true);
-    if (result.ok) expect(result.url).toBe("https://checkout.stripe.com/test-session");
+    expect(result.ok).toBe(false);
     expect(createSubscriptionPaymentPage).not.toHaveBeenCalled();
   });
 
-  it("routes a PAYPLUS subscription to createSubscriptionPaymentPage, not Stripe, and persists pageRequestUid", async () => {
-    const { createSubscriptionCheckoutSession } = await import("@/lib/stripe");
+  it("routes a PAYPLUS subscription to createSubscriptionPaymentPage and persists pageRequestUid", async () => {
     const setupToken = await seedPendingSubscription("PAYPLUS");
     const result = await startPayment(setupToken);
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.url).toBe("https://payments.payplus.co.il/test-page");
-    expect(createSubscriptionCheckoutSession).not.toHaveBeenCalled();
 
     const sub = await db.clinicSubscription.findUnique({ where: { setupToken } });
     expect(sub?.pageRequestUid).toBe("test-page-request-uid");
-  });
-
-  // Root-cause regression: TRIALING is reached both by mere admin approval
-  // (nothing attempted) and by a completed Stripe Checkout (trial genuinely
-  // started) — status alone can't tell them apart. A STRIPE row that already
-  // has a stripeSubscriptionId has completed payment setup and must be
-  // refused, even though its status is TRIALING, not ACTIVE.
-  it("refuses a STRIPE subscription that already completed Checkout (TRIALING with stripeSubscriptionId set), not just ACTIVE ones", async () => {
-    const setupToken = await seedPendingSubscription("STRIPE", {
-      status: "TRIALING",
-      stripeSubscriptionId: "sub_already_completed",
-    });
-    const result = await startPayment(setupToken);
-    expect(result.ok).toBe(false);
   });
 
   // Regression (fix wave 2): an ACTIVE PayPlus row can have a null

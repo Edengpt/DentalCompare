@@ -49,7 +49,6 @@ export function isFoundingNoticeDue(
 /**
  * The price a founding PayPlus subscription should be charged at `now`: the
  * discounted snapshot until foundingEndsAt, the regular price from then on.
- * Stripe needs none of this — its coupon simply runs out.
  */
 export function effectivePriceMinor(
   sub: {
@@ -69,14 +68,4 @@ export function effectivePriceMinor(
     return sub.regularPriceMinor;
   }
   return sub.priceMinor;
-}
-
-/**
- * How long the Stripe coupon must run. Stripe counts a repeating coupon from
- * the moment the subscription is created, trial included, so the trial months
- * are added on top. A yearly plan needs only its first paid invoice covered.
- */
-export function stripeCouponMonths(trialDays: number, plan: "MONTHLY" | "YEARLY"): number {
-  const trialMonths = Math.ceil(trialDays / 30);
-  return trialMonths + (plan === "MONTHLY" ? FOUNDING_MONTHS : 1);
 }

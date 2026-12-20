@@ -12,7 +12,7 @@ describe("legacyRedirect", () => {
   });
 
   it("leaves webhooks and other API calls on the old address alone", () => {
-    expect(legacyRedirect(new URL("https://dentalcompare.co.il/api/webhooks/stripe"))).toBeNull();
+    expect(legacyRedirect(new URL("https://dentalcompare.co.il/api/webhooks/payplus"))).toBeNull();
   });
 
   it("does nothing on the new address or a preview deployment", () => {

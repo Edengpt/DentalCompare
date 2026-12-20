@@ -5,8 +5,7 @@ import { LocaleLink as Link } from "@/i18n/locale-link";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { getPageRequestStatus } from "@/lib/payplus";
-import { retrieveCheckoutSessionWithSubscription, subscriptionCurrentPeriodEnd } from "@/lib/stripe";
-import { activateSubscriptionBySetupToken, syncStripeSubscription } from "@/server/subscriptions";
+import { activateSubscriptionBySetupToken } from "@/server/subscriptions";
 import { hasCompletedPaymentSetup } from "@/lib/subscription";
 import { Header } from "@/components/shared/header";
 import { Footer } from "@/components/shared/footer";
@@ -23,11 +22,11 @@ export default async function BillingReturnPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ token?: string; status?: string; session_id?: string }>;
+  searchParams: Promise<{ token?: string; status?: string }>;
 }) {
   const { locale } = await params;
   const t = await getDictionary(isLocale(locale) ? locale : defaultLocale);
-  const { token, session_id } = await searchParams;
+  const { token } = await searchParams;
 
   const sub = token
     ? await db.clinicSubscription.findUnique({
@@ -37,7 +36,6 @@ export default async function BillingReturnPage({
           pageRequestUid: true,
           provider: true,
           recurringToken: true,
-          stripeSubscriptionId: true,
         },
       })
     : null;
@@ -57,37 +55,6 @@ export default async function BillingReturnPage({
     }
   }
 
-  // Same idea for Stripe: if the checkout session's subscription exists but the
-  // webhook (checkout.session.completed) hasn't landed yet, sync now from the
-  // Checkout Session id Stripe appended to the redirect URL.
-  if (token && sub && !hasCompletedPaymentSetup(sub) && sub.provider === "STRIPE" && session_id) {
-    try {
-      const session = await retrieveCheckoutSessionWithSubscription(session_id);
-      // Only sync a session that actually belongs to this token — a session_id
-      // for a different clinic's checkout must never be linked onto this row.
-      if (session.subscription && session.metadata?.setupToken === token) {
-        const currentPeriodEnd = subscriptionCurrentPeriodEnd(session.subscription);
-        await syncStripeSubscription({
-          stripeSubscriptionId: session.subscription.id,
-          stripeCustomerId:
-            typeof session.subscription.customer === "string"
-              ? session.subscription.customer
-              : session.subscription.customer.id,
-          status: session.subscription.status,
-          currentPeriodEnd: currentPeriodEnd ? new Date(currentPeriodEnd * 1000) : null,
-          trialEndsAt: session.subscription.trial_end
-            ? new Date(session.subscription.trial_end * 1000)
-            : null,
-          setupToken: token,
-        });
-      } else if (session.subscription) {
-        console.error("Billing return: session_id does not belong to this token", { sessionId: session_id });
-      }
-    } catch (err) {
-      console.error("Billing return Stripe verification failed:", err);
-    }
-  }
-
   const fresh = token
     ? await db.clinicSubscription.findUnique({
         where: { setupToken: token },
@@ -95,15 +62,11 @@ export default async function BillingReturnPage({
           status: true,
           provider: true,
           recurringToken: true,
-          stripeSubscriptionId: true,
         },
       })
     : null;
 
-  // A Stripe subscription with a trial is correctly TRIALING right after
-  // checkout — "ACTIVE only" was true for PayPlus (which charges immediately
-  // on setup) but would show every successful Stripe signup as a failure. And
-  // status alone can no longer distinguish "approved, nothing attempted" from
+  // Status alone cannot distinguish "approved, nothing attempted" from
   // "trial genuinely started" (both are TRIALING) — hasCompletedPaymentSetup
   // checks the provider's actual payment-setup token instead. But the ACTIVE
   // check must stay too: this page's own fallback-activation block above sets
