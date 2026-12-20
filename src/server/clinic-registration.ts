@@ -187,7 +187,7 @@ export async function registerClinic(formData: FormData): Promise<RegisterClinic
       billingPlan === "MONTHLY" ? pricing.monthlyPriceMinor : pricing.yearlyPriceMinor;
     // A founding place goes to paid registrations only: the free tier costs
     // nothing to discount. Counted inside the transaction, see founding.ts.
-    const isFounding = tier !== "FREE" && (await foundingSlotsLeft(tx)) > 0;
+    const isFounding = tier !== "FREE" && (await foundingSlotsLeft(tx, country.code)) > 0;
     await createPendingSubscription(
       {
         dentistId: dentist.id,

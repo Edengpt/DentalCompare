@@ -353,7 +353,7 @@ describe.skipIf(!hasDb)("renew-subscriptions cron (integration, real DB)", () =>
   );
 
   it(
-    "trial over with a live provider but no stored card -> same stamp, reason no_card",
+    "trial over with a live provider but no stored card -> same stamp, reason no_card, falls back to the free plan",
     async () => {
       const { subId } = await seedTrialSub({ trialEndsAtOffsetMs: -DAY, withCard: false });
 
@@ -361,7 +361,11 @@ describe.skipIf(!hasDb)("renew-subscriptions cron (integration, real DB)", () =>
 
       const sub = await db.clinicSubscription.findUnique({ where: { id: subId } });
       expect(sub!.trialEndedUnbilledAt).not.toBeNull();
-      expect(sub!.status).toBe("TRIALING");
+      // Its own gap, so it continues on the free plan rather than staying on a
+      // paid tier nobody is paying for.
+      expect(sub!.tier).toBe("FREE");
+      expect(sub!.status).toBe("ACTIVE");
+      expect(sub!.priceMinor).toBe(0);
       expect(chargeByToken).not.toHaveBeenCalled();
       expect(sendTrialUnbilledAdminEmail.mock.calls[0][0]).toMatchObject({ reason: "no_card" });
     },

@@ -62,12 +62,12 @@ async function main() {
   // too, not just by the migration.
   const PRICING_SEED = [
     { provider: "PAYPLUS", tier: "FREE", currency: "ILS", monthlyPriceMinor: 0, yearlyPriceMinor: 0, monthlyRequestCap: 3, trialDays: 30, trialRequestCap: 5 },
-    { provider: "PAYPLUS", tier: "BASIC", currency: "ILS", monthlyPriceMinor: 29900, yearlyPriceMinor: 299000, monthlyRequestCap: 10, trialDays: 30, trialRequestCap: 5 },
-    { provider: "PAYPLUS", tier: "PRO", currency: "ILS", monthlyPriceMinor: 44900, yearlyPriceMinor: 449000, monthlyRequestCap: 30, trialDays: 30, trialRequestCap: 5 },
+    { provider: "PAYPLUS", tier: "BASIC", currency: "ILS", monthlyPriceMinor: 28900, yearlyPriceMinor: 289000, monthlyRequestCap: 10, trialDays: 30, trialRequestCap: 5 },
+    { provider: "PAYPLUS", tier: "PRO", currency: "ILS", monthlyPriceMinor: 46900, yearlyPriceMinor: 469000, monthlyRequestCap: 30, trialDays: 30, trialRequestCap: 5 },
     { provider: "PAYPLUS", tier: "FEATURED", currency: "ILS", monthlyPriceMinor: 89900, yearlyPriceMinor: 899000, monthlyRequestCap: null, trialDays: 30, trialRequestCap: 5 },
     { provider: "STRIPE", tier: "FREE", currency: "USD", monthlyPriceMinor: 0, yearlyPriceMinor: 0, monthlyRequestCap: 3, trialDays: 30, trialRequestCap: 5 },
     { provider: "STRIPE", tier: "BASIC", currency: "USD", monthlyPriceMinor: 7900, yearlyPriceMinor: 79000, monthlyRequestCap: 10, trialDays: 30, trialRequestCap: 5 },
-    { provider: "STRIPE", tier: "PRO", currency: "USD", monthlyPriceMinor: 17900, yearlyPriceMinor: 179000, monthlyRequestCap: 30, trialDays: 30, trialRequestCap: 5 },
+    { provider: "STRIPE", tier: "PRO", currency: "USD", monthlyPriceMinor: 12900, yearlyPriceMinor: 129000, monthlyRequestCap: 30, trialDays: 30, trialRequestCap: 5 },
     { provider: "STRIPE", tier: "FEATURED", currency: "USD", monthlyPriceMinor: 35900, yearlyPriceMinor: 359000, monthlyRequestCap: null, trialDays: 30, trialRequestCap: 5 },
   ] as const;
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { FOUNDING_SLOTS } from "@/lib/founding";
+import { FOUNDING_PER_COUNTRY, FOUNDING_SLOTS } from "@/lib/founding";
 
 /**
  * Founding places still open.
@@ -16,9 +16,20 @@ import { FOUNDING_SLOTS } from "@/lib/founding";
  */
 export async function foundingSlotsLeft(
   client: Prisma.TransactionClient | typeof db = db,
+  /**
+   * The clinic's country. With it, the answer is also capped by the places that
+   * country has left (FOUNDING_PER_COUNTRY), so no single country can take the
+   * whole founding cohort. Without it, the overall count.
+   */
+  countryCode?: string,
 ): Promise<number> {
   const taken = await client.clinicSubscription.count({
     where: { isFounding: true, status: { not: "CANCELED" } },
   });
-  return Math.max(0, FOUNDING_SLOTS - taken);
+  const overall = Math.max(0, FOUNDING_SLOTS - taken);
+  if (!countryCode) return overall;
+  const takenInCountry = await client.clinicSubscription.count({
+    where: { isFounding: true, status: { not: "CANCELED" }, dentist: { countryCode } },
+  });
+  return Math.min(overall, Math.max(0, FOUNDING_PER_COUNTRY - takenInCountry));
 }

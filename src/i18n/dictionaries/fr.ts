@@ -968,15 +968,15 @@ const fr: typeof he = {
       "Vous y êtes presque. Pour que votre clinique soit référencée, remplacez le document signalé ci-dessous — inutile de remplir à nouveau le formulaire.",
     pendingFixByEmail: "Le lien pour le téléverser vous a été envoyé par e-mail.",
     pendingStepLiveNote:
-      "Votre essai gratuit de {trialDays} jours commence le jour de votre approbation.",
+      "Votre essai gratuit de {trialDays} jours commence une fois que vous êtes approuvé et que le site est ouvert aux patients.",
     pendingEmail:
       "Nous écrirons à {email} dès que ce sera fait. Si un document manque ou qu'une photo est illisible, nous vous enverrons un lien pour le renvoyer — inutile de remplir à nouveau le formulaire.",
     terms: [
-      "La clinique choisit une formule d'abonnement pour figurer dans l'annuaire DentalCompare et recevoir des demandes de patients : Basic à {basicMonthly} par mois ou {basicYearly} par an, ou Pro à {proMonthly} par mois ou {proYearly} par an. Les formules ne diffèrent que par le nombre de demandes par mois ; aucune ne modifie la position de la clinique dans les résultats de recherche.",
+      "L'inscription comme clinique fondatrice crée le profil de la clinique. Les formules prévues sont : Basic à {basicMonthly} par mois ou {basicYearly} par an, ou Pro à {proMonthly} par mois ou {proYearly} par an. Elles diffèrent par le nombre de demandes par mois et par des fonctions de profil supplémentaires ; aucune ne modifie la position d'une clinique dans les résultats de recherche. Ces prix sont prévisionnels et ne constituent pas un contrat commercial contraignant : les conditions commerciales et la facturation prendront effet une fois le dispositif juridique et de paiement de DentalCompare en place.",
       "Formule gratuite : la clinique apparaît dans l'annuaire et reçoit jusqu'à {freeCap} demandes par mois, sans frais et sans moyen de paiement. Une fois le quota mensuel atteint, la clinique n'est plus présentée aux patients jusqu'au début du mois suivant. La clinique peut passer à un abonnement payant à tout moment.",
-      "Offre fondateurs : une clinique ayant obtenu une place de fondateur sur une formule payante paie un tiers de moins que le prix catalogue pendant 12 mois à compter de son premier prélèvement. Ensuite, l'abonnement se poursuit au prix catalogue, avec un préavis par e-mail environ 30 jours à l'avance.",
-      "La clinique bénéficie d'un essai gratuit de {trialDays} jours, qui débute dès son approbation par l'équipe DentalCompare. Pendant cette période, la clinique figure dans l'annuaire et reçoit des demandes sans frais, quel que soit leur nombre.",
-      "Un moyen de paiement est enregistré lors de l'inscription, et le premier prélèvement est effectué automatiquement à la fin de l'essai de {trialDays} jours. Un avis est envoyé par e-mail avant ce premier prélèvement.",
+      "Offre fondateurs : les 50 premières cliniques fondatrices approuvées (10 par pays au maximum) qui choisissent une formule payante paient 35 % de moins que le tarif catalogue pendant leurs 12 premiers mois de facturation. Le tarif catalogue est verrouillé pour la deuxième année : c'est celui affiché à l'inscription. Un avis est envoyé par e-mail environ 30 jours avant la fin de la remise.",
+      "La clinique bénéficie d'un essai gratuit de {trialDays} jours, qui commence à l'approbation par l'équipe DentalCompare ou à l'ouverture du site aux patients si celle-ci est postérieure. Pendant cette période, la clinique apparaît dans l'annuaire et reçoit des demandes sans frais, quel qu'en soit le nombre.",
+      "Rien n'est facturé avant la fin de l'essai. La clinique sera invitée à ajouter un moyen de paiement avant cette date ; à défaut, elle continue avec la formule gratuite. Un avis est envoyé par e-mail avant tout premier prélèvement.",
       "L'abonnement peut être résilié à tout moment pendant l'essai, auquel cas rien n'est prélevé.",
       "L'abonnement est renouvelé automatiquement à la fin de chaque période par prélèvement sur le moyen de paiement enregistré, jusqu'à sa résiliation par la clinique.",
       "L'abonnement peut être résilié à tout moment ; la résiliation prend effet à la fin de la période déjà payée. Aucun remboursement au prorata n'est accordé.",
@@ -1050,7 +1050,16 @@ const fr: typeof he = {
     planCapLine: "Jusqu'à {cap} demandes par mois",
     planFoundingBadge: "Prix fondateur pendant 12 mois",
     foundingBanner:
-      "Offre fondateurs : les premières cliniques qui choisissent une formule payante paient un tiers de moins pendant leurs 12 premiers mois. Il ne reste que {left} places.",
+      "Offre fondateurs : 35 % de réduction sur les 12 premiers mois, et votre prix habituel est verrouillé pour la deuxième année. Offre limitée aux 50 premières cliniques fondatrices approuvées (10 par pays au maximum). Il reste {left} places.",
+    foundingQuota:
+      "L'offre est limitée aux 50 premières cliniques fondatrices approuvées (jusqu'à 10 cliniques de référence par pays).",
+    foundingCta: "Réserver ma place de clinique fondatrice – gratuit jusqu'au lancement",
+    foundingCtaNote:
+      "Profil créé en 3 minutes. Sans carte bancaire. L'essai gratuit ({days} jours) et la remise fondateur ne commencent qu'après l'approbation de votre clinique et l'ouverture du site aux patients.",
+    regPreLaunchNote:
+      "Il s'agit de l'inscription d'une clinique fondatrice et de la configuration initiale du profil. Les prix ci-dessous sont les tarifs prévus. Les conditions commerciales et la facturation ne prendront effet qu'une fois notre dispositif juridique et de paiement en place ; rien n'est facturé d'ici là, et il vous sera demandé de confirmer avant toute facturation.",
+    planProPerks: ["Badge « Clinique vérifiée » sur votre profil et vos devis", "Galerie avant/après et vidéo de présentation sur votre profil", "Analyses mensuelles de la demande : traitements les plus demandés et pays d'origine"],
+    planPerksSoon: "Bientôt, après le lancement",
     pendingStepLiveNoteFree:
       "Avec la formule gratuite, votre clinique apparaît dans l'annuaire dès son approbation.",
     dashNoClinicTitle: "Aucune clinique associée à ce compte",
@@ -1492,7 +1501,7 @@ const fr: typeof he = {
     rowListed: "Visible dans l’annuaire des cliniques",
     rowPosition: "La position dans les résultats est la même pour toutes les formules",
     priceNote:
-      "La formule est facturée au prix affiché à l’inscription, dans la devise de facturation.",
+      "Les prix affichés sont les tarifs prévus, dans la devise de facturation. Les conditions commerciales et la facturation prendront effet une fois notre dispositif juridique et de paiement en place ; rien n'est facturé d'ici là.",
     faqHeading: "Questions fréquentes",
     faqTrialQ: "Comment fonctionne l’essai gratuit ?",
     faqTrialA:
@@ -1505,7 +1514,7 @@ const fr: typeof he = {
       "Une demande, c’est un patient qui a choisi votre clinique et vous a envoyé son plan de traitement et sa radiographie pour obtenir un devis écrit.",
     faqFoundingQ: "Qu’est-ce que le tarif fondateur ?",
     faqFoundingA:
-      "Les premières cliniques sur une formule payante paient un tiers de moins pendant 12 mois, puis passent automatiquement au plein tarif, avec un préavis de 30 jours.",
+      "Les 50 premières cliniques fondatrices approuvées (10 par pays au maximum) sur une formule payante paient 35 % de moins pendant leurs 12 premiers mois, le prix habituel étant verrouillé pour la deuxième année. Rien n'est facturé avant l'ouverture du site aux patients.",
     refundsLink: "Politique d’annulation et de remboursement",
     finalTitle: "Prêt à commencer ?",
     finalBody:

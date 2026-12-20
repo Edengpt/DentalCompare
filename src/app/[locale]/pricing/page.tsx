@@ -89,8 +89,14 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
               href="/clinics/join"
               className="bg-cream text-teal-deep hover:bg-cream/90 mt-6 inline-flex h-11 items-center rounded-lg px-6 text-sm font-semibold transition-colors"
             >
-              {t.pricing.finalCta}
+              {t.clinics.foundingCta}
             </Link>
+            <p className="text-cream/80 mx-auto mt-3 max-w-xl text-xs sm:text-sm">
+              {format(t.clinics.foundingCtaNote, { days: trialDays })}
+            </p>
+            <p className="text-cream/80 mx-auto mt-2 max-w-xl text-xs sm:text-sm">
+              {t.clinics.foundingQuota}
+            </p>
           </section>
         </div>
       </main>

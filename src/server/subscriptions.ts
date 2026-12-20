@@ -214,6 +214,43 @@ export async function markTrialEndedUnbilled(subscriptionId: string): Promise<bo
   return firstTime.count === 1;
 }
 
+/**
+ * A trial ended and the clinic never saved a card: it falls back to the free
+ * plan instead of staying on a paid tier nobody is paying for. It stays listed
+ * (the free plan is listed too) with the free request cap, and it can upgrade
+ * again from its dashboard. Any founding place is released with the paid plan.
+ *
+ * Only for a clinic's own gap. When it is OUR gap (no provider configured) the
+ * clinic keeps its paid-trial standing, as markTrialEndedUnbilled explains.
+ */
+export async function fallBackToFree(subscriptionId: string): Promise<boolean> {
+  const sub = await db.clinicSubscription.findUnique({
+    where: { id: subscriptionId },
+    select: { provider: true, tier: true },
+  });
+  if (!sub || sub.tier === "FREE") return false;
+  const free = await db.subscriptionPricing.findUnique({
+    where: { provider_tier: { provider: sub.provider, tier: "FREE" } },
+    select: { monthlyRequestCap: true },
+  });
+  if (!free) return false;
+  await db.clinicSubscription.update({
+    where: { id: subscriptionId },
+    data: {
+      tier: "FREE",
+      status: "ACTIVE",
+      monthlyRequestCap: free.monthlyRequestCap,
+      priceMinor: 0,
+      regularPriceMinor: null,
+      isFounding: false,
+      foundingEndsAt: null,
+      trialEndsAt: null,
+      currentPeriodEnd: null,
+    },
+  });
+  return true;
+}
+
 export type PayPlusTrialConversionOutcome = "converted" | "unbilled" | "failed";
 
 /**
@@ -275,6 +312,17 @@ export async function convertPayPlusTrialToPaid(args: {
         clinicEmail: args.dentistEmail,
         reason: blocker,
       });
+      // The clinic never saved a card, so there is nothing to charge and nothing
+      // to wait for: it continues on the free plan.
+      if (blocker === "no_card" && (await fallBackToFree(args.subscriptionId))) {
+        await audit({
+          actor: "system",
+          action: "subscription.fell_back_to_free",
+          entity: "ClinicSubscription",
+          entityId: args.subscriptionId,
+          metadata: { reason: blocker },
+        });
+      }
     }
     return "unbilled";
   }

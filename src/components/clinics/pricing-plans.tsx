@@ -82,6 +82,7 @@ export function PricingPlans({
     was: string | null;
     per: string | null;
     cta: string;
+    perks: readonly string[];
   }> = [
     {
       tier: "FREE",
@@ -92,6 +93,7 @@ export function PricingPlans({
       was: null,
       per: null,
       cta: t.pricing.ctaFree,
+      perks: [],
     },
     ...(["BASIC", "PRO"] as const).map((tier) => {
       const { list, founding } = paidPrice(tier);
@@ -104,6 +106,9 @@ export function PricingPlans({
         was: founding !== null ? money(list) : null,
         per: yearly ? t.clinics.planYearlyPer : t.clinics.planMonthlyPer,
         cta: format(t.pricing.ctaPaid, { days: offer.trialDays }),
+        // Extra profile features, never a better place in results. They are
+        // announced as coming after launch: none of them exists yet.
+        perks: tier === "PRO" ? t.clinics.planProPerks : [],
       };
     }),
   ];
@@ -224,6 +229,21 @@ export function PricingPlans({
             )}
             <p className="text-foreground mt-4 text-sm font-medium">{capText(p.cap)}</p>
             <p className="text-muted-foreground mt-1 text-sm">{p.note}</p>
+            {p.perks.length > 0 && (
+              <div className="mt-4">
+                <ul className="text-foreground space-y-1.5 text-sm">
+                  {p.perks.map((perk) => (
+                    <li key={perk} className="flex gap-2">
+                      <span aria-hidden className="text-teal-deep">
+                        ✓
+                      </span>
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground mt-2 text-xs">{t.clinics.planPerksSoon}</p>
+              </div>
+            )}
             <Link
               href={joinHref(p.tier)}
               className="bg-teal-deep text-cream hover:bg-teal-deep/90 mt-6 inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold transition-colors"

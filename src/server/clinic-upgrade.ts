@@ -58,7 +58,7 @@ export async function upgradeToPaid(
   const now = new Date();
 
   const isFounding = await db.$transaction(async (tx) => {
-    const founding = (await foundingSlotsLeft(tx)) > 0;
+    const founding = (await foundingSlotsLeft(tx, clinic.countryCode)) > 0;
     await tx.clinicSubscription.update({
       where: { id: sub.id },
       data: {

@@ -9,13 +9,13 @@ describe.skipIf(!hasDb)("SubscriptionPricing seed rows", () => {
     ({ db } = await import("@/lib/db"));
   }, 60_000);
 
-  // The 2026-10-16 prices: Basic and Pro sold monthly or yearly, a year
+  // The 2026-12-20 prices: Basic and Pro sold monthly or yearly, a year
   // costing ten months, and a 30-day trial on every row.
   it.each([
-    ["PAYPLUS", "BASIC", "ILS", 29900, 10],
-    ["PAYPLUS", "PRO", "ILS", 44900, 30],
+    ["PAYPLUS", "BASIC", "ILS", 28900, 10],
+    ["PAYPLUS", "PRO", "ILS", 46900, 30],
     ["STRIPE", "BASIC", "USD", 7900, 10],
-    ["STRIPE", "PRO", "USD", 17900, 30],
+    ["STRIPE", "PRO", "USD", 12900, 30],
   ] as const)(
     "seeds %s/%s at its agreed price, a year at ten months",
     async (provider, tier, currency, monthly, cap) => {

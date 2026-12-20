@@ -8,10 +8,12 @@ import {
 } from "./founding";
 
 describe("foundingPriceMinor", () => {
-  it("takes a third off and rounds to a whole unit", () => {
-    expect(foundingPriceMinor(29900, "ILS")).toBe(19900);
-    expect(foundingPriceMinor(7900, "USD")).toBe(5300);
-    expect(foundingPriceMinor(199000, "ILS")).toBe(132700);
+  it("takes 35% off and rounds to a whole unit", () => {
+    expect(foundingPriceMinor(28900, "ILS")).toBe(18800);
+    expect(foundingPriceMinor(7900, "USD")).toBe(5100);
+    expect(foundingPriceMinor(46900, "ILS")).toBe(30500);
+    expect(foundingPriceMinor(12900, "USD")).toBe(8400);
+    expect(foundingPriceMinor(289000, "ILS")).toBe(187900);
   });
 });
 

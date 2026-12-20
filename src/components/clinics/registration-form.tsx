@@ -633,6 +633,10 @@ export function RegistrationForm({
           <FieldError id="plan-error" message={errors.plan} />
         </div>
 
+        <p className="bg-muted text-foreground mt-6 rounded-lg p-3 text-sm">
+          {t.clinics.regPreLaunchNote}
+        </p>
+
         <ol className="text-foreground/90 mt-6 space-y-3 text-sm">
           {t.clinics.terms.map((clause: string, i: number) => (
             <li key={i} className="flex gap-2.5">

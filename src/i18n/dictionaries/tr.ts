@@ -961,15 +961,16 @@ const tr: typeof he = {
     pendingFixIntro:
       "Neredeyse tamam. Listelenmek için aşağıda işaretli belgeyi değiştirin; formu yeniden doldurmanıza gerek yok.",
     pendingFixByEmail: "Belgeyi yüklemeniz için bağlantı size e-postayla gönderildi.",
-    pendingStepLiveNote: "{trialDays} günlük ücretsiz deneme süreniz onaylandığınız gün başlar.",
+    pendingStepLiveNote:
+      "{trialDays} günlük ücretsiz denemeniz, onaylandıktan ve site hastalara açıldıktan sonra başlar.",
     pendingEmail:
       "İncelememiz biter bitmez {email} adresine e-posta göndereceğiz. Bir belge eksikse veya fotoğraf okunamıyorsa, yeniden yüklemeniz için bir bağlantı göndeririz; formu baştan doldurmanıza gerek kalmaz.",
     terms: [
-      "Klinik, DentalCompare rehberinde yer almak ve hasta talepleri almak için bir abonelik planı seçer: Temel plan aylık {basicMonthly} veya yıllık {basicYearly}, Pro plan aylık {proMonthly} veya yıllık {proYearly}. Planlar yalnızca aylık talep sayısında farklılık gösterir; hiçbiri kliniğin arama sonuçlarındaki sırasını değiştirmez.",
+      "Kurucu klinik olarak kayıt, kliniğin profilini oluşturur. Planlanan paketler: Basic aylık {basicMonthly} veya yıllık {basicYearly}, Pro aylık {proMonthly} veya yıllık {proYearly}. Paketler aylık talep sayısı ve ek profil özellikleri bakımından farklıdır; hiçbiri bir kliniğin arama sonuçlarındaki sırasını değiştirmez. Bunlar planlanan fiyatlardır ve bağlayıcı bir ticari sözleşme değildir: ticari koşullar ve faturalandırma, DentalCompare'in hukuki ve ödeme altyapısı devreye girdiğinde geçerli olur.",
       "Ücretsiz plan: klinik rehberde yer alır ve ücret ödemeden, ödeme yöntemi tanımlamadan ayda en fazla {freeCap} talep alır. Aylık talep hakkı dolduğunda klinik, bir sonraki ay başlayana kadar hastalara gösterilmez. Klinik istediği zaman ücretli aboneliğe geçebilir.",
-      "Kurucu teklifi: ücretli planda kurucu kontenjanından yer alan klinik, ilk ödemeyle başlayan 12 ay boyunca liste fiyatına göre üçte bir daha az öder. Ardından abonelik, yaklaşık 30 gün önceden e-posta ile bildirilerek liste fiyatıyla devam eder.",
-      "Klinik, DentalCompare ekibinin onayıyla başlayan {trialDays} günlük ücretsiz bir deneme süresinden yararlanır. Bu süre boyunca klinik rehberde yer alır ve gelen talep sayısından bağımsız olarak ücretsiz talep alır.",
-      "Kayıt sırasında bir ödeme yöntemi saklanır ve ilk ödeme, {trialDays} günlük deneme süresi sona erdiğinde otomatik olarak tahsil edilir. Bu ilk ödemeden önce e-posta ile bildirim gönderilir.",
+      "Kurucu teklifi: ücretli paket seçen onaylanmış ilk 50 kurucu klinik (ülke başına en fazla 10), ilk 12 faturalandırma ayında liste fiyatından %35 daha az öder. Liste fiyatı ikinci yıl için sabitlenir: kayıt sırasında gösterilen fiyattır. İndirimin bitmesinden yaklaşık 30 gün önce e-posta ile bildirim gönderilir.",
+      "Klinik, DentalCompare ekibinin onayıyla veya site hastalara daha geç açılıyorsa açıldığı gün başlayan {trialDays} günlük ücretsiz deneme alır. Bu sürede klinik dizinde görünür ve kaç tane gelirse gelsin talepleri ücretsiz alır.",
+      "Deneme bitmeden hiçbir ücret alınmaz. Kliniğe bundan önce bir ödeme yöntemi eklemesi söylenir; eklemezse ücretsiz pakette devam eder. İlk tahsilattan önce e-posta ile bildirim gönderilir.",
       "Abonelik deneme süresi içinde herhangi bir zamanda iptal edilebilir; bu durumda hiçbir ücret alınmaz.",
       "Abonelik, klinik iptal edene kadar her dönemin sonunda saklanan ödeme yöntemiyle otomatik olarak yenilenir.",
       "Abonelik istenildiği zaman iptal edilebilir; iptal, ödemesi yapılmış dönemin sonunda geçerlilik kazanır. Kalan süre için orantılı iade yapılmaz.",
@@ -1040,7 +1041,16 @@ const tr: typeof he = {
     planCapLine: "Ayda en fazla {cap} talep",
     planFoundingBadge: "12 ay kurucu fiyatı",
     foundingBanner:
-      "Kurucu teklifi: ücretli planı ilk seçen klinikler ilk 12 ay üçte bir daha az öder. Kalan yer: {left}.",
+      "Kurucu teklifi: ilk 12 ayda %35 indirim, ikinci yıl için normal fiyat sabitlenir. Onaylanan ilk 50 kurucu klinikle sınırlıdır (ülke başına en fazla 10). {left} yer kaldı.",
+    foundingQuota:
+      "Teklif, onaylanan ilk 50 kurucu klinikle sınırlıdır (ülke başına en fazla 10 öncü klinik).",
+    foundingCta: "Kurucu Klinik Yerinizi Ayırın – Lansmana Kadar Ücretsiz",
+    foundingCtaNote:
+      "Profilinizi 3 dakikada oluşturun. Kredi kartı gerekmez. Ücretsiz deneme ({days} gün) ve kurucu indirimi, ancak kliniğiniz onaylandıktan ve site hastalara açıldıktan sonra başlar.",
+    regPreLaunchNote:
+      "Bu, kurucu klinik kaydı ve profilin ilk kurulumudur. Aşağıdaki fiyatlar planlanan liste fiyatlarıdır. Ticari koşullar ve faturalandırma, hukuki ve ödeme altyapımız devreye girdikten sonra geçerli olur; o zamana kadar hiçbir ücret alınmaz ve herhangi bir faturalandırmadan önce onayınız istenir.",
+    planProPerks: ["Profilde ve tekliflerde “Doğrulanmış Klinik” rozeti", "Profilde öncesi/sonrası galerisi ve tanıtım videosu", "Aylık talep içgörüleri: en çok istenen tedaviler ve hasta ülkeleri"],
+    planPerksSoon: "Lansmandan sonra geliyor",
     pendingStepLiveNoteFree: "Ücretsiz planda kliniğiniz onaylandığı anda rehberde görünür.",
     dashNoClinicTitle: "Bu hesaba ait klinik bulunamadı",
     dashNoClinicBody:
@@ -1470,7 +1480,7 @@ const tr: typeof he = {
     rowListed: "Klinik rehberinde listelenir",
     rowPosition: "Sonuçlardaki sıralama tüm paketlerde aynıdır",
     priceNote:
-      "Paket, katılırken gösterilen fiyattan ve tahsil edileceğiniz para biriminde faturalandırılır.",
+      "Gösterilen fiyatlar, tahsil edileceğiniz para biriminde planlanan liste fiyatlarıdır. Ticari koşullar ve faturalandırma, hukuki ve ödeme altyapımız devreye girdiğinde geçerli olur; o zamana kadar hiçbir ücret alınmaz.",
     faqHeading: "Sık sorulan sorular",
     faqTrialQ: "Ücretsiz deneme nasıl işler?",
     faqTrialA:
@@ -1483,7 +1493,7 @@ const tr: typeof he = {
       "Talep, kliniğinizi seçen ve yazılı fiyat teklifi almak için size tedavi planını ve röntgenini gönderen bir hastadır.",
     faqFoundingQ: "Kurucu fiyatı nedir?",
     faqFoundingA:
-      "Ücretli pakete ilk geçen klinikler ilk 12 ay üçte bir daha az öder, sonra 30 gün önceden bildirimle otomatik olarak tam fiyata geçer.",
+      "Ücretli pakette onaylanan ilk 50 kurucu klinik (ülke başına en fazla 10) ilk 12 ay %35 daha az öder, normal fiyat ikinci yıl için sabitlenir. Site hastalara açılmadan hiçbir ücret alınmaz.",
     refundsLink: "İptal ve iade politikası",
     finalTitle: "Başlamaya hazır mısınız?",
     finalBody:

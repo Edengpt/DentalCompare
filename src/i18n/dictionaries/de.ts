@@ -972,15 +972,15 @@ const de: typeof he = {
       "Fast geschafft. Um gelistet zu werden, ersetzen Sie das unten markierte Dokument – das Formular müssen Sie nicht erneut ausfüllen.",
     pendingFixByEmail: "Den Link zum Hochladen haben wir Ihnen per E-Mail geschickt.",
     pendingStepLiveNote:
-      "Ihr {trialDays}-tägiger kostenloser Testzeitraum beginnt am Tag der Freigabe.",
+      "Ihre kostenlose Testphase von {trialDays} Tagen beginnt, sobald Sie freigeschaltet sind und die Website für Patienten öffnet.",
     pendingEmail:
       "Sobald wir fertig sind, schreiben wir an {email}. Fehlt ein Dokument oder ist ein Foto unleserlich, senden wir Ihnen einen Link zum erneuten Hochladen – das Formular müssen Sie nicht neu ausfüllen.",
     terms: [
-      "Die Klinik wählt einen Abotarif für die Aufnahme in das DentalCompare-Verzeichnis und den Erhalt von Patientenanfragen: Basis für {basicMonthly} pro Monat oder {basicYearly} pro Jahr, oder Pro für {proMonthly} pro Monat oder {proYearly} pro Jahr. Die Tarife unterscheiden sich nur in der Zahl der Anfragen pro Monat; keiner verändert die Position der Klinik in den Suchergebnissen.",
+      "Die Anmeldung als Gründerpraxis legt das Profil der Praxis an. Geplante Tarife: Basic für {basicMonthly} pro Monat oder {basicYearly} pro Jahr bzw. Pro für {proMonthly} pro Monat oder {proYearly} pro Jahr. Die Tarife unterscheiden sich in der Zahl der Anfragen pro Monat und in zusätzlichen Profilfunktionen; keiner verändert die Position einer Praxis in den Suchergebnissen. Dies sind geplante Preise und kein verbindlicher Handelsvertrag: Die kommerziellen Bedingungen und die Abrechnung gelten, sobald die rechtliche und zahlungstechnische Einrichtung von DentalCompare steht.",
       "Kostenloser Tarif: Die Klinik erscheint im Verzeichnis und erhält bis zu {freeCap} Anfragen pro Monat, ohne Kosten und ohne hinterlegtes Zahlungsmittel. Ist das monatliche Kontingent ausgeschöpft, wird die Klinik Patienten bis zum Beginn des nächsten Monats nicht mehr angezeigt. Ein Wechsel zu einem bezahlten Abo ist jederzeit möglich.",
-      "Gründungsangebot: Eine Klinik, die einen Gründungsplatz in einem bezahlten Tarif erhalten hat, erhält für 12 Monate ab der ersten Abbuchung ein Drittel Rabatt auf den Listenpreis. Danach läuft das Abo zum Listenpreis weiter, mit einer Benachrichtigung per E-Mail etwa 30 Tage im Voraus.",
-      "Die Klinik erhält einen kostenlosen Testzeitraum von {trialDays} Tagen, der mit der Freigabe durch das DentalCompare-Team beginnt. In diesem Zeitraum erscheint die Klinik kostenlos im Verzeichnis und erhält Anfragen, unabhängig von deren Anzahl.",
-      "Bei der Registrierung wird eine Zahlungsmethode hinterlegt; die erste Abbuchung erfolgt automatisch nach Ablauf des {trialDays}-tägigen Testzeitraums. Vor dieser ersten Abbuchung wird eine Benachrichtigung per E-Mail versendet.",
+      "Gründerangebot: Die ersten 50 freigeschalteten Gründerpraxen (höchstens 10 pro Land), die einen kostenpflichtigen Tarif wählen, zahlen in den ersten 12 Abrechnungsmonaten 35 % weniger als den Listenpreis. Der Listenpreis ist für das zweite Jahr gesichert: Es ist der bei der Anmeldung angezeigte Preis. Etwa 30 Tage vor Ende des Rabatts wird eine Benachrichtigung per E-Mail versendet.",
+      "Die Praxis erhält eine kostenlose Testphase von {trialDays} Tagen, die mit der Freischaltung durch das DentalCompare-Team beginnt oder mit der Öffnung der Website für Patienten, falls diese später erfolgt. In dieser Zeit erscheint die Praxis im Verzeichnis und erhält Anfragen kostenlos, unabhängig von der Anzahl.",
+      "Vor Ende der Testphase wird nichts berechnet. Die Praxis wird gebeten, vorher eine Zahlungsmethode hinzuzufügen; andernfalls läuft sie im kostenlosen Tarif weiter. Vor der ersten Abbuchung wird eine Benachrichtigung per E-Mail versendet.",
       "Das Abo kann während des Testzeitraums jederzeit gekündigt werden; in diesem Fall wird nichts berechnet.",
       "Das Abo verlängert sich am Ende jedes Abrechnungszeitraums automatisch über die hinterlegte Zahlungsmethode, bis die Klinik kündigt.",
       "Das Abo kann jederzeit gekündigt werden; die Kündigung wird zum Ende des bereits bezahlten Zeitraums wirksam. Eine anteilige Erstattung erfolgt nicht.",
@@ -1052,7 +1052,16 @@ const de: typeof he = {
     planCapLine: "Bis zu {cap} Anfragen pro Monat",
     planFoundingBadge: "Gründungspreis für 12 Monate",
     foundingBanner:
-      "Gründungsangebot: Die ersten Kliniken mit bezahltem Tarif zahlen in den ersten 12 Monaten ein Drittel weniger. Noch {left} Plätze frei.",
+      "Gründerangebot: 35 % Rabatt auf die ersten 12 Monate, der reguläre Preis ist für das zweite Jahr gesichert. Begrenzt auf die ersten 50 freigeschalteten Gründerpraxen (höchstens 10 pro Land). Noch {left} Plätze frei.",
+    foundingQuota:
+      "Das Angebot ist auf die ersten 50 freigeschalteten Gründerpraxen begrenzt (bis zu 10 führende Praxen pro Land).",
+    foundingCta: "Platz als Gründerpraxis sichern – kostenlos bis zum Start",
+    foundingCtaNote:
+      "Profil in 3 Minuten anlegen. Keine Kreditkarte. Die kostenlose Testphase ({days} Tage) und der Gründerrabatt beginnen erst, nachdem Ihre Praxis freigeschaltet wurde und die Website für Patienten öffnet.",
+    regPreLaunchNote:
+      "Dies ist die Anmeldung als Gründerpraxis und die erste Einrichtung des Profils. Die Preise unten sind die geplanten Listenpreise. Die kommerziellen Bedingungen und die Abrechnung gelten erst, wenn unsere rechtliche und zahlungstechnische Einrichtung steht; bis dahin wird nichts berechnet, und vor jeder Abrechnung bitten wir um Ihre Bestätigung.",
+    planProPerks: ["Siegel „Geprüfte Praxis“ im Profil und in Angeboten", "Vorher-Nachher-Galerie und Vorstellungsvideo im Profil", "Monatliche Nachfrage-Einblicke: gefragteste Behandlungen und Herkunftsländer"],
+    planPerksSoon: "Bald, nach dem Start",
     pendingStepLiveNoteFree:
       "Im kostenlosen Tarif erscheint Ihre Klinik sofort nach der Freigabe im Verzeichnis.",
     dashNoClinicTitle: "Für dieses Konto wurde keine Klinik gefunden",
@@ -1497,7 +1506,7 @@ const de: typeof he = {
     rowListed: "Im Klinikverzeichnis gelistet",
     rowPosition: "Die Position in den Ergebnissen ist in jedem Tarif gleich",
     priceNote:
-      "Der Tarif wird zu dem bei Ihrem Beitritt angezeigten Preis abgerechnet, in der Währung, in der Sie belastet werden.",
+      "Die angezeigten Preise sind die geplanten Listenpreise in der Währung, in der Sie abgerechnet werden. Die kommerziellen Bedingungen und die Abrechnung gelten, sobald unsere rechtliche und zahlungstechnische Einrichtung steht; bis dahin wird nichts berechnet.",
     faqHeading: "Häufige Fragen",
     faqTrialQ: "Wie funktioniert die Testphase?",
     faqTrialA:
@@ -1510,7 +1519,7 @@ const de: typeof he = {
       "Eine Anfrage ist ein Patient, der Ihre Klinik gewählt und Ihnen seinen Behandlungsplan und sein Röntgenbild für einen schriftlichen Kostenvoranschlag geschickt hat.",
     faqFoundingQ: "Was ist der Gründerpreis?",
     faqFoundingA:
-      "Die ersten Kliniken in einem kostenpflichtigen Tarif zahlen in den ersten 12 Monaten ein Drittel weniger und wechseln danach automatisch zum vollen Preis, mit 30 Tagen Vorankündigung.",
+      "Die ersten 50 freigeschalteten Gründerpraxen (höchstens 10 pro Land) mit einem kostenpflichtigen Tarif zahlen in den ersten 12 Monaten 35 % weniger; der reguläre Preis ist für das zweite Jahr gesichert. Vor der Öffnung der Website für Patienten wird nichts berechnet.",
     refundsLink: "Stornierungs- und Erstattungsrichtlinie",
     finalTitle: "Bereit zu starten?",
     finalBody:
