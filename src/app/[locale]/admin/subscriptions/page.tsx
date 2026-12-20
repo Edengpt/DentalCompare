@@ -3,6 +3,7 @@ import { isLocale, defaultLocale } from "@/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/server/admin";
+import { DeleteClinic } from "@/components/admin/delete-clinic";
 import { PricingSettingsForm } from "@/components/admin/pricing-settings-form";
 import { format } from "@/i18n/format";
 import { getSystemSettings } from "@/lib/system-settings";
@@ -68,6 +69,7 @@ export default async function AdminSubscriptionsPage({
     orderBy: [{ trialEndedUnbilledAt: "desc" }, { createdAt: "desc" }],
     select: {
       id: true,
+      dentistId: true,
       plan: true,
       status: true,
       provider: true,
@@ -110,12 +112,13 @@ export default async function AdminSubscriptionsPage({
               <th className="px-4 py-3 text-start font-medium">{t.admin.colStatus}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colProvider}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colValidUntil}</th>
+              <th className="px-4 py-3 text-start font-medium"></th>
             </tr>
           </thead>
           <tbody className="divide-border/60 divide-y">
             {subs.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-muted-foreground px-4 py-8 text-center">
+                <td colSpan={6} className="text-muted-foreground px-4 py-8 text-center">
                   {t.admin.emptySubscriptions}
                 </td>
               </tr>
@@ -157,6 +160,13 @@ export default async function AdminSubscriptionsPage({
                   </td>
                   <td className="text-muted-foreground px-4 py-3">
                     {validUntil(s) ? dateFmt.format(validUntil(s)!) : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <DeleteClinic
+                      dentistId={s.dentistId}
+                      clinicName={s.dentist.clinicName}
+                      label={t.admin.subsDeleteBtn}
+                    />
                   </td>
                 </tr>
               ))

@@ -3,6 +3,7 @@ import { isLocale, defaultLocale } from "@/i18n/config";
 import { format } from "@/i18n/format";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/server/admin";
+import { DeletePatient } from "@/components/admin/delete-patient";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -48,12 +49,13 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
               <th className="px-4 py-3 text-start font-medium">{t.admin.colPhone}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colRequests}</th>
               <th className="px-4 py-3 text-start font-medium">{t.admin.colJoined}</th>
+              <th className="px-4 py-3 text-start font-medium"></th>
             </tr>
           </thead>
           <tbody className="divide-border/60 divide-y">
             {users.length === 0 ? (
               <tr>
-                <td colSpan={5} className="text-muted-foreground px-4 py-8 text-center">
+                <td colSpan={6} className="text-muted-foreground px-4 py-8 text-center">
                   {t.admin.emptyUsers}
                 </td>
               </tr>
@@ -70,6 +72,9 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
                       month: "short",
                       year: "numeric",
                     }).format(u.createdAt)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <DeletePatient userId={u.id} email={u.email} />
                   </td>
                 </tr>
               ))

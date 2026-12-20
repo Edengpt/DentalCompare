@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { useT } from "@/i18n/provider";
 import { format } from "@/i18n/format";
 import { ConfirmDialog } from "@/components/request/confirm-dialog";
+import { DeleteClinic } from "@/components/admin/delete-clinic";
 import {
   adjustClinicTrialDays,
-  deleteClinic,
   grantBonusRequests,
   overrideClinicPlan,
   resetMonthlyRequests,
@@ -252,63 +252,8 @@ export function ClinicControlPanel({
       </Section>
 
       <Section title={t.ctlDeleteHeading}>
-        <DeleteClinic dentistId={dentistId} clinicName={clinicName} />
+        <DeleteClinic dentistId={dentistId} clinicName={clinicName} redirectTo="/admin/dentists" />
       </Section>
     </div>
-  );
-}
-
-function DeleteClinic({ dentistId, clinicName }: { dentistId: string; clinicName: string }) {
-  const t = useT().admin;
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState("");
-  const [pending, start] = useTransition();
-  const matches = typed.trim() === clinicName.trim();
-
-  const confirm = () =>
-    start(async () => {
-      const result = await deleteClinic(dentistId, typed);
-      if (!result.ok) return void toast.error(result.error);
-      toast.success(t.ctlDone);
-      router.push("/admin/dentists");
-      router.refresh();
-    });
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          setTyped("");
-          setOpen(true);
-        }}
-        className="inline-flex h-10 items-center rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
-      >
-        {t.ctlDelete}
-      </button>
-      <ConfirmDialog
-        open={open}
-        onCancel={() => setOpen(false)}
-        onConfirm={confirm}
-        pending={pending}
-        title={format(t.ctlDeleteTitle, { clinic: clinicName })}
-        confirmLabel={t.ctlDeleteConfirm}
-        tone="danger"
-        confirmDisabled={!matches}
-      >
-        <p>{t.ctlDeleteBody}</p>
-        <label className="mt-3 block text-sm">
-          <span className="text-foreground font-medium">{t.ctlDeleteTypeLabel}</span>
-          <input
-            type="text"
-            value={typed}
-            onChange={(ev) => setTyped(ev.target.value)}
-            autoComplete="off"
-            className="border-border/60 bg-background mt-1 h-10 w-full rounded-lg border px-3 text-sm"
-          />
-        </label>
-      </ConfirmDialog>
-    </>
   );
 }
