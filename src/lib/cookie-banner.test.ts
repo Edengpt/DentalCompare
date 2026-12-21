@@ -32,6 +32,8 @@ describe("cookie banner", () => {
         `/${locale}`,
         `/${locale}/`,
         `/${locale}/pricing`,
+        `/${locale}/privacy-policy`,
+        `/${locale}/cookie-policy`,
         `/${locale}/clinics/join`,
       ]) {
         expect(writtenOn(path), path).toEqual([`<script src="${COOKIE_BANNER_SRC}"></script>`]);
