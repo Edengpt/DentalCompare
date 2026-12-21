@@ -559,10 +559,10 @@ const tr: typeof he = {
     subjectClinicQuoteReminder: "Hatırlatma: bir hasta teklifinizi bekliyor",
     clinicReminderHeading: "Bir hasta hâlâ teklifinizi bekliyor",
     clinicReminderBody:
-      "Dün sizi seçen bir hastanın tedavi planını ve röntgenini gönderdik, ancak henüz sizden teklif gelmedi. Hasta gelen teklifleri karşılaştırıyor; sizinkinin de aralarında olması iyi olur.",
+      "Dün size, kliniğinizi seçen bir hastanın teklif talebini gönderdik, ancak henüz sizden teklif gelmedi. Hasta gelen teklifleri karşılaştırıyor; sizinkinin de aralarında olması iyi olur.",
     clinicReminderCta: "Teklif gönder",
     clinicReminderNote:
-      "Tedavi planı ve röntgen, ilk talep e-postasına eklidir. Bu talep için tek hatırlatma budur.",
+      "Hastanın gizliliğini korumak için tedavi planı ve röntgen yalnızca klinik panelinizde bulunur. Bu hatırlatmanın gönderildiği e-posta adresiyle giriş yapın. Bu talep için tek hatırlatma budur.",
     subjectPaymentSetup: "Klinik onaylandı — DentalCompare aboneliğinizi etkinleştirin",
     subjectFreeLive: "Kliniğiniz onaylandı ve DentalCompare'de yayında",
     freeLiveHeading: "Kliniğiniz onaylandı ve dizinde yer alıyor",
