@@ -8,6 +8,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { defaultLocale, dir, intlLocale, isLocale, locales, type Locale } from "@/i18n/config";
 import { clerkLegalPages, clerkLocalization } from "@/lib/clerk-legal";
+import { COOKIE_BANNER_LOADER } from "@/lib/cookie-banner";
 import "@clerk/ui/themes/shadcn.css";
 import "../globals.css";
 
@@ -104,6 +105,12 @@ export default async function LocaleLayout({
       dir={dir[typedLocale]}
       className={`${rubik.variable} h-full antialiased`}
     >
+      <head>
+        {/* Cookie-consent banner (Data Lock), public pages only. Keep it first:
+            React hoists Next's own async chunks above it, but every other
+            third-party script has to come after. */}
+        <script dangerouslySetInnerHTML={{ __html: COOKIE_BANNER_LOADER }} />
+      </head>
       <body className="bg-background text-foreground flex min-h-full flex-col">
         {/* Skip link (WCAG 2.4.1): the first thing a keyboard user tabs to.
             Hidden until focused; every page's <main> carries id="main-content". */}
