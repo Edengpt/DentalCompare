@@ -137,7 +137,7 @@ const fr: typeof he = {
     q3: "Sous quel délai vais-je recevoir les devis ?",
     a3: "Votre demande parvient au même moment à toutes les cliniques choisies, et notre objectif est que les devis arrivent sous 48 heures. Chaque devis est enregistré dans votre espace, et nous vous prévenons par e-mail dès son arrivée.",
     q4: "Comment les cliniques me répondent-elles ?",
-    a4: "Chaque clinique reçoit un e-mail dédié avec vos documents et un lien personnel pour soumettre un devis écrit. Les devis s'affichent côte à côte dans votre espace — comme si vous aviez contacté chaque clinique vous-même, sauf que vous en contactez 3 à la fois et les comparez au même endroit.",
+    a4: "Chaque clinique reçoit un e-mail dédié avec un lien personnel pour soumettre un devis écrit. Vos documents ne sont pas joints à l'e-mail : la clinique ne peut les ouvrir qu'après s'être connectée à son espace clinique. Les devis s'affichent côte à côte dans votre espace — comme si vous aviez contacté chaque clinique vous-même, sauf que vous en contactez 3 à la fois et les comparez au même endroit.",
     q5: "Et si aucun devis ne me convient ?",
     a5: "Vous n'êtes tenu d'en accepter aucun. La plateforme est un outil de comparaison : c'est vous qui décidez si, quand et avec qui commencer un traitement. Même si vous retournez chez votre dentiste habituel, vous aurez en main des devis écrits et un vrai pouvoir de négociation.",
     q6: "Pour quels traitements est-ce le plus utile ?",

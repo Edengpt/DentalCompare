@@ -136,7 +136,7 @@ const de: typeof he = {
     q3: "Wie lange dauert es, bis Angebote eintreffen?",
     a3: "Ihre Anfrage erreicht alle gewählten Kliniken gleichzeitig, und unser Ziel ist, dass die Angebote innerhalb von 48 Stunden eintreffen. Jedes Angebot wird in Ihrem Konto gespeichert, und wir benachrichtigen Sie per E-Mail, sobald es da ist.",
     q4: "Wie melden sich die Kliniken bei mir?",
-    a4: "Jede Klinik erhält eine eigene E-Mail mit Ihren Unterlagen und einem persönlichen Link, um ein schriftliches Angebot abzugeben. Die Angebote erscheinen nebeneinander in Ihrem Konto – als hätten Sie jede Klinik selbst angefragt, nur dass Sie drei auf einmal anfragen und alles an einem Ort vergleichen.",
+    a4: "Jede Klinik erhält eine eigene E-Mail mit einem persönlichen Link, um ein schriftliches Angebot abzugeben. Ihre Unterlagen sind der E-Mail nicht beigefügt: Die Klinik kann sie erst öffnen, nachdem sie sich in ihrem Klinikbereich angemeldet hat. Die Angebote erscheinen nebeneinander in Ihrem Konto – als hätten Sie jede Klinik selbst angefragt, nur dass Sie drei auf einmal anfragen und alles an einem Ort vergleichen.",
     q5: "Was, wenn mir keines der Angebote zusagt?",
     a5: "Sie müssen keines annehmen. Die Plattform ist ein Vergleichswerkzeug – Sie entscheiden, ob, wann und bei wem Sie die Behandlung beginnen. Selbst wenn Sie zu Ihrem bisherigen Zahnarzt zurückgehen, haben Sie schriftliche Angebote in der Hand und damit echte Verhandlungsmacht.",
     q6: "Für welche Behandlungen lohnt sich das besonders?",
