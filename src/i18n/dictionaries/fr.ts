@@ -565,10 +565,10 @@ const fr: typeof he = {
     subjectClinicQuoteReminder: "Rappel : un patient attend votre devis",
     clinicReminderHeading: "Un patient attend toujours votre devis",
     clinicReminderBody:
-      "Hier, nous vous avons envoyé le plan de traitement et la radio d'un patient qui a choisi votre clinique, et nous n'avons pas encore reçu votre devis. Le patient compare les devis à mesure qu'ils arrivent — il vaut la peine que le vôtre en fasse partie.",
+      "Hier, nous vous avons envoyé la demande de devis d'un patient qui a choisi votre clinique, et nous n'avons pas encore reçu votre devis. Le patient compare les devis à mesure qu'ils arrivent — il vaut la peine que le vôtre en fasse partie.",
     clinicReminderCta: "Envoyer votre devis",
     clinicReminderNote:
-      "Le plan de traitement et la radio sont joints à l'e-mail de demande initial. C'est le seul rappel pour cette demande.",
+      "Pour protéger la vie privée du patient, le plan de traitement et la radio ne sont disponibles que dans votre espace clinique. Connectez-vous avec l'adresse e-mail à laquelle ce rappel a été envoyé. C'est le seul rappel pour cette demande.",
     subjectPaymentSetup: "Clinique approuvée — activez votre abonnement DentalCompare",
     subjectFreeLive: "Votre clinique est approuvée et en ligne sur DentalCompare",
     freeLiveHeading: "Votre clinique est approuvée — et déjà référencée",

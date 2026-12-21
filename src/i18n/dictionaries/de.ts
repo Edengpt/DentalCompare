@@ -569,10 +569,10 @@ const de: typeof he = {
     subjectClinicQuoteReminder: "Erinnerung: Ein Patient wartet auf Ihr Angebot",
     clinicReminderHeading: "Ein Patient wartet noch auf Ihr Angebot",
     clinicReminderBody:
-      "Gestern haben wir Ihnen den Behandlungsplan und das Röntgenbild eines Patienten geschickt, der Ihre Klinik ausgewählt hat, und bisher ist kein Angebot von Ihnen eingegangen. Der Patient vergleicht die eintreffenden Angebote – es lohnt sich, dass Ihres dabei ist.",
+      "Gestern haben wir Ihnen die Angebotsanfrage eines Patienten geschickt, der Ihre Klinik ausgewählt hat, und bisher ist kein Angebot von Ihnen eingegangen. Der Patient vergleicht die eintreffenden Angebote – es lohnt sich, dass Ihres dabei ist.",
     clinicReminderCta: "Angebot abgeben",
     clinicReminderNote:
-      "Behandlungsplan und Röntgenbild sind der ursprünglichen Anfrage-E-Mail beigefügt. Dies ist die einzige Erinnerung zu dieser Anfrage.",
+      "Zum Schutz der Privatsphäre des Patienten sind Behandlungsplan und Röntgenbild nur in Ihrem Klinikbereich verfügbar. Melden Sie sich mit der E-Mail-Adresse an, an die diese Erinnerung gesendet wurde. Dies ist die einzige Erinnerung zu dieser Anfrage.",
     subjectPaymentSetup: "Klinik freigegeben – aktivieren Sie Ihr DentalCompare-Abo",
     subjectFreeLive: "Ihre Klinik ist freigegeben und auf DentalCompare sichtbar",
     freeLiveHeading: "Ihre Klinik ist freigegeben – und bereits gelistet",

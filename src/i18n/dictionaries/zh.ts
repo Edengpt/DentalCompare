@@ -522,9 +522,9 @@ const zh: typeof he = {
     subjectClinicQuoteReminder: "提醒：有患者正在等待您的报价",
     clinicReminderHeading: "患者仍在等待您的报价",
     clinicReminderBody:
-      "昨天我们向您发送了一位选择了贵诊所的患者的治疗方案和X光片，但尚未收到您的报价。患者正在比较陆续收到的报价——建议您的报价也在其中。",
+      "昨天我们向您发送了一位选择了贵诊所的患者的报价请求，但尚未收到您的报价。患者正在比较陆续收到的报价——建议您的报价也在其中。",
     clinicReminderCta: "提交报价",
-    clinicReminderNote: "治疗方案和X光片已附在最初的请求邮件中。这是该请求唯一的一次提醒。",
+    clinicReminderNote: "为保护患者隐私，治疗方案和X光片仅可在您的诊所专区查看。请使用接收此提醒的邮箱地址登录。这是该请求唯一的一次提醒。",
     subjectPaymentSetup: "诊所已获批准——请激活您的 DentalCompare 订阅",
     subjectFreeLive: "您的诊所已获批准，现已上线 DentalCompare",
     freeLiveHeading: "您的诊所已获批准，并已上架",
