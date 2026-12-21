@@ -54,6 +54,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = await getDictionary(locale);
+  // The link preview (WhatsApp, Facebook, LinkedIn) is English for every locale:
+  // the sender's own language must not decide what an international recipient
+  // sees. The page title and description stay in the page's language.
+  const share = (await getDictionary("en")).meta;
 
   return {
     metadataBase: new URL("https://dentalcomparing.com"),
@@ -70,10 +74,10 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "website",
-      locale: intlLocale[locale].replace("-", "_"),
+      locale: intlLocale.en.replace("-", "_"),
       siteName: "DentalCompare",
-      title: t.meta.ogTitle,
-      description: t.meta.ogDescription,
+      title: share.ogTitle,
+      description: share.ogDescription,
     },
     twitter: { card: "summary_large_image" },
   };
