@@ -16,6 +16,9 @@ import { withSentryConfig } from "@sentry/nextjs";
  * configured. A wrong enforced CSP silently breaks sign-in — hence the order.
  */
 const CLERK = "https://clerk.dentalcomparing.com https://*.clerk.accounts.dev";
+// Cookie-consent banner (src/lib/cookie-banner.ts): tag + stylesheet, and its API.
+const DATALOCK_CDN = "https://cdn.datalock.co.il";
+const DATALOCK_API = "https://app.datalock.co.il";
 
 function sentryCspReportUri(dsn: string | undefined): string | null {
   // DSN: https://<key>@<host>/<projectId>  →  https://<host>/api/<projectId>/security/?sentry_key=<key>
@@ -31,12 +34,12 @@ const reportUri = sentryCspReportUri(process.env.NEXT_PUBLIC_SENTRY_DSN);
 const cspReportOnly = [
   "default-src 'self'",
   // 'unsafe-inline' for Next's inline bootstrap scripts; nonces are the next step.
-  `script-src 'self' 'unsafe-inline' ${CLERK} https://challenges.cloudflare.com`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${CLERK} ${DATALOCK_CDN} https://challenges.cloudflare.com`,
+  `style-src 'self' 'unsafe-inline' ${DATALOCK_CDN}`,
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "media-src 'self' blob: https:",
-  `connect-src 'self' ${CLERK} https://*.blob.vercel-storage.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
+  `connect-src 'self' ${CLERK} ${DATALOCK_API} https://*.blob.vercel-storage.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
   `frame-src 'self' ${CLERK} https://challenges.cloudflare.com`,
   "worker-src 'self' blob:",
   "object-src 'none'",
