@@ -17,11 +17,13 @@ export const COOKIE_BANNER_PATHS = [
   "accessibility",
   "clinic-agreement",
   "clinics/join",
+  "cookie-policy",
   "cookies",
   "dentists",
   "medical-disclaimer",
   "pricing",
   "privacy",
+  "privacy-policy",
   "refunds",
   "terms",
 ] as const;
