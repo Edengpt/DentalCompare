@@ -137,7 +137,7 @@ const tr: typeof he = {
     q3: "Teklifler ne kadar sürede gelir?",
     a3: "Talebiniz seçtiğiniz tüm kliniklere aynı anda ulaşır; hedefimiz tekliflerin 48 saat içinde gelmesidir. Her teklif hesabınıza kaydedilir ve geldiği anda size e-posta göndeririz.",
     q4: "Klinikler bana nasıl dönüş yapar?",
-    a4: "Her klinik, belgelerinizi ve yazılı teklifini göndermesi için kişiye özel bir bağlantıyı içeren ayrı bir e-posta alır. Teklifler hesabınızda yan yana görünür; tıpkı her kliniğe kendiniz başvurmuşsunuz gibi, ancak aynı anda 3 kliniğe başvurur ve tek bir yerde karşılaştırırsınız.",
+    a4: "Her klinik, yazılı teklifini göndermesi için kişiye özel bir bağlantı içeren ayrı bir e-posta alır. Belgeleriniz e-postaya eklenmez; klinik bunları yalnızca klinik paneline giriş yaptıktan sonra açabilir. Teklifler hesabınızda yan yana görünür; tıpkı her kliniğe kendiniz başvurmuşsunuz gibi, ancak aynı anda 3 kliniğe başvurur ve tek bir yerde karşılaştırırsınız.",
     q5: "Tekliflerin hiçbirini beğenmezsem ne olur?",
     a5: "Hiçbirini kabul etme yükümlülüğünüz yok. Platform bir karşılaştırma aracıdır; tedaviye başlayıp başlamayacağınıza, ne zaman ve kiminle başlayacağınıza siz karar verirsiniz. İlk diş hekiminize geri dönseniz bile elinizde yazılı teklifler ve gerçek bir pazarlık gücü olur.",
     q6: "Hangi tedaviler için en uygun?",

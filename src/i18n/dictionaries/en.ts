@@ -147,7 +147,7 @@ const en: typeof he = {
     q3: "How long until quotes arrive?",
     a3: "Your request reaches every clinic you picked at the same moment, and our target is for quotes to arrive within 48 hours. Each quote is saved in your account, and we email you the moment it arrives.",
     q4: "How do clinics get back to me?",
-    a4: "Each clinic receives a dedicated email with your documents and a private link for submitting a written quote. The quotes appear side by side in your account — just as if you had approached each clinic yourself, except you approached 3 at once and compare them in one place.",
+    a4: "Each clinic receives a dedicated email with a private link for submitting a written quote. Your documents are not attached to the email: the clinic opens them only after signing in to its clinic area. The quotes appear side by side in your account — just as if you had approached each clinic yourself, except you approached 3 at once and compare them in one place.",
     q5: "What if I don't like any of the quotes?",
     a5: "There is no obligation to accept any of them. The platform is a comparison tool — you decide whether and when to start treatment, and with whom. Even if you go back to your original dentist, you'll be holding written quotes and real bargaining power.",
     q6: "Which treatments is this best for?",
