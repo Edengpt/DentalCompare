@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import { Toaster } from "@/components/ui/sonner";
@@ -8,6 +9,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { defaultLocale, dir, intlLocale, isLocale, locales, type Locale } from "@/i18n/config";
 import { clerkLegalPages, clerkLocalization } from "@/lib/clerk-legal";
+import { ACCESSIBILITY_WIDGET_SRC, accessibilityWidgetSettings } from "@/lib/accessibility-widget";
 import { COOKIE_BANNER_LOADER } from "@/lib/cookie-banner";
 import "@clerk/ui/themes/shadcn.css";
 import "../globals.css";
@@ -110,6 +112,8 @@ export default async function LocaleLayout({
             React hoists Next's own async chunks above it, but every other
             third-party script has to come after. */}
         <script dangerouslySetInnerHTML={{ __html: COOKIE_BANNER_LOADER }} />
+        {/* Settings for the accessibility toolbar loaded at the end of <body>. */}
+        <script dangerouslySetInnerHTML={{ __html: accessibilityWidgetSettings(typedLocale) }} />
       </head>
       <body className="bg-background text-foreground flex min-h-full flex-col">
         {/* Skip link (WCAG 2.4.1): the first thing a keyboard user tabs to.
@@ -134,6 +138,15 @@ export default async function LocaleLayout({
             <Toaster position="top-center" richColors closeButton />
           </I18nProvider>
         </ClerkProvider>
+        {/* Accessibility toolbar (Vee), every page. afterInteractive because it
+            inserts itself at the top of <body>: any earlier and React finds a
+            page that differs from the server's and renders it all again. */}
+        <Script
+          src={ACCESSIBILITY_WIDGET_SRC}
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+          data-cfasync="false"
+        />
       </body>
     </html>
   );

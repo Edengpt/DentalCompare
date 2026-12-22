@@ -26,13 +26,7 @@ export default async function AccessibilityPage({
   return (
     <LegalLayout
       title={isHebrew ? accessibilityTitleHe : accessibilityTitleEn}
-      // The statement's own date lives in LEGAL_ENTITY; until it is filled the
-      // body shows a marked placeholder rather than a date nobody confirmed.
-      updated={
-        (isHebrew
-          ? LEGAL_ENTITY.accessibilityStatementUpdatedHe
-          : LEGAL_ENTITY.accessibilityStatementUpdatedEn) ?? undefined
-      }
+      updated={LEGAL_ENTITY.accessibilityStatementUpdated}
     >
       {isHebrew ? <AccessibilityContentHe /> : <AccessibilityContentEn />}
     </LegalLayout>

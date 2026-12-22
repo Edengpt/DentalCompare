@@ -1,113 +1,151 @@
-import { SITE_CONFIG } from "@/lib/constants";
 import { LEGAL_ENTITY } from "@/lib/legal-entity";
-import { Section, P, List, Fill } from "@/components/legal/legal-layout";
+import { Section, P, List } from "@/components/legal/legal-layout";
 
 export const accessibilityTitleEn = "Accessibility Statement";
 
+const link = "text-teal-deep font-semibold underline underline-offset-4";
+
+/** The statement Vee supplied with the accessibility toolbar (21.12.2026). */
 export default function AccessibilityContentEn() {
   const c = LEGAL_ENTITY.accessibilityCoordinator;
   return (
     <>
       <P>
-        {SITE_CONFIG.name}, operated by{" "}
-        <Fill value={LEGAL_ENTITY.name} label="Operator / company name" />, is committed to making
-        the Service accessible to everyone, including people with disabilities, out of a commitment
-        to equal rights and human dignity. We work to bring the site in line with Israel&rsquo;s
-        Equal Rights for Persons with Disabilities Law, 5758-1998, and the Equal Rights for Persons
-        with Disabilities (Service Accessibility Adjustments) Regulations, 5773-2013.
+        {c.nameEn} is responsible for setting up and operating the website:
+        https://www.dentalcomparing.com. We attach great importance to providing equal service to
+        all citizens and to improving the service given to people with disabilities. We invest
+        considerable resources in making our website and digital assets accessible, so that the
+        company&rsquo;s services are more available to people with disabilities.
       </P>
-
-      <Section heading="Accessibility level">
+      <P>
+        In Israel, about 20 percent of the population are people with disabilities who need digital
+        accessibility in order to consume information and general services. Making the website of{" "}
+        {c.nameEn} accessible is intended to make it more available, friendly and comfortable to use
+        for people with special needs arising, among other things, from various motor disabilities,
+        cognitive impairments, short-sightedness, blindness or colour blindness, hearing
+        impairments, and for senior citizens.
+      </P>
+      <P>
+        This website was made accessible by the website accessibility company &ldquo;Vee Website
+        Accessibility&rdquo;.
+      </P>
+      <Section heading="Accessibility level of the website - AA">
         <P>
-          The site aims to meet Israeli Standard SI 5568, based on the WCAG 2.0 guidelines at level
-          AA. <strong>The site is partially accessible.</strong> It has not yet been audited by a
-          certified accessibility auditor. Last audit:{" "}
-          <Fill
-            value={LEGAL_ENTITY.accessibilityAuditDateEn}
-            label="to be updated after an accessibility audit"
-          />
-          .
+          Vee adapted the accessibility of the website to the common browsers and to use on mobile
+          phones as far as possible, and used the screen readers JAWS and NVDA in its tests.
+        </P>
+        <P>
+          It adheres to the requirements of the Equal Rights for Persons with Disabilities
+          Regulations (Israeli Standard 5568), 5773-2013, at level AA, and also implements the
+          recommendations of the WCAG 2.2 document by the W3C.
+        </P>
+        <P>
+          The website was made accessible in accordance with the Government ICT Authority guidelines
+          for making web browser applications accessible.
         </P>
       </Section>
-
-      <Section heading="Accessibility features in place">
+      <Section heading="How do I switch to accessible mode?">
+        <P>
+          An accessibility icon is placed on the website (usually at the side of the page). Clicking
+          the icon opens the accessibility menu. After choosing the suitable function in the menu,
+          wait for the page to load and for the display to change as needed.
+        </P>
+        <P>
+          To cancel an action, click the function in the menu a second time. The accessibility
+          settings can be reset at any time.
+        </P>
+        <P>
+          The software works in the popular browsers: Chrome, Firefox, Safari and Opera, subject to
+          the manufacturers&rsquo; terms. Browsing in accessible mode is recommended in Chrome.
+        </P>
+        <P>
+          The website provides a semantic structure for assistive technologies and supports the
+          customary pattern of keyboard operation with the arrow keys, Enter, and Esc to leave menus
+          and windows.
+        </P>
+        <P>
+          For the best browsing experience with screen reader software, we recommend using the
+          latest version of NVDA.
+        </P>
+      </Section>
+      <Section heading="Fixes and adjustments made on the website:">
         <List
           items={[
-            "The site is available in 7 languages. Every page declares its language and text direction (right-to-left in Hebrew), so screen readers read it correctly.",
-            "The site can be navigated and operated with a keyboard, and links and buttons show a clear focus indicator.",
-            "A “skip to main content” link at the top of every page, shown on the first press of the Tab key.",
-            "Text colour contrast is at least 4.5:1 for normal text and 3:1 for large text, including text shown over photos.",
-            "Required form fields are marked, and error messages are linked to the relevant field so screen readers announce them.",
-            "A hierarchical heading structure and semantic HTML elements.",
-            "Alternative text for meaningful images; decorative images are hidden from screen readers.",
-            "Responsive layout for different screen sizes, and support for browser text zoom.",
-            "The operating system’s “reduce motion” setting is respected: animations run only when it is off.",
+            "Screen reader adaptation - the website is adapted to assistive technologies such as NVDA and JAWS.",
+            "The means of navigation on the website are simple and clear.",
+            "The content of the website is written in a clear, orderly and hierarchical way.",
+            "The website is adapted to viewing in modern browsers.",
+            "The website display is adapted to a variety of screens and resolutions.",
+            "All pages of the website have a fixed structure (H1/H2/H3 and so on).",
+            "All images on the website have an alternative text description (alt).",
           ]}
         />
       </Section>
-
-      <Section heading="Known limitations">
+      <Section heading="Functions of the accessibility software:">
         <List
           items={[
-            "Pages that require signing in (the personal area, submitting a quote request, the clinic area and the admin area) were not included in the automated check described below.",
-            "Medical documents patients upload (images and PDFs), and documents clinics attach to quotes, are user content whose accessibility we do not control.",
-            "Sign-up and sign-in forms are provided by a third-party service (Clerk), and their accessibility depends on it.",
-            "Other parts of the site may not yet be fully accessible. We will update this list after an accessibility audit.",
+            "Screen reader adaptation - the website is adapted to assistive technologies such as NVDA and JAWS.",
+            "Stop flashing - stops moving elements and blocks animations.",
+            "Skip to content - skips the main menu directly to the content.",
+            "Keyboard navigation adaptation.",
+            "Increase / decrease text size.",
+            "Spacing between letters / words / lines.",
+            "Contrast and colour - high, inverted, black and white.",
+            "Readable font.",
+            "Highlight links.",
+            "Reading guide.",
+            "Change of mouse cursor icon.",
+            "Image descriptions.",
+          ]}
+        />
+      </Section>
+      <Section heading="Exclusions">
+        <P>
+          It is important to note that despite our efforts to make all pages and elements of the
+          website accessible, parts or features may be found that were not made properly accessible
+          or have not yet been made accessible.
+        </P>
+        <P>
+          We work to improve the accessibility of our website all the time, as part of our
+          commitment to enable the whole population to use it, including people with disabilities.
+        </P>
+      </Section>
+      <Section heading="Contact us about accessibility">
+        <P>
+          If you encountered an accessibility problem on the website, we will be glad to receive
+          comments and requests through our accessibility coordinator:
+        </P>
+        <P>
+          So that we can handle the problem in the best way, we strongly recommend including details
+          that are as complete as possible:
+        </P>
+        <List
+          items={[
+            "A description of the problem.",
+            "The action you tried to perform.",
+            "A link to the page you were browsing.",
+            "The browser type and version.",
+            "The operating system.",
+            "The type of assistive technology (if you used one).",
           ]}
         />
         <P>
-          The Service is provided online only. The Operator has no offices or premises open to the
-          public, so this statement has no section on physical accessibility arrangements.
+          We will do our best to make the website accessible in the best possible way and to answer
+          enquiries as professionally and quickly as possible.
         </P>
-      </Section>
-
-      <Section heading="Checks carried out">
-        <P>
-          The site&rsquo;s public pages (home, clinic sign-up, sign-up and sign-in, and the
-          information and legal pages) were checked with the automated tool axe-core against the
-          WCAG 2.0 level A and AA rules, at desktop and mobile sizes. Keyboard navigation was also
-          checked on the same pages. The issues found were fixed. An automated check does not
-          replace manual testing with assistive technologies or an audit by a certified
-          accessibility auditor.
-        </P>
-      </Section>
-
-      <Section heading="Contacting the accessibility coordinator">
-        <P>
-          If you run into an accessibility problem, or need an adjustment or information in another
-          format (for example by phone or email), contact our accessibility coordinator:
-        </P>
+        <P>Accessibility coordinator:</P>
         <List
           items={[
-            <>
-              Accessibility coordinator: <Fill value={c.name} label="full name" />
-            </>,
-            <>
-              Email: <Fill value={c.email} label="coordinator email" />
-            </>,
-            <>
-              Phone: <Fill value={c.phone} label="phone" />
-            </>,
+            c.nameEn,
+            <a key="phone" className={link} href={`tel:${c.phone}`} dir="ltr">
+              {c.phone}
+            </a>,
+            <a key="email" className={link} href={`mailto:${c.email}`} dir="ltr">
+              {c.email}
+            </a>,
           ]}
         />
-        <P>
-          To help us deal with your request, please include: the address of the page where you hit
-          the problem, a description of it, your browser and device, and any assistive technology
-          you used. We will reply within 5 business days and work to fix the problem as soon as
-          possible.
-        </P>
-      </Section>
-
-      <Section heading="Updates to this statement">
-        <P>
-          This statement was last updated on:{" "}
-          <Fill
-            value={LEGAL_ENTITY.accessibilityStatementUpdatedEn}
-            label="statement update date"
-          />
-          . It will be updated after an accessibility audit and whenever the site changes
-          materially.
-        </P>
+        <P>Accessibility statement last updated: {LEGAL_ENTITY.accessibilityStatementUpdated}</P>
       </Section>
     </>
   );
