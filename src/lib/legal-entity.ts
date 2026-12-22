@@ -16,16 +16,13 @@ export const LEGAL_ENTITY = {
   jurisdictionCityEn: null as string | null,
   /** Accessibility coordinator (required by Israeli accessibility regulations). */
   accessibilityCoordinator: {
-    name: null as string | null,
-    email: null as string | null,
-    phone: null as string | null,
+    nameHe: "עדן בוכריס",
+    nameEn: "Eden Buchris",
+    email: "Edenbuchrisnew@gmail.com",
+    phone: "0586377796",
   },
   /** Data protection officer / privacy contact, if one is appointed. */
   privacyOfficer: null as string | null,
-  /** Date the site's accessibility was last actually audited, e.g. "נובמבר 2026". */
-  accessibilityAuditDateHe: null as string | null,
-  accessibilityAuditDateEn: null as string | null,
-  /** Date the accessibility statement itself was last updated, e.g. "נובמבר 2026". */
-  accessibilityStatementUpdatedHe: null as string | null,
-  accessibilityStatementUpdatedEn: null as string | null,
+  /** Date the accessibility statement itself was last updated. */
+  accessibilityStatementUpdated: "21.12.2026",
 };

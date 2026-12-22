@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Link from "next/link";
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { locales, localeNames, isLocale } from "@/i18n/config";
@@ -14,8 +13,9 @@ import { useLocale, useT } from "@/i18n/provider";
  * home page: someone reading the refunds policy who switches to French wants
  * the refunds policy in French, not to be dropped back at the landing page.
  *
- * Uses next/link directly, not LocaleLink — the href already carries the target
- * locale, and prefixing it again would produce /en/he/….
+ * A plain link, so the page loads afresh: the accessibility toolbar reads its
+ * language once, on load, and would otherwise stay in the previous one. (Not
+ * LocaleLink either: it would prefix the locale again, giving /en/he/….)
  */
 export function LanguageSwitcher() {
   const t = useT();
@@ -54,7 +54,7 @@ export function LanguageSwitcher() {
               return (
                 <Menu.LinkItem
                   key={locale}
-                  render={<Link href={swapLocale(locale)} />}
+                  href={swapLocale(locale)}
                   hrefLang={locale}
                   lang={locale}
                   aria-current={active ? "true" : undefined}
