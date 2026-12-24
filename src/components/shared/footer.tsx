@@ -2,10 +2,11 @@
 
 import { LocaleLink as Link } from "@/i18n/locale-link";
 import { SITE_CONFIG } from "@/lib/constants";
-import { useT } from "@/i18n/provider";
+import { useLocale, useT } from "@/i18n/provider";
 
 export function Footer() {
   const t = useT();
+  const locale = useLocale();
 
   const linkGroups = [
     {
@@ -33,7 +34,9 @@ export function Footer() {
       title: t.footer.groupInfo,
       links: [
         { href: "/terms", label: t.footer.terms },
-        { href: "/privacy", label: t.footer.privacy },
+        // Filled by the Data Lock tag, which is absent on private pages: only a
+        // full page load is sure to bring it in, or the policy shows up blank.
+        { href: "/privacy-policy", label: t.footer.privacy, fullLoad: true },
         { href: "/medical-disclaimer", label: t.footer.medicalDisclaimer },
         { href: "/cookies", label: t.footer.cookies },
         { href: "/refunds", label: t.footer.refunds },
@@ -59,16 +62,22 @@ export function Footer() {
             <div key={group.title}>
               <h3 className="text-foreground mb-3 text-sm font-bold">{group.title}</h3>
               <ul className="space-y-2">
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-teal text-sm underline-offset-4 hover:underline"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {group.links.map((link) => {
+                  const className = "text-teal text-sm underline-offset-4 hover:underline";
+                  return (
+                    <li key={link.href}>
+                      {"fullLoad" in link ? (
+                        <a href={`/${locale}${link.href}`} className={className}>
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link href={link.href} className={className}>
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
