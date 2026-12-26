@@ -248,11 +248,6 @@ export default function PrivacyContentEn() {
           ]}
         />
       </Section>
-
-      <P>
-        This document is a general draft prepared for the service operator and does not constitute
-        legal advice. It should be reviewed by a lawyer before publication.
-      </P>
     </>
   );
 }
