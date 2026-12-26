@@ -89,6 +89,7 @@ describe("privacy policy", () => {
       expect(html).toContain("https://www.datalock.co.il/");
     }
     expect(text(en)).toContain("Site operator: Eden Buchris, Nokdim 76, Gush Etzion");
+    expect(text(he)).toContain("DentalCompare (להלן");
     expect(text(he)).toContain("מפעיל האתר: עדן בוכריס, נוקדים 76, גוש עציון");
   });
 

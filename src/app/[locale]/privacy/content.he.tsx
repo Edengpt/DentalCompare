@@ -11,7 +11,7 @@ export default function PrivacyContentHe() {
   return (
     <>
       <P>
-        פרטיותך חשובה לנו. מדיניות זו מסבירה איזה מידע נאסף באתר {SITE_CONFIG.name} (להלן
+        פרטיותך חשובה לנו. מדיניות זו מסבירה איזה מידע נאסף באתר {`${SITE_CONFIG.name} `}(להלן
         &ldquo;השירות&rdquo;), המופעל על ידי {c.nameHe} (ח.פ./ע.מ.{" "}
         <Fill value={LEGAL_ENTITY.idNumber} label="מספר" />, כתובת {c.addressHe}) (להלן
         &ldquo;המפעיל&rdquo; או &ldquo;אנחנו&rdquo;), כיצד נעשה בו שימוש, וזכויותיך לפי חוק הגנת
