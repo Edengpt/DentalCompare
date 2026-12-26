@@ -21,6 +21,18 @@ export const LEGAL_ENTITY = {
     email: "Edenbuchrisnew@gmail.com",
     phone: "0586377796",
   },
+  /**
+   * The operator as the privacy policy names them. Separate from name/address
+   * above, which also fill the terms and the clinic agreement.
+   */
+  privacyContact: {
+    nameHe: "עדן בוכריס",
+    nameEn: "Eden Buchris",
+    addressHe: "נוקדים 76, גוש עציון",
+    addressEn: "Nokdim 76, Gush Etzion, Israel",
+    email: "edenbuchrisnew@gmail.com",
+    phone: "0586377796",
+  },
   /** Data protection officer / privacy contact, if one is appointed. */
   privacyOfficer: null as string | null,
   /** Date the accessibility statement itself was last updated. */

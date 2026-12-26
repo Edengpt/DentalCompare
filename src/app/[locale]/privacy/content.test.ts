@@ -82,6 +82,16 @@ describe("privacy policy", () => {
     expect(text(he)).toContain("ושל תרגומיהם, באחסון (AES-256)");
   });
 
+  it("names the operator and how to reach them, in both languages", () => {
+    for (const html of [en, he]) {
+      expect(html).toContain("mailto:edenbuchrisnew@gmail.com");
+      expect(html).toContain("tel:0586377796");
+      expect(html).toContain("https://www.datalock.co.il/");
+    }
+    expect(text(en)).toContain("Site operator: Eden Buchris, Nokdim 76, Gush Etzion");
+    expect(text(he)).toContain("מפעיל האתר: עדן בוכריס, נוקדים 76, גוש עציון");
+  });
+
   it("still says documents go only to the clinics the patient selected", () => {
     expect(text(en)).toContain("only to the clinics you explicitly selected");
     expect(text(he)).toContain("אך ורק למרפאות שבחרת במפורש");
