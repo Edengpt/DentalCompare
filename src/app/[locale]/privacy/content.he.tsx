@@ -4,17 +4,19 @@ import { Section, P, List, Fill, DocLink } from "@/components/legal/legal-layout
 
 export const privacyTitleHe = "מדיניות פרטיות";
 
+const link = "text-teal-deep font-semibold underline underline-offset-4";
+
 export default function PrivacyContentHe() {
+  const c = LEGAL_ENTITY.privacyContact;
   return (
     <>
       <P>
-        פרטיותך חשובה לנו. מדיניות זו מסבירה איזה מידע נאסף באתר {SITE_CONFIG.name} (להלן
-        &ldquo;השירות&rdquo;), המופעל על ידי{" "}
-        <Fill value={LEGAL_ENTITY.name} label="שם המפעיל / החברה" /> (ח.פ./ע.מ.{" "}
-        <Fill value={LEGAL_ENTITY.idNumber} label="מספר" />, כתובת{" "}
-        <Fill value={LEGAL_ENTITY.address} label="כתובת רשומה" />) (להלן &ldquo;המפעיל&rdquo; או
-        &ldquo;אנחנו&rdquo;), כיצד נעשה בו שימוש, וזכויותיך לפי חוק הגנת הפרטיות, התשמ&ldquo;א-1981
-        ותקנותיו, ולפי תקנת הגנת המידע הכללית של האיחוד האירופי (GDPR) ככל שהיא חלה עליך.
+        פרטיותך חשובה לנו. מדיניות זו מסבירה איזה מידע נאסף באתר {`${SITE_CONFIG.name} `}(להלן
+        &ldquo;השירות&rdquo;), המופעל על ידי {c.nameHe} (ח.פ./ע.מ.{" "}
+        <Fill value={LEGAL_ENTITY.idNumber} label="מספר" />, כתובת {c.addressHe}) (להלן
+        &ldquo;המפעיל&rdquo; או &ldquo;אנחנו&rdquo;), כיצד נעשה בו שימוש, וזכויותיך לפי חוק הגנת
+        הפרטיות, התשמ&ldquo;א-1981 ותקנותיו, ולפי תקנת הגנת המידע הכללית של האיחוד האירופי (GDPR)
+        ככל שהיא חלה עליך.
       </P>
       <P>
         לגבי המידע שנאסף בשירות, המפעיל הוא &ldquo;בעל השליטה במאגר&rdquo; (Controller). מרפאה
@@ -169,7 +171,8 @@ export default function PrivacyContentHe() {
         </P>
         <P>נענה לבקשה תוך 30 יום. ייתכן שנבקש לאמת את זהותך לפני מסירת מידע.</P>
         <P>
-          לפניות בנושא פרטיות ולמימוש זכויות: {SITE_CONFIG.supportEmail}. ממונה/ת על הגנת הפרטיות:{" "}
+          לפניות בנושא פרטיות ולמימוש זכויות: {SITE_CONFIG.supportEmail}, או לפי הפרטים בסעיף 11.
+          ממונה/ת על הגנת הפרטיות:{" "}
           <Fill value={LEGAL_ENTITY.privacyOfficer} label="שם ופרטי קשר — אם רלוונטי" />.
         </P>
       </Section>
@@ -193,6 +196,33 @@ export default function PrivacyContentHe() {
           נעדכן מדיניות זו מעת לעת, ותאריך העדכון יופיע בראש העמוד. על שינוי מהותי, ובפרט שינוי
           באופן השימוש במידע רפואי, נודיע מראש. במקרה כזה נבקש את הסכמתך מחדש כשהדין מחייב זאת.
         </P>
+      </Section>
+
+      <Section heading="11. יצירת קשר">
+        <List
+          items={[
+            `מפעיל האתר: ${c.nameHe}, ${c.addressHe}`,
+            <span key="email">
+              אימייל:{" "}
+              <a className={link} href={`mailto:${c.email}`} dir="ltr">
+                {c.email}
+              </a>
+            </span>,
+            <span key="phone">
+              טלפון:{" "}
+              <a className={link} href={`tel:${c.phone}`} dir="ltr">
+                {c.phone}
+              </a>
+            </span>,
+            <span key="datalock">
+              אתר זה הותאם{" "}
+              <a className={link} href="https://www.datalock.co.il/" target="_blank" rel="noopener">
+                לחוק הגנת הפרטיות (תיקון 13) על ידי חברת Data Lock
+              </a>
+              .
+            </span>,
+          ]}
+        />
       </Section>
 
       <P>

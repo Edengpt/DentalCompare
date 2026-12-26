@@ -4,16 +4,17 @@ import { Section, P, List, Fill, DocLink } from "@/components/legal/legal-layout
 
 export const privacyTitleEn = "Privacy Policy";
 
+const link = "text-teal-deep font-semibold underline underline-offset-4";
+
 export default function PrivacyContentEn() {
+  const c = LEGAL_ENTITY.privacyContact;
   return (
     <>
       <P>
         Your privacy matters to us. This policy explains what information is collected on{" "}
-        {SITE_CONFIG.name} (the &ldquo;Service&rdquo;), operated by{" "}
-        <Fill value={LEGAL_ENTITY.name} label="operator / company name" /> (company no.{" "}
-        <Fill value={LEGAL_ENTITY.idNumber} label="number" />, registered address{" "}
-        <Fill value={LEGAL_ENTITY.address} label="registered address" />) (the
-        &ldquo;Operator&rdquo;, &ldquo;we&rdquo;), how it is used, and your rights under
+        {SITE_CONFIG.name} (the &ldquo;Service&rdquo;), operated by {c.nameEn} (company no.{" "}
+        <Fill value={LEGAL_ENTITY.idNumber} label="number" />, registered address {c.addressEn})
+        (the &ldquo;Operator&rdquo;, &ldquo;we&rdquo;), how it is used, and your rights under
         Israel&rsquo;s Protection of Privacy Law, 5741-1981 and its regulations, and under the EU
         General Data Protection Regulation (GDPR) where it applies to you.
       </P>
@@ -188,8 +189,8 @@ export default function PrivacyContentEn() {
         </P>
         <P>We answer requests within 30 days, and may ask you to verify your identity first.</P>
         <P>
-          For privacy enquiries and to exercise these rights: {SITE_CONFIG.supportEmail}. Data
-          protection officer:{" "}
+          For privacy enquiries and to exercise these rights: {SITE_CONFIG.supportEmail}, or the
+          details in section 11. Data protection officer:{" "}
           <Fill
             value={LEGAL_ENTITY.privacyOfficer}
             label="name and contact details — if applicable"
@@ -219,6 +220,33 @@ export default function PrivacyContentEn() {
           how medical information is used — and ask for your consent again where the law requires
           it.
         </P>
+      </Section>
+
+      <Section heading="11. Contact">
+        <List
+          items={[
+            `Site operator: ${c.nameEn}, ${c.addressEn}`,
+            <span key="email">
+              Email:{" "}
+              <a className={link} href={`mailto:${c.email}`} dir="ltr">
+                {c.email}
+              </a>
+            </span>,
+            <span key="phone">
+              Phone:{" "}
+              <a className={link} href={`tel:${c.phone}`} dir="ltr">
+                {c.phone}
+              </a>
+            </span>,
+            <span key="datalock">
+              This site was adapted{" "}
+              <a className={link} href="https://www.datalock.co.il/" target="_blank" rel="noopener">
+                to the Protection of Privacy Law (Amendment 13) by Data Lock
+              </a>
+              .
+            </span>,
+          ]}
+        />
       </Section>
 
       <P>

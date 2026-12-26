@@ -10,7 +10,7 @@ import PrivacyContentEn, { privacyTitleEn } from "./content.en";
  * the other legal pages share, so a change here does not make the terms or the
  * cookie policy look updated too.
  */
-const PRIVACY_UPDATED = new Date(Date.UTC(2026, 11, 1));
+const PRIVACY_UPDATED = new Date(Date.UTC(2026, 11, 26));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
